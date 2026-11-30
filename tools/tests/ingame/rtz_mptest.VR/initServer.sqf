@@ -14,9 +14,12 @@ call compileScript ["rtz_test_lib.sqf"];
     private _clients = ["RTZT_Clients", 2] call BIS_fnc_getParamValue;
     format ["server start, waiting for %1 client(s)", _clients] call RTZT_log;
 
+    // Mode 2 is one player plus one headless client (see description.ext).
     private _players = { allPlayers - entities "HeadlessClient_F" };
-    private _joined = [{ count (call _players) >= _clients }, 300] call RTZT_waitFor;
-    if (!([_joined, "server.clientsJoined", format ["%1 of %2", count (call _players), _clients]] call RTZT_check)) exitWith {
+    private _hcs     = { (entities "HeadlessClient_F") select { isPlayer _x } };
+    private _needHc  = [0, 1] select (_clients == 2);
+    private _joined = [{ count (call _players) >= 1 && {count (call _hcs) >= _needHc} }, 300] call RTZT_waitFor;
+    if (!([_joined, "server.clientsJoined", format ["players=%1 headless=%2 (need 1 and %3)", count (call _players), count (call _hcs), _needHc]] call RTZT_check)) exitWith {
         "server" call RTZT_done;
     };
 

@@ -13,8 +13,11 @@ enableDebugConsole = 2;
 
 class Params
 {
-    // How many clients the server waits for: 1 = smoke (server + one client),
-    // 2 = full (two clients on opposing sides). Set by the harness's server.cfg.
+    // 1 = smoke (server + one player client).
+    // 2 = full (server + one player client + one headless client that owns the
+    //     enemy AI and a friendly unit the player watches). A headless client, not
+    //     a second player: Arma refuses a second session on the same Steam account.
+    // Set by the harness's server.cfg.
     class RTZT_Clients
     {
         title = "Clients";

@@ -5,7 +5,7 @@ see the checklist in [Testing.md](Testing.md). `Ramblings.md` is Maxim's own scr
 
 ## Known issues
 
-### Remote curators' AI observation: implemented, untested in-game
+### Remote curators' AI observation: implemented, passing the in-engine test
 
 Each curator's spawned AI is local to that curator's machine, so the server used to
 observe only the host's AI. Now:
@@ -17,8 +17,10 @@ observe only the host's AI. Now:
   (`spotting/fnc_spottingOwner`) into `fnc_spotCheck`, and fire-blink shots from
   client-owned units are forwarded.
 
-Run the "Distributed observation" checklist in Testing.md, and measure with
-`RTZ_perf`, before relying on it.
+`tools/tests/run-ingame.ps1` covers it in a real multiplayer session (server, a
+player client, a headless client). Still open from the "Distributed observation"
+checklist: the Zeus selection UI path, ownership transfer mid-selection, a second
+curator's own view, and `RTZ_perf` numbers.
 
 ### Path: no restoration after ownership transfer (unverified)
 

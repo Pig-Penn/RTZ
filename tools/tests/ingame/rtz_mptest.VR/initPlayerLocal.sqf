@@ -14,8 +14,10 @@
 //   blink.received     — fire-blink events for spotted enemies that shoot (soft:
 //                        logged as INFO, since it depends on who fires when)
 //
-// EAST client ("B", 2-client mode only): spawns the East enemy group locally, so both
-// sides' AI belong to different clients, and checks spotting from its side.
+// EAST client ("B"): spawns the East enemy group locally and checks spotting from its
+// side. Only used with a second player on another Steam account; the harness's
+// 2-client mode uses a headless client for the enemy instead (rtz_test_hc.sqf), and
+// A then also watches a unit the headless client owns (unit.thirdMachineLive).
 //
 // The selection is fed straight to the stream engine (rtz_core_watch) instead of
 // through the Zeus display, so no UI is needed; everything downstream of the
@@ -61,6 +63,16 @@ call compileScript ["rtz_test_lib.sqf"];
 
     private _server = objectFromNetId RTZT_serverUnit;
     private _own    = units _group;
+
+    // 2-client mode: a West unit owned by the headless client, a third machine.
+    private _clients = ["RTZT_Clients", 2] call BIS_fnc_getParamValue;
+    private _hcId = "";
+    if (_clients == 2) then {
+        [{ !isNil "RTZT_hcUnit" }, 60] call RTZT_waitFor;
+        _hcId = missionNamespace getVariable ["RTZT_hcUnit", ""];
+        [_hcId != "", "A.hcUnitKnown", _hcId] call RTZT_check;
+    };
+    private _hcUnit = objectFromNetId _hcId;
     sleep 3;
 
     [{ local (_own select 0) && {local effectiveCommander _mrap} }, 10] call RTZT_waitFor;
@@ -79,8 +91,10 @@ call compileScript ["rtz_test_lib.sqf"];
     }] call CBA_fnc_addEventHandler;
 
     private _unitIds = (_own apply { netId _x }) + [RTZT_serverUnit];
+    private _hulls   = _own + [_mrap, _server];
+    if (!isNull _hcUnit) then { _unitIds pushBack _hcId; _hulls pushBack _hcUnit };
     ["rtz_core_watch", [
-        player, _unitIds, [netId _mrap], _own + [_mrap, _server], ["dest", "tgt"], true
+        player, _unitIds, [netId _mrap], _hulls, ["dest", "tgt"], true
     ]] call CBA_fnc_serverEvent;
     "A subscribed to unit/veh/dest/tgt streams" call RTZT_log;
 
@@ -105,6 +119,12 @@ call compileScript ["rtz_test_lib.sqf"];
 
     private _sp = _byId getOrDefault [RTZT_serverUnit, []];
     [_sp isNotEqualTo [] && {_sp select 22}, "A.unit.serverLive", str (_sp select [0, 1])] call RTZT_check;
+
+    if (_hcId != "") then {
+        // Gathered on the headless client: present, and isLocal true where gathered.
+        private _hp = _byId getOrDefault [_hcId, []];
+        [_hp isNotEqualTo [] && {_hp select 22}, "A.unit.thirdMachineLive", str (_hp select [0, 1])] call RTZT_check;
+    };
 
     {
         private _n = RTZT_maxSeen getOrDefault [_x, 0];
@@ -131,7 +151,7 @@ call compileScript ["rtz_test_lib.sqf"];
         if (_stream == "unit") then { RTZT_minUnits = RTZT_minUnits min count _entries };
     }] call CBA_fnc_addEventHandler;
     ["rtz_core_watch", [
-        player, _unitIds, [netId _mrap], _own + [_mrap, _server], ["dest", "tgt"], false
+        player, _unitIds, [netId _mrap], _hulls, ["dest", "tgt"], false
     ]] call CBA_fnc_serverEvent;
     sleep 4;
     [RTZT_minUnits >= count _unitIds && {RTZT_minUnits < 1e9}, "A.unit.noBlankOnDetailFlip",

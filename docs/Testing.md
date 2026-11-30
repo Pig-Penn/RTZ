@@ -88,15 +88,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/run-ingame.ps1 -
 | Mode | Processes | Covers |
 |---|---|---|
 | `-Clients 1` (smoke) | server + 1 client | Client-owned AI through `streamOwner` (unit, vehicle, destination, target streams), a server-owned control unit through the server path, spotting knowledge from the client's AI, the `CBA_missionTime` clock |
-| `-Clients 2` (full) | server + 2 clients | All of the above with the enemy owned by a second client: spotting and fire-blink between two remote owners |
+| `-Clients 2` (full) | server + 1 client + 1 headless client | All of the above, plus a third machine: the headless client owns the enemy AI (spotting and fire-blink against a different remote owner) and a unit the player watches (a stream entry gathered on a machine that is not the observer) |
 
 Needs Steam running and the three Workshop items subscribed; uses a lot of RAM.
 
-**Status (2026-11-30):** `-Clients 1` passes (16 checks). `-Clients 2` does not yet run: the
-second client starts but never connects. The likely cause is a second session on the
-same Steam account; the harness now saves the server console log
-(`server_console.log`) to show the reason. Until that is solved, the two-client cases
-need a second machine or account, or a human looking at the second window.
+**Status (2026-11-30):** both modes pass every check with no script errors. The full mode uses a **headless client** rather than a
+second player because Arma refuses a second session on the same Steam account; a
+headless client runs from `arma3server_x64.exe -client` and needs no login. What that
+leaves uncovered is a second *curator's* own view (e.g. East's spotting picture),
+which needs a second Steam account on another machine.
 Options: `-NoBuild` reuses the last build, `-KeepRunning` leaves the processes up
 (for the visual checks below), `-TimeoutSec`. RPTs and profiles land in
 `.hemttout/ingame/<timestamp>/`. It does **not** cover the Zeus selection UI, the

@@ -16,8 +16,12 @@
     the Workshop. Uses a lot of RAM: three Arma processes in full mode.
 
 .PARAMETER Clients
-    1 = smoke (server + one client; the client's own AI exercises the remote path).
-    2 = full (two clients on opposing sides).
+    1 = smoke (server + one player client; the client's own AI exercises the remote path).
+    2 = full (server + one player client + one headless client). The headless client
+        owns the enemy AI and a unit the player watches, so a third machine is in play.
+        A second PLAYER client is not possible on one Steam account: Arma refuses the
+        second session. The headless client runs from arma3server_x64.exe -client and
+        needs no Steam login.
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/run-ingame.ps1 -Clients 1
@@ -91,6 +95,8 @@ kickDuplicate = 0;
 persistent = 1;
 disableVoN = 1;
 allowedFilePatching = 2;
+headlessClients[] = {"127.0.0.1"};
+localClient[] = {"127.0.0.1"};
 class Missions
 {
     class RTZTest
@@ -115,11 +121,12 @@ function Start-Arma($exe, $name, [string[]] $extra) {
 $procs += Start-Arma $serverExe 'server' @("-port=$Port", "-config=`"$serverCfg`"", '-autoInit')
 Start-Sleep -Seconds 20
 $names = @('server')
-for ($i = 1; $i -le $Clients; $i++) {
-    $n = "client$i"
-    $procs += Start-Arma $clientExe $n @("-connect=127.0.0.1", "-port=$Port", '-window', '-noSound')
-    $names += $n
-    Start-Sleep -Seconds 15
+$procs += Start-Arma $clientExe 'client1' @("-connect=127.0.0.1", "-port=$Port", '-window', '-noSound')
+$names += 'client1'
+if ($Clients -eq 2) {
+    Start-Sleep -Seconds 10
+    $procs += Start-Arma $serverExe 'hc' @('-client', "-connect=127.0.0.1", "-port=$Port")
+    $names += 'hc'
 }
 
 # ── Wait for every machine to report DONE ────────────────────────────────────
