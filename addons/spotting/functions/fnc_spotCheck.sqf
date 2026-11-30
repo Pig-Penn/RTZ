@@ -518,7 +518,7 @@ private _chevronMemo = createHashMap;
         // the opposite of the point. Same trap as the per-tick fallbacks above.
         // The block reads _member/_memberId by CLOSING OVER them, not from `_this`:
         // getOrDefaultCall runs its default with _this set to [key, hashMap]
-        // (docs/Knowledge Base/Gotchas.md §3).
+        // (docs/Gotchas.md §3).
         private _chevronData = _chevrons apply {
             _x params ["_member", "_memberId"];
             _chevronMemo getOrDefaultCall [_memberId, {

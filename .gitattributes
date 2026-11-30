@@ -1,9 +1,8 @@
-# Normalize line endings on commit, check out native. Without this the repo
-# depends on each machine's core.autocrlf setting, and the `end_of_line = lf`
-# rule in .editorconfig is advisory only — nothing enforces it. The working tree
-# is currently mixed (88 of 303 .sqf files carry CR, the rest are LF), which is
-# exactly the drift this prevents.
-* text=auto
+# Text files are stored AND checked out as LF on every machine, overriding any
+# core.autocrlf setting (Git for Windows ships autocrlf=true system-wide, which
+# would otherwise check everything out as CRLF). Matches `end_of_line = lf` in
+# .editorconfig; HEMTT and Arma both handle LF fine.
+* text=auto eol=lf
 
 # Binaries git must never touch.
 *.paa binary
@@ -11,6 +10,11 @@
 *.bikey binary
 *.biprivatekey binary
 *.hsb binary
+*.png binary
+*.jpg binary
+*.wss binary
+*.rtm binary
+*.p3d binary
 
 # GitHub counts .hpp/.cpp as C++ by default, which reports this SQF mod as a
 # C++ project. Both extensions here are Arma config/preprocessor sources.

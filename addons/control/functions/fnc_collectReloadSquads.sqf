@@ -18,7 +18,7 @@
  * COST: both loops short-circuit (`findIf`, and `select` over an already-small
  * group list), and the per-unit test is a handful of engine reads against
  * mission-long config caches. It runs when the menu is BUILT, not per frame
- * (docs/Knowledge Base/Gotchas.md §5), so the worst case is one pass over the
+ * (docs/Gotchas.md §5), so the worst case is one pass over the
  * selection per right-click — and the common case stops at the first unit of the
  * first group.
  *
@@ -38,7 +38,7 @@ params ["_objects"];
 
 ([_objects] call EFUNC(common,collectSquads)) select {
     // Alias: the inner findIf rebinds _x to a unit and leaves it clobbered for
-    // the rest of this iteration (docs/Knowledge Base/Gotchas.md §2).
+    // the rest of this iteration (docs/Gotchas.md §2).
     private _grp = _x;
 
     (units _grp findIf {

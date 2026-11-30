@@ -197,7 +197,7 @@ private _placed = [];                                              // [xCentre, 
         _bumped = false;
         {
             // Rebinding _x here is safe twice over: the inner block binds its own
-            // in its own scope (docs/Knowledge Base/Gotchas.md §2), and the outer
+            // in its own scope (docs/Gotchas.md §2), and the outer
             // one was read into _rec above regardless. This used to cite the
             // second reason alone, on the belief that the first was not true.
             _x params ["_pXc", "_pHw", "_pY"];

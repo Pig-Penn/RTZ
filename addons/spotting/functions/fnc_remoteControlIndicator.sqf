@@ -27,8 +27,8 @@
  * That scan is EVENT-DRIVEN, with the timer as a safety net. It walks allUnits with a
  * getVariable each, and taking remote control happens a handful of times in a
  * multi-hour operation - so running it every few seconds meant hundreds of reads per
- * tick, for the whole mission, to answer "no" (see docs/Knowledge Base/Performance
- * Audit Questions.md). Zeus remote control goes through selectPlayer, so CBA's
+ * tick, for the whole mission, to answer "no" (see CLAUDE.md, Deployment profile).
+ * Zeus remote control goes through selectPlayer, so CBA's
  * "unit" player event handler fires on the controller's own machine at BOTH takeover
  * and release; that client pokes the server, which marks itself dirty and runs the
  * very same scan on the next tick.

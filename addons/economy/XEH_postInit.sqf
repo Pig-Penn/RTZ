@@ -65,7 +65,7 @@ if (isServer) then {
                 // globalEventJIP, NOT publicVariable. This was a bare
                 // `publicVariable QGVAR(nextIncome)` under a comment claiming it
                 // "also reaches JIP clients". It does not, and the mod's own
-                // docs said so (docs/Knowledge Base/Gotchas.md §4): a curator
+                // docs said so (docs/Gotchas.md §4): a curator
                 // connecting mid-operation read the preInit default of -1 and got
                 // a blank countdown until the next payout — up to a full interval
                 // of a display that exists to say when the next payout lands.

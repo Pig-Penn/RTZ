@@ -9,7 +9,7 @@
  *
  * Read on the CURATOR'S CLIENT, about units that are almost never local to it.
  * That is safe here and nowhere near universal — `expectedDestination` and
- * friends return stale nonsense off the owning machine (docs/Knowledge Base/Gotchas.md §4).
+ * friends return stale nonsense off the owning machine (docs/Gotchas.md §4).
  * Weapon and inventory state is argument-global: ACE3's "Check Ammo"
  * interaction reads `_target ammo`, `magazinesAmmoFull _target` and
  * `currentWeapon _target` on the interacting player's machine with no locality

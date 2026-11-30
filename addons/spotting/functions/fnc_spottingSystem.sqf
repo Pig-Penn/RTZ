@@ -110,8 +110,8 @@ GVAR(markerTexCache)     = createHashMap;
 //
 // They were flat maps keyed on (str side + "_" + netId). Building that key ran once per
 // MEMBER of every hostile group on every detection pass — and with curators typically on
-// OPPOSING sides (see docs/Knowledge Base/Performance Audit Questions.md) the whole
-// per-side loop repeats two to four times, so it was several hundred string
+// OPPOSING sides (see CLAUDE.md, Deployment profile) an entity is visited once per
+// manned-curator side hostile to it, so it was several hundred string
 // concatenations per tick for the mission's whole length. That is the per-entity-per-tick
 // allocation CLAUDE.md rules out, and the same one FUNC(collectSides) was rewritten to
 // remove; Side is a legal HashMap key (Gotchas §3) and always was.

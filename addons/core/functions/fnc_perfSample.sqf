@@ -3,8 +3,8 @@
  * Author: Maxim
  * Records one timing sample under a named id, for the RTZ_perf profiling gate.
  *
- * Why this exists: nothing in this mod had ever been measured. Every cost in
- * docs/Knowledge Base/Performance Audit Questions.md was reasoned structurally —
+ * Why this exists: nothing in this mod had ever been measured. Every cost
+ * here was once reasoned structurally (see CLAUDE.md, Deployment profile) —
  * which is enough to rank candidates and not enough to know which one is actually
  * costing frames on a 500-unit five-hour operation. This is the measurement.
  *

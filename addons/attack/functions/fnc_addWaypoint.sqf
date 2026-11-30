@@ -10,7 +10,7 @@
  * tracks it, and completes when it dies. Against INFANTRY it is a one-shot nudge
  * that the engine retires within seconds - a waypoint cannot be bound to a man.
  * That is an engine limit, not an RTZ one; vanilla Zeus's right-click attack
- * order behaves identically. See docs/Knowledge Base/Gotchas.md 5.
+ * order behaves identically. See docs/Gotchas.md 5.
  *
  * Arguments:
  * 0: Group <GROUP>

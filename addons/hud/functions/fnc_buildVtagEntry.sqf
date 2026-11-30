@@ -157,7 +157,7 @@ if (GVAR(vtagShowAmmoBar) && { _ammoBars isNotEqualTo [] }) then {
     private _cursor = ((_wMainSep + _wTacticSep + _wStatus) / 2) + (_tagSize * ICON_TEXT_GAP);
     {
         // Tested at the TOP: exitWith in a forEach body is a continue, not a
-        // break (docs/Knowledge Base/Gotchas.md §2).
+        // break (docs/Gotchas.md §2).
         if (count _bars >= BAR_MAX_VEH) then { break };
         _x params ["_rounds", "_cap"];
         if (_cap > 0 && { _rounds >= 0 }) then {

@@ -12,7 +12,7 @@
  * times a second for as long as the vehicle exists. That is the shape CLAUDE.md
  * rules out on a multi-hour operation, and it was the only `spawn`/`sleep` left in
  * the mod. Scheduled code also gets roughly 3 ms a frame in total and is resumed
- * whenever the scheduler gets back to it (docs/Knowledge Base/Gotchas.md §1), so
+ * whenever the scheduler gets back to it (docs/Gotchas.md §1), so
  * under load the animation simply stops keeping time.
  *
  * One shared unscheduled per-frame handler over a bounded registry replaces it,
@@ -27,7 +27,7 @@
  * EVERY MACHINE REGISTERS; ONLY THE OWNER ANIMATES. `animateSource` needs the
  * vehicle local, and ownership moves during a mission (rtz_control's transfer, a
  * headless client rebalancing, a JIP handover) — so locality is a per-tick test,
- * not a registration-time one (docs/Knowledge Base/Gotchas.md §4).
+ * not a registration-time one (docs/Gotchas.md §4).
  *
  * That is why the `init` handler in CfgVehicles.hpp no longer carries CUP's
  * `if (local (_this select 0))` guard. With it, only the machine that owned the

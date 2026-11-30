@@ -12,7 +12,7 @@
  * — the toggle, the context action's label, both receivers, both renderers — read
  * two separate globals behind `isNil` guards, because either system may be
  * switched off in settings and a nil read aborts the whole enclosing script
- * (docs/Knowledge Base/Gotchas.md §2). A registry makes "this system does not
+ * (docs/Gotchas.md §2). A registry makes "this system does not
  * exist" the absence of a key instead, so the guards go away with the copies, and
  * a third tag system is one more declaration rather than one more file.
  *

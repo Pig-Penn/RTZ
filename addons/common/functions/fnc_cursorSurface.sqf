@@ -53,7 +53,7 @@ private _vectorUp = surfaceNormal _position;
 // position — the curator camera — so the first mostly-flat surface is the
 // NEAREST one, i.e. the roof (or floor) the cursor is actually over. This was an
 // `exitWith`, which inside a forEach unwinds only the current ITERATION (it is
-// continue, not break — docs/Knowledge Base/Gotchas.md §2), so every later,
+// continue, not break — docs/Gotchas.md §2), so every later,
 // FURTHER surface overwrote the result and the ghost snapped through the
 // building to the ground beneath it.
 {

@@ -46,7 +46,7 @@
  *
  * The [] return is the whole reason this is one function rather than four lines
  * in each renderer. Every position command here can return [] in the frames right
- * after Zeus creates an object (docs/Knowledge Base/Gotchas.md §3), `distance`
+ * after Zeus creates an object (docs/Gotchas.md §3), `distance`
  * throws a Generic error on [], and that error ABORTS THE WHOLE forEach — so one
  * unresolved entity used to drop every tag after it in the store, not just its
  * own. Both renderers had to know that, and both had to know that

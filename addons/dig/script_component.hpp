@@ -99,7 +99,7 @@
 // their neighbours and a sink now arrives ~15 times per cell rather than once, so a
 // reader of the live heightmap would give a different answer depending on which
 // neighbour ticked last, and a single dropped event would be permanently wrong.
-// See docs/Knowledge Base/Gotchas.md.
+// See docs/Gotchas.md.
 #define CELL_CENTRE  0   // [x,y] — where the engineer is sent, and the preview marker
 #define CELL_VERTEX  1   // [x, y, originalHeight], or [] for the two end cells, which
                          // deform nothing: dropping the outer vertices would pull the

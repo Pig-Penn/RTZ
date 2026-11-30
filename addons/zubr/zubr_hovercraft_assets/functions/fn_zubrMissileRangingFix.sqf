@@ -13,7 +13,7 @@
  * scheduler gets back to it, so under load the "1.1 seconds" the whole fix is
  * calibrated against is whatever the scheduler decides — and a salvo spawns one
  * such script per rocket. CBA_fnc_waitAndExecute keeps the delay and drops the
- * scope (docs/Knowledge Base/Gotchas.md §1).
+ * scope (docs/Gotchas.md §1).
  *
  * The projectile is RE-VALIDATED AFTER the wait, not only before it. CUP tests
  * `local _missile` on the way in and then suspends for over a second, which is

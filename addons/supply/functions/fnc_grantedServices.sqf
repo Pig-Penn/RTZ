@@ -47,7 +47,7 @@ private _granted = [false, false, false];
 
 {
     // Tested at the TOP with `continue`, which is what it means here — this skips
-    // one service, not the loop (docs/Knowledge Base/Gotchas.md §2).
+    // one service, not the loop (docs/Gotchas.md §2).
     if (!_x) then { continue };
 
     (_claim param [_forEachIndex, []]) params [["_by", objNull], ["_expires", 0]];

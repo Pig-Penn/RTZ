@@ -8,7 +8,7 @@
  * Started unconditionally from XEH_postInit on EVERY machine — the producers are
  * split across the server (the detection pass, the RC scan) and the clients (the
  * renderers), and on a listen server, which is what this mod is run on (see
- * docs/Knowledge Base/Performance Audit Questions.md), both land here. That split is
+ * CLAUDE.md, Deployment profile), both land here. That split is
  * itself the point: server-side and client-side costs are ADDITIVE on a host, so the
  * two halves have to be readable side by side in one log.
  *

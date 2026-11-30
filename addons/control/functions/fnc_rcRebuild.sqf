@@ -9,7 +9,7 @@
  * this component already shipped), disableAI "ALL" / enableAI "ALL", re-applying every
  * skill value, re-seating the weapon with setUnitLoadout, and a fresh group via
  * joinSilent. All five failed. Recreation is not the heavy option, it is the only option
- * — see docs/superpowers/specs/2026-08-24-rc-rebuild-design.md.
+ * — see docs/Gotchas.md §3 (T179189).
  *
  * The bug is engine-side (T179189): a unit released from remote control turns toward a
  * target and never puts its gun on it. Zeus Wargame reached the same conclusion

@@ -18,7 +18,7 @@ PREP_RECOMPILE_END;
 // and creating a new one, and carries its state across with a generic
 // `allVariables` sweep that re-applies EVERY variable to the replacement WITH THE
 // PUBLIC FLAG. Hand-added event handlers do not survive createUnit (CBA's XEH do —
-// docs/Knowledge Base/Gotchas.md §3), so the rebuilt man arrived carrying an index
+// docs/Gotchas.md §3), so the rebuilt man arrived carrying an index
 // naming a handler that did not exist, on every machine. The "already installed"
 // guard in XEH_postInit then saw a non-nil value and exited forever: that unit's
 // gear animation never worked again for the rest of the mission, silently.

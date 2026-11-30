@@ -18,7 +18,7 @@
  * infantry half out for itself by reading GVAR(unitTagsVisible) by name — the
  * display knowledge that kept it welded to this component — and needed a
  * defensive GETGVAR to do it, because that flag did not exist until the tag
- * system started (docs/Knowledge Base/Gotchas.md §2). Declaring it from the
+ * system started (docs/Gotchas.md §2). Declaring it from the
  * consumer side removed both problems.
  *
  * Systems that were never started (master setting off) are simply not in
@@ -40,7 +40,7 @@ if (!hasInterface) exitWith {};
 
 {
     // ALIAS THE KEY: every call below runs code that loops internally, and _x is
-    // read after them (docs/Knowledge Base/Gotchas.md §2).
+    // read after them (docs/Gotchas.md §2).
     private _id = _x;
     _y params ["_visible", "", "", "_renderer", "_priority", "_slices"];
 

@@ -27,7 +27,7 @@
  * is delivered by netId and the owner can change in the hop. Calling these from the
  * server against a vehicle it does not own is a silent no-op with no error and no
  * log line, which is exactly how the old setFuel bug survived for the life of the
- * component (docs/Knowledge Base/Gotchas.md, "Argument-local vs argument-global").
+ * component (docs/Gotchas.md, "Argument-local vs argument-global").
  *
  * actionNow rather than action: `action` plays the full animation, and these are
  * issued against AI in the field — often a crewed hull with no animation to play —

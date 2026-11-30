@@ -36,7 +36,7 @@ class VehicleSystemsTemplateRightGunner: DefaultVehicleSystemsDisplayManagerRigh
 {
 	class components;
 };
-class Eventhandlers;
+class EventHandlers;
 class RCWSOptics;
 class NewTurret;
 

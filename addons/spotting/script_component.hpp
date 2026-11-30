@@ -54,8 +54,8 @@
 //
 // LAZY, not built in FUNC(collectSides): resolving these eagerly would pay an
 // EFUNC(common,classInfo) call per member for every group in the mission, and most of
-// the enemy force is out of contact at any moment (docs/Knowledge Base/Performance
-// Audit Questions.md §7) — which is the whole reason the contact gate exists. Computed
+// the enemy force is out of contact at any moment (CLAUDE.md, Deployment profile) — which
+// is the whole reason the contact gate exists. Computed
 // at most once per group per tick, and zero times for a group nobody can see.
 #define INV_ANCHOR   0  // the entity the group icon hangs over (leader, or a fallback member)
 #define INV_ANCHORID 1  // netId of INV_ANCHOR
@@ -75,7 +75,7 @@
 // is nested (side → HashMap) and FUNC(pruneStores) gates each side's inner map on this
 // separately. So it counts SIMULTANEOUS confirmed contacts for one side, not contacts
 // over time and not summed across sides; with curators typically on opposing sides
-// (docs/Knowledge Base/Performance Audit Questions.md) that is the number that actually
+// (CLAUDE.md, Deployment profile) that is the number that actually
 // bounds the walk. Sized well above the plausible live count for the same reason as
 // GROUP_LAST_SEEN_CAP below: the prune walk fires on every tick a map sits over the cap,
 // and a cap set near the real working set means walking the whole map every tick to free

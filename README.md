@@ -16,7 +16,7 @@ it is not a hard dependency — the LAMBS-facing paths degrade cleanly without i
 
 ## Building
 
-Built with [HEMTT](https://hemtt.dev):
+Built with [HEMTT](https://hemtt.dev) (`winget install BrettMayson.HEMTT` on Windows):
 
 ```
 hemtt check     # lint configs, SQF and stringtables
@@ -25,8 +25,12 @@ hemtt launch    # start Arma 3 with RTZ + CBA + ZEN + LAMBS and the test mission
 hemtt release   # signed release zip
 ```
 
-See [docs/Architecture.md](docs/Architecture.md) for the component structure and
-the `core` drawing/streaming contracts.
+## Documentation
+
+- [Architecture](docs/Architecture.md): components, dependency rules, `core` contracts
+- [Gotchas](docs/Gotchas.md): SQF/Arma traps this codebase has hit
+- [Testing](docs/Testing.md): checks, scripted tests, profiling, in-game checklist
+- [Roadmap](docs/Roadmap.md): known issues and planned work
 
 ## License
 

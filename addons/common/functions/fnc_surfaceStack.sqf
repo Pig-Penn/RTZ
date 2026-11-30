@@ -19,7 +19,7 @@
  * distance from the begin position, which is the high end.
  *
  * There is deliberately no `break` in the loop below and so no exposure to the
- * `exitWith`-in-a-forEach trap (docs/Knowledge Base/Gotchas.md §2) that bit both
+ * `exitWith`-in-a-forEach trap (docs/Gotchas.md §2) that bit both
  * sites this code was extracted from. Collecting every hit is the whole point;
  * nothing short-circuits, so there is nothing to get wrong.
  *

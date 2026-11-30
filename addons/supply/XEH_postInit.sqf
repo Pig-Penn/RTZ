@@ -36,7 +36,7 @@ if (isServer) then {
 // The whole apply path, and the reason this component no longer owns a simulation.
 // `action` / `actionNow` take a LOCAL argument: the server firing one on a vehicle
 // owned by a headless client or a player is a silent no-op, the same trap that hid
-// the old setFuel bug (docs/Knowledge Base/Gotchas.md, "Argument-local vs
+// the old setFuel bug (docs/Gotchas.md, "Argument-local vs
 // argument-global"). Registered on every machine and targeted at the SERVICED
 // object by FUNC(serviceVehicles) — one event per order, not per tick, because the
 // engine does the work from there and this component only watches it happen.
@@ -100,7 +100,7 @@ if (hasInterface) then {
 // CBA_SettingChanged handler to bring the overlay back when an admin flipped the
 // checkbox on again — both of which existed to READ that checkbox safely
 // (a setting read straight from postInit races the server→client sync and reads
-// nil, docs/Knowledge Base/Gotchas.md §2). With no setting to read there is no
+// nil, docs/Gotchas.md §2). With no setting to read there is no
 // race to dodge: rtz_core builds every registry this touches in its preInit and
 // requiredAddons orders the two, so everything is in place by the time this runs.
 //

@@ -38,7 +38,7 @@ private _costFree = !GVAR(enable);
 
 // if/then/else rather than exitWith: exitWith inside an apply block yields no
 // value at all, leaving a nil element the engine then ignores. Same family as
-// the exitWith-in-forEach trap in docs/Knowledge Base/Gotchas.md §2.
+// the exitWith-in-forEach trap in docs/Gotchas.md §2.
 //
 // A vehicle costs the same placed with or without its crew, so a single
 // cost (charged for both cases by the engine) is enough for every class.

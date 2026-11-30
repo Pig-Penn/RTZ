@@ -92,7 +92,7 @@ if (!hasInterface) exitWith {};
             _objs = +_objs;
             {
                 // ALIAS: the inner loop rebinds _x to a unit. Safe either way — _x
-                // is created in the called scope (docs/Knowledge Base/Gotchas.md §2)
+                // is created in the called scope (docs/Gotchas.md §2)
                 // — but a group and its members are the pair worth naming apart.
                 private _grp = _x;
                 if (_grp isEqualType grpNull) then {
@@ -162,7 +162,7 @@ if (!hasInterface) exitWith {};
         //
         // `break` at the TOP of the body, per CLAUDE.md: an `exitWith` here would exit
         // only the current ITERATION and silently behave as a `continue` (see
-        // docs/Knowledge Base/Gotchas.md §2).
+        // docs/Gotchas.md §2).
         //
         // No truncation toast: an oversized selection already fires the unit and/or
         // vehicle hint above, and a third message about a slice with no dialog of its
@@ -205,7 +205,7 @@ if (!hasInterface) exitWith {};
     // component; it also had to be spelled GETGVAR rather than a bare read,
     // because a nil from a display that had not initialised yet would abort the
     // rest of this handler — the whole subscription — rather than read false
-    // (docs/Knowledge Base/Gotchas.md §2). Demand entries only exist once set, so there is
+    // (docs/Gotchas.md §2). Demand entries only exist once set, so there is
     // nothing to read defensively.
     //
     // The payload itself is built by FUNC(buildReport), from the globals written
@@ -254,7 +254,7 @@ if (!hasInterface) exitWith {};
         // directly — no netId round-trip for a set the client already holds.
         // ALIASED FOR READABILITY, not for correctness: the inner `select` block
         // binds its own _x in its own scope and does not clobber the outer one
-        // (docs/Knowledge Base/Gotchas.md §2 — this comment used to claim it did).
+        // (docs/Gotchas.md §2 — this comment used to claim it did).
         // A stream id and a snapshot entry are still the pair worth naming apart.
         {
             private _stream = _x;

@@ -83,7 +83,7 @@ private _keys = [];
 
 {
     // ALIAS THE KEY: the inner loop rebinds _x to a packet
-    // (docs/Knowledge Base/Gotchas.md §2).
+    // (docs/Gotchas.md §2).
     private _grpKey  = _x;
     private _members = _groupMembers get _grpKey;
 
@@ -100,7 +100,7 @@ private _keys = [];
     {
         // ALIAS: FUNC(selectionRow) loops internally (joinRow's `select`, the
         // flag remaps), and the netId is read after it
-        // (docs/Knowledge Base/Gotchas.md §2).
+        // (docs/Gotchas.md §2).
         private _pkt = _x;
         _rows pushBack ([_pkt, _dangerLabels] call FUNC(selectionRow));
         _keys pushBack ("U:" + (_pkt select 0));

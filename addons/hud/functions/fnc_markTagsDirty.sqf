@@ -8,7 +8,7 @@
  * Silently does nothing for a system that is not running — the master settings
  * gate each system independently, so a receiver may well be storing packets for a
  * display the curator switched off, and that is not an error worth guarding at
- * every call site (docs/Knowledge Base/Gotchas.md §2 — a nil read would abort the
+ * every call site (docs/Gotchas.md §2 — a nil read would abort the
  * receiver).
  *
  * TWO MODES, because the two callers are asking different questions.

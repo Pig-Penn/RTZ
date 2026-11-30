@@ -68,7 +68,7 @@ if (_selGrps isNotEqualTo []) then {
     // entirely in the ordinary case where no group icon is part of the selection.
     _objects = +_objects;
     {
-        // ALIAS: the inner loop rebinds _x to a unit (docs/Knowledge Base/Gotchas.md §2).
+        // ALIAS: the inner loop rebinds _x to a unit (docs/Gotchas.md §2).
         private _grp = _x;
         if (_grp isEqualType grpNull) then {
             { _objects pushBackUnique _x } forEach units _grp;

@@ -83,7 +83,7 @@ re-patched to match.
 ## What this addon does NOT keep from CUP
 
 The two helper scripts are ports, not copies, because CUP's shape is the one thing
-RTZ rules out globally (see `CLAUDE.md` and `docs/Knowledge Base/Gotchas.md` §1):
+RTZ rules out globally (see `CLAUDE.md` and `docs/Gotchas.md` §1):
 
 - **The engine monitor was a `spawn`ed `while {alive _vehicle} do { … sleep 0.05 }`
   per craft**, for the life of the craft — the only `spawn`/`sleep` left anywhere
