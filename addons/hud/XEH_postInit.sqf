@@ -21,6 +21,10 @@
 // preference (flip "Vehicle Tags" off in a server CBA config and every client's
 // tags go blank, with nothing in the log to explain it).
 //
+// Every stream here reads AI brain state, so each names its HOLDER (last argument):
+// the unit whose locality the read depends on. The engine gathers an entry wherever
+// its holder is local, which for curator-spawned AI is that curator's machine.
+//
 // The two selection feeds are always-on and declare no overlay bundle; the two
 // AI-state overlays are toggleable and take the engine's default raw-store
 // receiver. Cadence: the selection feeds ride this component's own gatherInterval,
@@ -29,12 +33,14 @@
 // slower.
 [
     STREAM_UNIT, LINKFUNC(gatherUnitInfo), SRC_UNITS, QGVAR(gatherInterval), 0.3,
-    LINKFUNC(receiveUnitData)
+    LINKFUNC(receiveUnitData), [],
+    {_this select 0}
 ] call EFUNC(core,registerStream);
 
 [
     STREAM_VEH, LINKFUNC(gatherVehicleInfo), SRC_VEHS, QGVAR(gatherInterval), 0.3,
-    LINKFUNC(receiveVehicleData)
+    LINKFUNC(receiveVehicleData), [],
+    {effectiveCommander (_this select 0)}
 ] call EFUNC(core,registerStream);
 
 [
@@ -46,7 +52,8 @@
         [LLSTRING(MsgDestinationsHidden), LLSTRING(MsgDestinationsShown)],
         [LLSTRING(ActionDrawDestinations), LLSTRING(ActionHideDestinations)],
         COLOR_DEST
-    ]
+    ],
+    LINKFUNC(pathHolder)
 ] call EFUNC(core,registerStream);
 
 [
@@ -58,7 +65,8 @@
         [LLSTRING(MsgTargetsHidden), LLSTRING(MsgTargetsShown)],
         [LLSTRING(ActionDrawTargets), LLSTRING(ActionHideTargets)],
         COLOR_TGT
-    ]
+    ],
+    LINKFUNC(targetHolder)
 ] call EFUNC(core,registerStream);
 
 if (!hasInterface) exitWith {};

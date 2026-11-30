@@ -46,6 +46,18 @@
  * LINKFUNC rather than a stored Code value for every function reference, so a PREP
  * recompile is picked up without re-registering.
  *
+ * The HOLDER (optional) makes the gather locality-aware. AI brain state answers only
+ * where the unit is local, and RTZ AI is local to the curator who spawned it, not to
+ * the server. The holder is handed the same slice entry as the gatherer and returns
+ * the unit whose locality the gather depends on (the man, the effective commander,
+ * the gunner...). When that unit is a non-player AI local to another machine, the
+ * server does not gather the entry itself: FUNC(streamOwner) on the owning machine
+ * gathers it and reports back. Omit it for a gather that reads only global state
+ * (rtz_supply's record lives on the server).
+ *
+ * Absolute times in a gathered entry must be CBA_missionTime, which every machine
+ * shares; snapshots are stamped with it, and `time` differs per machine.
+ *
  * Arguments:
  * 0: Stream id <STRING>
  * 1: Gather function <CODE>
@@ -59,6 +71,7 @@
  *    2: Toast text, [whenHidden, whenShown] <ARRAY>
  *    3: Context-menu labels, [whenOff, whenOn] <ARRAY>
  *    4: Icon tint while off — while on, every overlay greys out <ARRAY>
+ * 7: Holder function, [] for a server-only gather <CODE or ARRAY> (default: [])
  *
  * Return Value:
  * None
@@ -71,12 +84,12 @@
 
 params [
     "_stream", "_gather", "_source", "_intervalVar", "_defaultInterval",
-    ["_onReceive", LINKFUNC(receiveOverlay)], ["_overlay", []]
+    ["_onReceive", LINKFUNC(receiveOverlay)], ["_overlay", []], ["_holder", [], [{}, []]]
 ];
 
-if (isServer) then {
-    GVAR(streams) set [_stream, [_gather, _source, _intervalVar, _defaultInterval]];
-};
+// Every machine: the server gathers, and any machine may be asked to gather the
+// entries whose holder it owns (FUNC(streamOwner)). [] means "server only".
+GVAR(streams) set [_stream, [_gather, _source, _intervalVar, _defaultInterval, _holder]];
 
 // Presentation registries only exist where there is a screen (see XEH_preInit) —
 // a dedicated server gathers and sends, and draws nothing.

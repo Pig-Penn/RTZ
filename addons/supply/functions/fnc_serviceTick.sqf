@@ -108,10 +108,10 @@ if (_stalls >= STALL_TICKS) exitWith {
 private _record = _supply getVariable [QGVAR(servicing), []];
 if (_record isNotEqualTo [] && {_progress > 0}) then {
     _record params ["", "_startTime", "_duration"];
-    private _shown = ((((time - _startTime) / (_duration max 1)) max 0) min 1);
+    private _shown = ((((CBA_missionTime - _startTime) / (_duration max 1)) max 0) min 1);
 
     if (abs (_progress - _shown) > PROGRESS_DRIFT) then {
-        _record set [2, ((time - _startTime) / _progress) max 1];
+        _record set [2, ((CBA_missionTime - _startTime) / _progress) max 1];
     };
 };
 

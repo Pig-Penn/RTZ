@@ -239,7 +239,7 @@ if (!hasInterface) exitWith {};
         {
             if (_y != _source) then { continue };
             private _receiver = GVAR(streamReceivers) getOrDefault [_x, LINKFUNC(receiveOverlay)];
-            [_x, [], time] call _receiver;
+            [_x, [], CBA_missionTime] call _receiver;
         } forEach GVAR(streamSources);
     };
 

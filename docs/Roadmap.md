@@ -5,24 +5,20 @@ see the checklist in [Testing.md](Testing.md). `Ramblings.md` is Maxim's own scr
 
 ## Known issues
 
-### Remote curators' AI is invisible to the gather/spotting pipeline (high)
+### Remote curators' AI observation: implemented, untested in-game
 
-On a listen server, only AI owned by the **host** is fully observed. Every other
-curator's spawned AI is local to that curator's machine, but:
+Each curator's spawned AI is local to that curator's machine, so the server used to
+observe only the host's AI. Now:
 
-- `core/fnc_streamServer` runs every gatherer on the server only.
-- `hud/fnc_gatherDestination` and `fnc_gatherTarget` return `[]` for non-local units,
-  and `hud/fnc_gatherUnitInfo` falls back to defaults, so destination/target overlays
-  and AI-state tag fields are empty for remote curators' units.
-- `spotting/fnc_collectSides` admits only server-local spotter representatives, and
-  the fire-blink `FiredMan` detector is installed on the server only.
+- Streams that declare a **holder** (`hud`'s four) are gathered on the machine where
+  the holder is local (`core/fnc_streamOwner`) and reported back to the server's
+  per-tick memo. Supply stays server-gathered.
+- Spotting merges knowledge reports from every machine's local groups
+  (`spotting/fnc_spottingOwner`) into `fnc_spotCheck`, and fire-blink shots from
+  client-owned units are forwarded.
 
-Fix shape: owner-side gathering/knowledge reports, batched per owning machine and
-merged on the server, with replies tied to the subscription generation and bounded
-pending requests. Removing the `local` filters alone does not work (`knowsAbout` and
-AI state only answer where the unit is local; see Gotchas §4). Measure with
-`RTZ_perf` before and after, and test with a host plus a second curator (transfer
-while selected, reselect during a pending reply, disconnect/reconnect).
+Run the "Distributed observation" checklist in Testing.md, and measure with
+`RTZ_perf`, before relying on it.
 
 ### Path: no restoration after ownership transfer (unverified)
 

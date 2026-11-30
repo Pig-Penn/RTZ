@@ -19,13 +19,12 @@ PREP_RECOMPILE_END;
 GVAR(perfAcc) = createHashMap;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SERVER — stream engine state
+// EVERY MACHINE — stream registry
 // ─────────────────────────────────────────────────────────────────────────────
 // Must exist before FUNC(registerStream) is called from any component's postInit.
-// The watcher registry itself is built by FUNC(streamServer).
-if (isServer) then {
-    GVAR(streams) = createHashMap;
-};
+// Not server-only: a client may be asked to gather the entries it owns
+// (FUNC(streamOwner)). The watcher registry itself is built by FUNC(streamServer).
+GVAR(streams) = createHashMap;
 
 if (!hasInterface) exitWith { ADDON = true };
 

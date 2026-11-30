@@ -106,7 +106,16 @@ a stream, both halves in one call:
   pass `[]` to withdraw. No demand means no packets; stale demand means wasted packets.
 - Payload rules live only in `EFUNC(core,buildReport)`. To force a re-subscribe,
   call `[] call EFUNC(core,reportNow)`. Never write `EGVAR(core,reported)` yourself.
-- Gatherers report **absolute** timestamps, never ages, so the send diff stays quiet.
+- Gatherers report **absolute** timestamps, never ages, so the send diff stays quiet,
+  and always in `CBA_missionTime`: snapshots are stamped with it, and an entry may be
+  gathered on another machine, whose `time` differs.
+- **Locality.** AI brain state answers only where the unit is local, and RTZ AI is
+  local to the curator who spawned it. A stream that reads AI state passes a
+  **holder** as its 8th argument: a function of the slice entry returning the unit
+  whose locality matters. The server then gathers each entry where its holder is
+  local: on the server itself, or on the owning machine via `fnc_streamOwner`, which
+  reports changed entries back into the same memo. Omit it for global-state gathers.
+  `spotting` does the same for knowledge with `fnc_spottingOwner`.
 - **`core` never names a specific display or stream.** If you need to, the
   contract is missing something.
 

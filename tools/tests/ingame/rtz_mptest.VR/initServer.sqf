@@ -1,0 +1,58 @@
+// Server orchestrator for the RTZ in-engine test.
+//
+// 1. Waits for the expected number of clients (RTZT_Clients param).
+// 2. Makes every player a curator (the stream engine drops watchers without one,
+//    and spotting only reports to manned curators).
+// 3. Spawns a SERVER-local West control unit far from the fight, so the clients can
+//    check the server-side gather path still works, and — in 1-client mode — the
+//    East enemy group the West client's AI should spot.
+// 4. Releases the clients (RTZT_go), then checks its own remote-gather state.
+
+call compileScript ["rtz_test_lib.sqf"];
+
+[] spawn {
+    private _clients = ["RTZT_Clients", 2] call BIS_fnc_getParamValue;
+    format ["server start, waiting for %1 client(s)", _clients] call RTZT_log;
+
+    private _players = { allPlayers - entities "HeadlessClient_F" };
+    private _joined = [{ count (call _players) >= _clients }, 300] call RTZT_waitFor;
+    if (!([_joined, "server.clientsJoined", format ["%1 of %2", count (call _players), _clients]] call RTZT_check)) exitWith {
+        "server" call RTZT_done;
+    };
+
+    {
+        private _curator = (createGroup sideLogic) createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
+        _x assignCurator _curator;
+    } forEach (call _players);
+
+    private _control = (createGroup [west, true]) createUnit ["B_Soldier_F", [6000, 6000, 0], [], 0, "NONE"];
+    _control allowDamage false;
+    RTZT_serverUnit = netId _control;
+    publicVariable "RTZT_serverUnit";
+
+    if (_clients == 1) then {
+        [east, ["O_Soldier_F", "O_Soldier_F", "O_Soldier_AR_F", "O_Soldier_LAT_F"], [2000, 2300, 0]] call RTZT_spawnGroup;
+        "server spawned East enemies (1-client mode)" call RTZT_log;
+    };
+
+    // Let the curator assignment settle before the clients start.
+    sleep 3;
+    RTZT_go = true;
+    publicVariable "RTZT_go";
+    "server released clients" call RTZT_log;
+
+    // The clients' checks run for ~40 s. Sample the server's view in the middle.
+    sleep 25;
+    private _wants = missionNamespace getVariable ["rtz_core_ownerWants", createHashMap];
+    [count _wants > 0, "server.remoteGatherAssigned", format ["streams=%1", keys _wants]] call RTZT_check;
+
+    private _cache = missionNamespace getVariable ["rtz_core_remoteCache", createHashMap];
+    private _cached = 0;
+    { { _cached = _cached + count _x } forEach _y } forEach _cache;
+    [_cached > 0, "server.remoteReportsReceived", format ["entries=%1", _cached]] call RTZT_check;
+
+    private _know = missionNamespace getVariable ["rtz_spotting_remoteKnowledge", createHashMap];
+    [count _know > 0, "server.remoteKnowledgeReceived", format ["machines=%1", count _know]] call RTZT_check;
+
+    "server" call RTZT_done;
+};

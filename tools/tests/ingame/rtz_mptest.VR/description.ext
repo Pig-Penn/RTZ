@@ -1,0 +1,25 @@
+// RTZ in-engine multiplayer test. Launched by tools/tests/run-ingame.ps1; see docs/Testing.md.
+briefingName = "RTZ multiplayer test";
+author = "RTZ tests";
+
+// Clients join straight into a free slot, no lobby and no briefing, so the harness
+// needs no clicks.
+skipLobby = 1;
+joinUnassigned = 1;
+disabledAI = 1;
+respawn = "BASE";
+respawnDelay = 5;
+enableDebugConsole = 2;
+
+class Params
+{
+    // How many clients the server waits for: 1 = smoke (server + one client),
+    // 2 = full (two clients on opposing sides). Set by the harness's server.cfg.
+    class RTZT_Clients
+    {
+        title = "Clients";
+        values[] = {1, 2};
+        texts[] = {"1", "2"};
+        default = 2;
+    };
+};

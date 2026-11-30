@@ -1,9 +1,10 @@
 #include "script_component.hpp"
 /*
  * Author: Maxim
- * SERVER. Destination-stream gatherer: turns one watched entity and its hull
- * into a snapshot entry, or [] when there is nothing worth drawing.
- * EFUNC(core,streamServer) calls this once per hull per tick.
+ * Destination-stream gatherer: turns one watched entity and its hull into a
+ * snapshot entry, or [] when there is nothing worth drawing. Runs wherever the
+ * path unit (FUNC(pathHolder)) is local: on the server via EFUNC(core,streamServer),
+ * or on the owning curator's machine via EFUNC(core,streamOwner).
  *
  * The entry carries the WATCHED entity, not the hull — that is what the client
  * matches its selection against — and the raw planningMode string, which the
@@ -24,12 +25,11 @@
 
 params ["_unit", "_veh"];
 
-// Only whoever steers owns a path: a man on foot is his own pilot; a vehicle
-// paths through its effective commander (an empty vehicle has nobody, so it
-// drops out). Player judgement isn't AI state, and expectedDestination is only
-// meaningful where the pathing unit is local — skips remote-controlled and
-// HC-offloaded.
-private _pathUnit = if (_veh isKindOf "CAManBase") then { _veh } else { effectiveCommander _veh };
+// Only whoever steers owns a path (an empty vehicle has nobody, so it drops out).
+// Player judgement isn't AI state, and expectedDestination is only meaningful where
+// the path unit is local — the stream routes the gather there, and this guard holds
+// if ownership moved since.
+private _pathUnit = _this call FUNC(pathHolder);
 if (isNull _pathUnit || {isPlayer _pathUnit} || {!local _pathUnit}) exitWith { [] };
 
 (expectedDestination _pathUnit) params ["_dest", "_mode", "_forceReplan"];

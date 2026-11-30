@@ -124,6 +124,11 @@
 #define BLINK_THROTTLE_CAP 512
 #define BLINK_THROTTLE_WINDOW 5
 #define FIRE_BLINK_THROTTLE 0.1
+
+// How long the server trusts a remote machine's knowledge report
+// (FUNC(spottingOwner)) before treating that machine as silent: three detection
+// intervals, never under 10 s. The reporter re-sends an unchanged payload at half this.
+#define SPOT_REPORT_TTL(interval) ((3 * (interval)) max 10)
 // GVAR(spotGroupLastSeen) holds one entry per group in or recently out of confirmed
 // contact, in a per-side inner map — so like CHEVRON_LATCH_CAP above this cap is applied
 // PER SIDE by FUNC(pruneStores). Sized to SIMULTANEOUS contacts, not to callouts, since

@@ -25,6 +25,7 @@
 call FUNC(frameLoop);
 call FUNC(streamClient);
 call FUNC(streamServer);
+call FUNC(streamOwner);
 call FUNC(selectionPoll);
 
 // The RTZ_perf report loop, on the same terms: one PFH that costs a single

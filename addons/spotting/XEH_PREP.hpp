@@ -11,6 +11,7 @@ PREP(drawRcIndicator);
 PREP(drawSpots);
 PREP(echelonTex);
 PREP(emitSpot);
+PREP(fireBlink);
 // Side-invariant half of one spotted group's render facts, memoised into the group
 // tuple FUNC(collectSides) builds — see the INV_* block in script_component.hpp.
 PREP(groupInvariants);
@@ -20,6 +21,7 @@ PREP(remoteControlIndicator);
 PREP(spotCallout);
 PREP(spotCheck);
 PREP(spottingClient);
+PREP(spottingOwner);
 PREP(spottingSystem);
 PREP(startSystems);
 PREP(unitMarker);

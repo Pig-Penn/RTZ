@@ -1,15 +1,16 @@
 #include "script_component.hpp"
 /*
  * Author: Maxim
- * SERVER. Target-stream gatherer: turns one watched entity and its hull into a
- * snapshot entry, or [] when there is nothing worth drawing.
- * EFUNC(core,streamServer) calls this once per hull per tick.
+ * Target-stream gatherer: turns one watched entity and its hull into a snapshot
+ * entry, or [] when there is nothing worth drawing. Runs wherever the knowledge
+ * holder (FUNC(targetHolder)) is local: on the server via EFUNC(core,streamServer),
+ * or on the owning curator's machine via EFUNC(core,streamOwner).
  *
  * The position reported is the AI's ESTIMATED target position (targetKnowledge),
  * not the target's true one — stale knowledge points at where the target was
  * last seen, and the client dims the overlay as that sighting ages.
  *
- * The sighting time is reported ABSOLUTE (server clock) rather than as an age.
+ * The sighting time is reported ABSOLUTE (CBA_missionTime) rather than as an age.
  * An age would change every tick and defeat EFUNC(core,streamServer)'s send diff; a
  * frozen absolute timestamp lets an unchanged snapshot cost nothing, and the
  * client ages it per frame against the reference time in the packet — which is
@@ -30,13 +31,8 @@
 
 params ["_unit", "_veh"];
 
-// Whoever aims the weapon holds the sensor knowledge: the man himself on foot,
-// the gunner (or failing that the commander / driver) for a vehicle. Player
-// judgement isn't AI state.
-private _kUnit = if (_veh isKindOf "CAManBase") then { _veh } else {
-    private _g = gunner _veh;
-    if (isNull _g) then { effectiveCommander _veh } else { _g }
-};
+// Whoever aims the weapon holds the sensor knowledge. Player judgement isn't AI state.
+private _kUnit = _this call FUNC(targetHolder);
 // Locality is tested on the KNOWLEDGE HOLDER, not on the hull: assignedTarget
 // and targetKnowledge are only meaningful where the unit they are asked about
 // is local, and a vehicle can be local here while its gunner belongs to a group
@@ -65,4 +61,11 @@ if (_estPos distanceSqr [0, 0, 0] < 1) then {
 };
 if (_veh distance _estPos > KNOWLEDGE_MAX_DIST) exitWith { [] };
 
-[_unit, _target, _estPos, _kn select 2, _kn select 5, _tSide]
+// targetKnowledge's sighting time is on this machine's `time`, which differs between
+// machines; CBA_missionTime is shared, and the snapshot is stamped against it.
+// Rounded to whole seconds: the two clocks drift apart by float rounding and frame
+// time, so the unrounded conversion differed on every gather and defeated the send
+// diff. A second is far finer than the stale-dim needs.
+private _lastSeen = round (CBA_missionTime - (time - (_kn select 2)));
+
+[_unit, _target, _estPos, _lastSeen, _kn select 5, _tSide]

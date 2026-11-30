@@ -17,7 +17,7 @@
  *     _entries — raw server entries, replaced in place by their baked form
  *     _rxTime  — CBA_missionTime the snapshot landed, for client-side ageing
  *     _dirty   — set here, cleared by the draw function once baked
- *     _refTime — server clock at send, the zero point of any age in _entries
+ *     _refTime — CBA_missionTime at send, the zero point of any age in _entries
  *
  * Every overlay entry, raw or baked, keeps the watched entity at index 0 — that is
  * what the in-flight filter below and the deselect prune in FUNC(selectionPoll)

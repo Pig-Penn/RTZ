@@ -19,6 +19,7 @@ PREP(perfReport);
 PREP(selectionPoll);
 PREP(streamClient);
 PREP(streamServer);
+PREP(streamOwner);
 PREP(registerStream);
 PREP(setDemand);
 

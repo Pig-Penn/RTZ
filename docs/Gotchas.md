@@ -69,7 +69,7 @@ An `exitWith` that **assigns** is a silent last-wins reducer. Grep `exitWith` in
 
 ### `exitWith` inside `apply` yields **no value** — the element comes back `nil`
 
-A block left via `exitWith` contributes nothing, so the slot is `nil` with no error:
+A block left via `exitWith` contributes nothing, so the slot is `nil` with no error. The same holds for any command that takes a block's *value*, including the default block of `getOrDefaultCall`: `rtz_core`'s stream memo dropped every server-local entry this way, silently, until the in-engine test caught it.
 
 ```sqf
 _classes apply { if (_hide) exitWith {[false, 0]}; [true, _x call FUNC(getCost)] };            // BAD
@@ -487,7 +487,7 @@ Use `LLSTRING` (SQF), `CSTRING` (configs), `LSTRING` (fully-qualified key); `hem
 | `_limit` / `_firstOnly` costs as much as no limit | `exitWith` used as `break`; use `break` at the TOP of the body (§2) |
 | Loop skips its `continue` and runs on | `continue` inside a `switch do` case (§2) |
 | Function returns `nil` exactly when it succeeds | Bare `breakOut` with no value (§2) |
-| `apply` result has `nil` slots | `exitWith` inside `apply` (§2) |
+| `apply` result has `nil` slots, or a `getOrDefaultCall` entry vanishes | `exitWith` inside a value-taking block (§2) |
 | Function runs on the wrong argument, no error | Duplicate `params` name, or a `private` shadowing it (§2) |
 | Error on the *left* guard's own condition | `&&` without `{}` on the right (§2) |
 | Rest of `postInit` silently missing | `if (nil) then` on an unsynced CBA setting (§4) |

@@ -70,6 +70,55 @@ and system chat. It covers:
 It uses real PFHs and objects but is not a multiplayer simulation, so locality and
 ownership transfer still need the checklist below.
 
+### Multiplayer (in-engine, scripted)
+
+`tools/tests/run-ingame.ps1` runs a real multiplayer session on this PC: a dedicated
+server (`arma3server_x64.exe`) plus one or two game clients, all loading the fresh
+build plus CBA, ZEN and LAMBS from the Workshop folder. The mission
+`tools/tests/ingame/rtz_mptest.VR` is self-checking: it skips the lobby, makes each
+player a curator, has the clients spawn AI **local to themselves** (the locality of
+curator-spawned AI), feeds the stream engine directly (no Zeus UI), and logs
+`RTZTEST PASS|FAIL <check>` to each machine's RPT. The harness waits for
+`RTZTEST DONE` from every machine, prints the results, and stops what it started.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/run-ingame.ps1 -Clients 1
+```
+
+| Mode | Processes | Covers |
+|---|---|---|
+| `-Clients 1` (smoke) | server + 1 client | Client-owned AI through `streamOwner` (unit, vehicle, destination, target streams), a server-owned control unit through the server path, spotting knowledge from the client's AI, the `CBA_missionTime` clock |
+| `-Clients 2` (full) | server + 2 clients | All of the above with the enemy owned by a second client: spotting and fire-blink between two remote owners |
+
+Needs Steam running and the three Workshop items subscribed; uses a lot of RAM.
+
+**Status (2026-11-30):** `-Clients 1` passes (16 checks). `-Clients 2` does not yet run: the
+second client starts but never connects. The likely cause is a second session on the
+same Steam account; the harness now saves the server console log
+(`server_console.log`) to show the reason. Until that is solved, the two-client cases
+need a second machine or account, or a human looking at the second window.
+Options: `-NoBuild` reuses the last build, `-KeepRunning` leaves the processes up
+(for the visual checks below), `-TimeoutSec`. RPTs and profiles land in
+`.hemttout/ingame/<timestamp>/`. It does **not** cover the Zeus selection UI, the
+listen-server host's own view, or anything visual.
+
+### Visual checks (driving the game window)
+
+For what only a picture shows (do tags and overlays actually draw, in the right
+place), run the harness with `-Clients 1 -KeepRunning`, then in the `client1` window:
+
+1. Wait for the RTZTEST lines to finish (about 45 s after joining).
+2. Press `Y` to open Zeus. The test units are near grid 2000/2000 on VR; the West
+   group walks north towards the East group.
+3. Select the West group and the MRAP; switch on Draw Destinations / Draw Targets
+   from the RTZ context menu; check unit tags, vehicle tags, both overlays, and the
+   spot chevrons over the East group.
+4. Close the processes when done (or let the next harness run refuse to start while
+   they are up).
+
+Claude can do this with desktop control (screenshots and clicks on the Arma window);
+it is slow and best kept to a few spot checks.
+
 ## 3. Profiling
 
 Performance claims are not trusted without measurement. From the debug console on
@@ -157,10 +206,25 @@ a second curator wherever ownership matters.
 - [ ] Second engineer joins after one repair tick, target then deleted: both released
 - [ ] Ownership transfer during an errand, then repeat orders: token replication and local animation state correct
 
-### Distributed observation (when implemented)
+### Distributed observation (owner-side gathering)
 
-- [ ] Host and second curator, each with units they created
-- [ ] Ownership transfer while selected
-- [ ] Unsubscribe/reselect with delayed replies shows no stale data
-- [ ] Disconnect and reconnect
-- [ ] `RTZ_perf` before and after under comparable loads
+Needs the listen-server host plus at least one other curator client, each with
+AI they spawned themselves. Statically checked only; none of this has run in-game.
+
+- [ ] Client curator's own infantry: unit tags and selection dialog show live AI
+      fields (morale, suppression, task/tactic), not the "no live data" note
+- [ ] Client curator's vehicles: vehicle tags show crew state (FLEEING, LAMBS task)
+- [ ] Destination and Target overlays draw for the client curator's own units
+- [ ] Target overlay's stale-dim ages correctly for client-owned units (the
+      sighting time is converted to `CBA_missionTime` on the owner)
+- [ ] Supply lines still draw and progress correctly (clock moved to `CBA_missionTime`)
+- [ ] Spotting: a side whose AI belongs only to a client curator gets group icons,
+      chevrons and radio callouts for enemies that AI can see
+- [ ] Fire-blink flashes when a spotted, client-owned enemy fires
+- [ ] Ownership transfer while selected (e.g. Zeus "transfer to server", or
+      `rtz_control`'s ownership transfer): overlays recover within a tick or two
+- [ ] Deselect / reselect quickly: no stale entries reappear
+- [ ] Client disconnects with units selected by another curator: their spotting
+      knowledge expires within `SPOT_REPORT_TTL` (3 x interval, min 10 s)
+- [ ] JIP curator spawns units, then selects them: overlays populate
+- [ ] `RTZ_perf` on host and client, before and after, under comparable loads

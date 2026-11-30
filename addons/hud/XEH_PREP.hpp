@@ -8,6 +8,8 @@ PREP(gatherUnitInfo);
 PREP(gatherVehicleInfo);
 PREP(gatherDestination);
 PREP(gatherTarget);
+PREP(pathHolder);
+PREP(targetHolder);
 
 // ── Per-stream client receivers: one snapshot -> the store its display reads ─
 // Registered with the stream (EFUNC(core,registerStream)) and dispatched blindly by

@@ -1,8 +1,9 @@
 #include "script_component.hpp"
 /*
  * Author: Maxim
- * SERVER ONLY. Reads one vehicle's state into a compact packet for the vehicle
- * head tags (FUNC(drawVehicleTags)).
+ * Reads one vehicle's state into a compact packet for the vehicle head tags
+ * (FUNC(drawVehicleTags)). Runs wherever the effective commander is local: the
+ * server, or the owning curator's machine via EFUNC(core,streamOwner).
  *
  * Vehicle-global fields (speed, fuel, damage, crew) are valid on any machine.
  * Crew AI fields (LAMBS task/tactic, and the engine `fleeing` state behind the

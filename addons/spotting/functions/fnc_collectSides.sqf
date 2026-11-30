@@ -98,6 +98,16 @@ private _bySide = createHashMap;
         pushBack [_x, _player, netId _x, _forceResend || _pending];
 } forEach _curators;
 
+// Publish the manned-curator sides whenever the set changes: FUNC(spottingOwner) on
+// every other machine reads only its groups on these sides. Compared as sets, since
+// HashMap key order is not stable.
+private _sides = keys _bySide;
+// setVariable with the public flag, not publicVariable: it persists for late joiners
+// (docs/Gotchas.md §4), and a curator who joins mid-mission must still get the list.
+if ((_sides - GVAR(spotterSides)) isNotEqualTo [] || {(GVAR(spotterSides) - _sides) isNotEqualTo []}) then {
+    missionNamespace setVariable [QGVAR(spotterSides), _sides, true];
+};
+
 // ── Classify every unit and vehicle ONCE per tick ────────────────────────────
 // _sideEntities:    side → HashMap(group netId → group tuple) over that side's spottable
 //                   candidates (alive, non-player; locality NOT filtered: knowsAbout only
@@ -122,11 +132,13 @@ private _bySide = createHashMap;
 //                   knowsAbout for the whole group; crewed vehicles are covered by their
 //                   effective commander (a vehicle's knowledge IS its crew group's), and
 //                   empty vehicles — which know nothing — drop out. `local` keeps the
-//                   knowsAbout source server-local and excludes AI in player-led groups
-//                   (local to that player's client). Spotter units are drawn from ALL
-//                   server-local AI (not just curatorEditableObjects) so that
-//                   dynamically-spawned units from a late-joining curator are never
-//                   missed due to editable-object list lag.
+//                   knowsAbout source server-local, because knowsAbout answers only
+//                   where the spotter is; AI local to any other machine (curator-
+//                   spawned, or in a player-led group) is reported by that machine's
+//                   FUNC(spottingOwner) and merged in FUNC(spotCheck). Spotter units
+//                   are drawn from ALL server-local AI (not just
+//                   curatorEditableObjects) so that dynamically-spawned units are
+//                   never missed due to editable-object list lag.
 // Men and vehicles are looped separately — allUnits is alive-only and all CAManBase, so
 // the men's loop needs no alive/kind checks and no merged array is allocated. Buckets are
 // fetched with get + isNil (not getOrDefault) so the default array/hashmap isn't

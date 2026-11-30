@@ -14,8 +14,10 @@ PREP_RECOMPILE_END;
 // is this component's DISPLAY state only.
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SERVER — gather caches
+// EVERY MACHINE — gather caches
 // ─────────────────────────────────────────────────────────────────────────────
+// Every machine, not just the server: a gatherer runs wherever its holder is local
+// (EFUNC(core,streamOwner)), which for curator-spawned AI is that curator's client.
 // Must exist before the first stream tick reads it:
 //   seatCntCache — vehicle class → total seat count (FUNC(gatherVehicleInfo))
 //   turretsCache — vehicle class → turret paths (FUNC(gatherVehicleInfo))
@@ -27,12 +29,9 @@ PREP_RECOMPILE_END;
 //
 // FUNC(gatherUnitInfo)'s magazine-capacity cache is NOT here. rtz_control and
 // rtz_supply ask the identical per-class question, so it moved to
-// EFUNC(common,magazineCapacity) — which is created unconditionally rather than
-// behind this isServer gate, because those two callers run on curator clients.
-if (isServer) then {
-    GVAR(seatCntCache) = createHashMap;
-    GVAR(turretsCache) = createHashMap;
-};
+// EFUNC(common,magazineCapacity).
+GVAR(seatCntCache) = createHashMap;
+GVAR(turretsCache) = createHashMap;
 
 if (!hasInterface) exitWith { ADDON = true };
 

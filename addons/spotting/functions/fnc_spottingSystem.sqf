@@ -83,7 +83,11 @@ if (hasInterface) then {
     call FUNC(spottingClient);
 };
 
-if (!isServer) exitWith {};
+// Every other machine reports what its local AI knows, and forwards its spotted
+// units' shots — the server can read neither for AI that is not local to it.
+if (!isServer) exitWith {
+    call FUNC(spottingOwner);
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SERVER — state
@@ -103,6 +107,38 @@ GVAR(markerSuffixCache)  = createHashMap;   // "m"/"v" + class → NATO symbol s
 // every detection pass. There are only ~3 prefixes × ~13 suffixes, so this
 // saturates within seconds and never grows again (fnc_unitMarker).
 GVAR(markerTexCache)     = createHashMap;
+
+// Remote knowledge (FUNC(spottingOwner)), merged into the detection pass by
+// FUNC(spotCheck):
+//   GVAR(remoteKnowledge) — ownerId → [receivedAt, side → (entityNetId →
+//                           [knowsAbout, repNetId, leaderNetId])]. One entry per
+//                           reporting machine, replaced on every report and dropped
+//                           once older than SPOT_REPORT_TTL, so it is bounded by the
+//                           number of connected machines.
+//   GVAR(blinkWatchSent)  — ownerId → the sorted netIds last pushed to it for the
+//                           fire-blink (QGVAR(blinkWatch)).
+// GVAR(spotterSides), the sides that have a manned curator, is published by
+// FUNC(collectSides) so reporters know which of their groups to read.
+GVAR(remoteKnowledge) = createHashMap;
+GVAR(blinkWatchSent)  = createHashMap;
+missionNamespace setVariable [QGVAR(spotterSides), [], true];
+
+[QGVAR(knowledgeReport), {
+    params ["_ownerId", "_payload"];
+    private _bySide = createHashMap;
+    {
+        _x params ["_side", "_entries"];
+        private _known = createHashMap;
+        { _known set [_x select 0, [_x select 1, _x select 2, _x select 3]] } forEach _entries;
+        _bySide set [_side, _known];
+    } forEach _payload;
+    GVAR(remoteKnowledge) set [_ownerId, [CBA_missionTime, _bySide]];
+}] call CBA_fnc_addEventHandler;
+
+[QGVAR(remoteFired), {
+    if !(GETGVAR(enableFireBlink,true)) exitWith {};
+    _this call FUNC(fireBlink);
+}] call CBA_fnc_addEventHandler;
 
 // The two per-(curator side, entity) stores, both NESTED: side OBJECT → HashMap.
 //   GVAR(chevronLatch)      — memberNetId → [expiryTime, lastBestSpotter, leaderNetId]
@@ -146,10 +182,8 @@ GVAR(calloutPhrases) = [
 // SERVER — fire-blink (white flash on the wedge when a spotted unit shoots)
 // ─────────────────────────────────────────────────────────────────────────────
 // One class event handler covers every infantryman's shot (current and future units),
-// firing where the unit is local. Normal AI is server-local, so the blink fires here.
-// Units under Zeus RC shift locality to the curator's client — those can still be
-// wedge-spotted (locality not filtered on hostiles) but their shots won't reach this
-// handler, so the white blink is silently skipped for RC'd units only.
+// firing where the unit is local — so this one sees server-local shooters only.
+// Curator-owned shooters are forwarded by FUNC(spottingOwner) as QGVAR(remoteFired).
 // Cheap early-out for the common case: a shot nobody is watching costs two variable
 // reads and no engine call at all.
 //
@@ -170,33 +204,7 @@ GVAR(calloutPhrases) = [
     if !(GETGVAR(enableFireBlink,true)) exitWith {};
     private _map = GVAR(wedgeByUnit);
     if (count _map == 0) exitWith {};
-    params ["_unit"];
-
-    private _id = netId _unit;
-    // get + isNil, not getOrDefault with an inline []: SQF evaluates a getOrDefault
-    // default EAGERLY — which is the entire reason getOrDefaultCall exists — so the old
-    // form built and discarded an array on every shot that got this far. Same trap
-    // FUNC(spotCheck) documents fixing for its own per-tick fallbacks.
-    private _spotters = _map get _id;
-
-    if (isNil "_spotters") exitWith {};
-    // Throttle: cap to one blink event per 0.1 s per unit (slightly under the blink
-    // duration so sustained auto-fire stays lit) to bound network cost in a firefight.
-    private _now = CBA_missionTime;
-
-    if (_now - (GVAR(blinkThrottle) getOrDefault [_id, 0]) < FIRE_BLINK_THROTTLE) exitWith {};
-    GVAR(blinkThrottle) set [_id, _now];
-
-    {
-        _x params ["_mrkr", "_player"];
-        // The lookup is rebuilt only once per check interval — the player may have
-        // disconnected since. isPlayer, not isNull: a departed player's leftover AI
-        // body is non-null and server-local, so owner is 2 and the blink would land
-        // on the server/host instead (see FUNC(spotCheck)'s curator-resolution block).
-        if (isPlayer _player) then {
-            [QGVAR(blink), [_mrkr], _player] call CBA_fnc_targetEvent;
-        };
-    } forEach _spotters;
+    [_this select 0] call FUNC(fireBlink);
 }, true, []] call CBA_fnc_addClassEventHandler;
 
 // ─────────────────────────────────────────────────────────────────────────────

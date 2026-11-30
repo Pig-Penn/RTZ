@@ -122,11 +122,11 @@ _target setVariable [QGVAR(claim), _claim, true];
 // wrapped in a one-element array because that gatherer and FUNC(drawSupply) take a
 // target LIST and neither needs to change for this: two trucks servicing one vehicle
 // simply draw two lines from two origins, which is the correct reading of what is
-// happening. The start time is `time` (not CBA_missionTime) because that is the
-// clock the overlay engine's snapshots are stamped against; the duration starts as
+// happening. The start time is CBA_missionTime because that is the clock the
+// overlay engine's snapshots are stamped against; the duration starts as
 // the timeout and is re-stamped by the monitor once the real pace is known.
 // Server-side only: the gatherer runs on the server too, so nothing is broadcast.
-_supply setVariable [QGVAR(servicing), [[_target], time, _timeout]];
+_supply setVariable [QGVAR(servicing), [[_target], CBA_missionTime, _timeout]];
 
 // The one and only write, dispatched to the machine that owns the target — `action`
 // and `actionNow` take a LOCAL argument, and the server firing one on a vehicle it

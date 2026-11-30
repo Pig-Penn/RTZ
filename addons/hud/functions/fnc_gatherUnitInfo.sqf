@@ -1,15 +1,16 @@
 #include "script_component.hpp"
 /*
  * Author: Maxim
- * SERVER ONLY. Reads one infantry unit's state into a compact packet mirroring
+ * Reads one infantry unit's state into a compact packet mirroring
  * the LAMBS Danger debug overlay: behaviour, unit state, current command,
  * current task/tactic, danger cause + range + timeout, current target +
  * visibility, known-enemy and group-memory counts, morale, suppression, health,
  * and status flags.
  *
- * AI fields are only meaningful where the unit is LOCAL, so they are read under
- * an `if (local _unit)` guard; for a non-local unit — owned by a Headless
- * Client, or currently remote-controlled by another curator's client — they
+ * Runs wherever the unit is local — the server, or the owning curator's machine
+ * via EFUNC(core,streamOwner) — because AI fields are only meaningful there. They
+ * are still read under an `if (local _unit)` guard; for a unit the stream does not
+ * route (a player, e.g. one remote-controlled by another curator) they
  * stay at their defaults and `_isLocal` is sent false, so the client shows an
  * honest "no live data" note instead of misleading zeros. Identity (netId,
  * leader, group, role, name, side, behaviour, health, MOUNTED flag)

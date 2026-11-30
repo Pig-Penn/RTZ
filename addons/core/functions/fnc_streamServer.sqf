@@ -11,12 +11,21 @@
  * Keeping three meant three PFHs walking three registries and resolving the same
  * curator's selection three times per tick.
  *
- * Why the server: expectedDestination, assignedTarget, targetKnowledge and the
- * unit-state reads behind the packets are all AI brain state, which exists only
- * where the unit is LOCAL (docs/Gotchas.md §4). Normal AI is server-local, so
- * the server reads it and streams per-curator snapshots back. Per-curator
- * streams also keep it PvP-fair: a Zeus only watches what they can select, and
- * only sees what those units know.
+ * Why the server: it holds every curator's subscription, so it is the one place
+ * that can diff and push per curator. Per-curator streams also keep it PvP-fair: a
+ * Zeus only watches what they can select, and only sees what those units know.
+ *
+ * Remote gathers. expectedDestination, assignedTarget, targetKnowledge and the
+ * unit-state reads behind the packets are AI brain state, which exists only where
+ * the unit is LOCAL (docs/Gotchas.md §4) — and RTZ AI is local to the curator who
+ * spawned it. A stream that declares a HOLDER (FUNC(registerStream)) therefore has
+ * each entry routed by its holder's locality: server-local or player-held entries
+ * are gathered here as before; the rest are ASSIGNED to the owning machine, which
+ * gathers them in FUNC(streamOwner) and reports changed entries back. Reports land
+ * in GVAR(remoteCache), which this loop reads in place of calling the gatherer, so
+ * the memo, the per-watcher diff and the push below are unchanged. Assignments are
+ * re-sent only when a stream's per-owner key set changes, and the cache is pruned
+ * to the assigned keys, so both are bounded by the selection caps.
  *
  * Each watcher's selection is resolved to its three slices ONCE per tick and
  * every due stream reads from that, so a curator running four displays pays for
@@ -46,6 +55,13 @@
  *     _detailed — whether the info dialog is open (gates the expensive intel)
  *     _lastSent — stream id -> the entries last sent, the diff baseline
  *
+ * Remote state (all created here):
+ *   GVAR(remoteCache) — stream id -> [plainMap, detailedMap], key -> reported entry
+ *   GVAR(ownerWants)  — stream id -> (owner id -> [plainKeys, detailedKeys]), sorted;
+ *                       what each owner was last told to gather
+ *   GVAR(remoteKeys)  — stream id -> [plainSet, detailedSet], the union of the above,
+ *                       so a late report for a key nobody wants is dropped
+ *
  * Loading: called unconditionally from XEH_postInit under isServer, NOT from the
  *   CBA_settingsInitialized gate. The enable* settings are all isGlobal 0
  *   (per-client display preferences); gating this on one would make a dedicated
@@ -68,7 +84,33 @@
 
 if (!isServer) exitWith {};
 
-GVAR(watchers) = createHashMap;
+GVAR(watchers)    = createHashMap;
+GVAR(remoteCache) = createHashMap;
+GVAR(ownerWants)  = createHashMap;
+GVAR(remoteKeys)  = createHashMap;
+
+// ── Remote-gather plumbing ───────────────────────────────────────────────────
+// An owner's changed entries: [stream, [[key, detailedIndex, entry], ...]]. Only
+// keys this server currently assigns are accepted, which is what keeps a report
+// that crossed a reassignment from re-growing the cache.
+[QGVAR(report), {
+    params ["_stream", "_changes"];
+    private _sets = GVAR(remoteKeys) get _stream;
+    if (isNil "_sets") exitWith {};
+    private _maps = GVAR(remoteCache) getOrDefaultCall [_stream, {[createHashMap, createHashMap]}, true];
+    {
+        _x params ["_key", "_detIdx", "_entry"];
+        if (_key in (_sets select _detIdx)) then { (_maps select _detIdx) set [_key, _entry] };
+    } forEach _changes;
+}] call CBA_fnc_addEventHandler;
+
+// A machine whose owner half just started may have missed assignments sent before
+// its handler existed (JIP). Forget what it was told, so the next due tick of every
+// stream assigns it afresh.
+[QGVAR(ownerReady), {
+    params ["_ownerId"];
+    { _y deleteAt _ownerId } forEach GVAR(ownerWants);
+}] call CBA_fnc_addEventHandler;
 
 // Replace-set semantics: the client sends its full selection slices and its full
 // active-stream list whenever any of them changes. A payload with nothing in any
@@ -89,7 +131,7 @@ GVAR(watchers) = createHashMap;
             // and vehicle feeds need no equivalent: the client clears those maps
             // itself the moment it stops reporting them (see FUNC(selectionPoll)).
             {
-                [QGVAR(update), [_x, [], time], _player] call CBA_fnc_targetEvent;
+                [QGVAR(update), [_x, [], CBA_missionTime], _player] call CBA_fnc_targetEvent;
             } forEach _oldStreams;
         };
     };
@@ -108,7 +150,17 @@ GVAR(watchers) = createHashMap;
     // _nextRuns: stream id -> the CBA_missionTime it may next run. Lives in the
     // PFH args so it persists across ticks without a global.
     (_this select 0) params ["_nextRuns"];
-    if (count GVAR(watchers) == 0) exitWith {};
+    if (count GVAR(watchers) == 0) exitWith {
+        // Nobody is watching: release every owner from its assignments, once.
+        if (count GVAR(ownerWants) == 0) exitWith {};
+        {
+            private _stream = _x;
+            { [QGVAR(assign), [_stream, [], []], _x] call CBA_fnc_ownerEvent } forEach _y;
+        } forEach GVAR(ownerWants);
+        GVAR(ownerWants)  = createHashMap;
+        GVAR(remoteKeys)  = createHashMap;
+        GVAR(remoteCache) = createHashMap;
+    };
 
     private _now = CBA_missionTime;
 
@@ -116,19 +168,29 @@ GVAR(watchers) = createHashMap;
     // once per watcher. A stream with no registered gatherer is skipped outright.
     private _due = [];
     {
-        // _x: stream id, _y: [gather, source, intervalVar, defaultInterval]
-        _y params ["_gather", "_source", "_intervalVar", "_defaultInterval"];
+        // _x: stream id, _y: [gather, source, intervalVar, defaultInterval, holder]
+        _y params ["_gather", "_source", "_intervalVar", "_defaultInterval", "_holder"];
         if (_now < (_nextRuns getOrDefault [_x, -1])) then { continue };
         // Plain getVariable, NOT the GETMVAR macro: _intervalVar already HOLDS
         // the setting's variable name as a string, and GETMVAR would QUOTE that
         // local's own name and look up the literal "_intervalVar".
         private _interval = missionNamespace getVariable [_intervalVar, _defaultInterval];
         _nextRuns set [_x, _now + (_interval max STREAM_TICK)];
-        _due pushBack [_x, _gather, _source];
+        _due pushBack [_x, _gather, _source, _holder];
     } forEach GVAR(streams);
     if (_due isEqualTo []) exitWith {};
 
-    private _sendTime = time;
+    // CBA_missionTime, not `time`: an entry gathered on another machine carries that
+    // machine's timestamps, and only CBA_missionTime agrees across machines.
+    private _sendTime = CBA_missionTime;
+
+    // Due streams that can gather remotely: stream id -> (owner id -> [plainKeys,
+    // detailedKeys]) as discovered THIS tick. Seeded empty for every such stream, so
+    // a stream nobody routes remotely any more still reconciles to "nothing" below.
+    private _wantsNow = createHashMap;
+    {
+        if ((_x select 3) isEqualType {}) then { _wantsNow set [_x select 0, createHashMap] };
+    } forEach _due;
     private _stale = [];
 
     // ── Per-tick gather memo ─────────────────────────────────────────────────
@@ -196,7 +258,7 @@ GVAR(watchers) = createHashMap;
         private _cSide   = side _player;
 
         {
-            _x params ["_stream", "_gather", "_source"];
+            _x params ["_stream", "_gather", "_source", "_holder"];
 
             // Overlay streams (SRC_HULLS) only run while the curator has them
             // switched on; the unit and vehicle feeds are implied by a non-empty
@@ -273,7 +335,17 @@ GVAR(watchers) = createHashMap;
             // the miss. Same mistake FUNC(spotCheck) documents having fixed for
             // its own per-tick fallbacks.
             private _streamMemo = _memo getOrDefaultCall [_stream, {[createHashMap, createHashMap]}, true];
-            private _entryMemo  = _streamMemo select (parseNumber (_detailed isEqualTo true));
+            private _detIdx     = parseNumber (_detailed isEqualTo true);
+            private _entryMemo  = _streamMemo select _detIdx;
+
+            // Remote routing for this stream, or nil when it gathers on the server only.
+            // Both detail levels are kept: when a watcher opens or closes the dialog its
+            // keys move to the other level, and until the owner reports at the new one
+            // the other level's entry is shown rather than nothing.
+            private _streamWants = _wantsNow get _stream;
+            private _remoteMaps  = if (isNil "_streamWants") then { nil } else {
+                GVAR(remoteCache) getOrDefaultCall [_stream, {[createHashMap, createHashMap]}, true]
+            };
 
             private _entries = [];
             {
@@ -281,9 +353,29 @@ GVAR(watchers) = createHashMap;
                 // runs its default block with _this set to [key, hashMap], not
                 // the key (docs/Gotchas.md §3).
                 private _sliceEntry = _x;
-                private _entry = _entryMemo getOrDefaultCall [
-                    _sliceEntry select 3, {_sliceEntry call _gather}, true
-                ];
+                // No exitWith anywhere in this block: like `apply`, getOrDefaultCall
+                // takes the block's VALUE, and an exitWith leaves it with none — every
+                // server-local entry of a holder stream was silently dropped that way
+                // (caught by the in-engine test; docs/Gotchas.md §2). An if/else
+                // expression always yields its branch's value.
+                private _entry = _entryMemo getOrDefaultCall [_sliceEntry select 3, {
+                    private _h = if (isNil "_streamWants") then { objNull } else { _sliceEntry call _holder };
+                    // Players are never routed: their state is judgement, not AI
+                    // brain state, and every gatherer treats them the same anywhere.
+                    if (isNull _h || {local _h} || {isPlayer _h}) then {
+                        _sliceEntry call _gather
+                    } else {
+                        // Inside the memo miss, so a key is assigned once per detail
+                        // level per tick however many watchers share it. Until the
+                        // owner's first report lands the entry is omitted ([]).
+                        private _key = _sliceEntry select 3;
+                        ((_streamWants getOrDefaultCall [owner _h, {[[], []]}, true]) select _detIdx) pushBack _key;
+                        private _hit = (_remoteMaps select _detIdx) get _key;
+                        if (isNil "_hit") then {
+                            (_remoteMaps select (1 - _detIdx)) getOrDefault [_key, []]
+                        } else { _hit }
+                    }
+                }, true];
                 if (_entry isNotEqualTo []) then { _entries pushBack _entry };
             } forEach _list;
 
@@ -298,4 +390,57 @@ GVAR(watchers) = createHashMap;
     } forEach GVAR(watchers);
 
     { GVAR(watchers) deleteAt _x } forEach _stale;
+
+    // ── Reconcile remote assignments ─────────────────────────────────────────
+    // Per due remote-capable stream: tell each owner whose key set changed, release
+    // owners that dropped out, and prune the cache to what is still assigned. Keys
+    // are sorted so an unchanged selection compares equal and sends nothing.
+    {
+        private _stream = _x;
+        private _wanted = _y;
+        { { _x sort true } forEach _y } forEach _wanted;
+
+        // Compared owner by owner rather than as whole maps: that is the comparison
+        // the sends need anyway, and it says plainly what "changed" means.
+        private _prev    = GVAR(ownerWants) getOrDefault [_stream, createHashMap];
+        private _changed = false;
+        {
+            if !(_x in _wanted) then {
+                [QGVAR(assign), [_stream, [], []], _x] call CBA_fnc_ownerEvent;
+                _changed = true;
+            };
+        } forEach _prev;
+        {
+            if ((_prev getOrDefault [_x, []]) isNotEqualTo _y) then {
+                [QGVAR(assign), [_stream, _y select 0, _y select 1], _x] call CBA_fnc_ownerEvent;
+                _changed = true;
+            };
+        } forEach _wanted;
+        if (!_changed) then { continue };
+
+        // Union of every owner's keys per detail level, and the cache cut down to keys
+        // still wanted at EITHER level (the lookup above falls back across levels).
+        private _sets = [createHashMap, createHashMap];
+        {
+            {
+                private _set = _sets select _forEachIndex;
+                { _set set [_x, true] } forEach _x;
+            } forEach _y;
+        } forEach _wanted;
+        _sets params ["_plainSet", "_detSet"];
+        private _maps = GVAR(remoteCache) getOrDefaultCall [_stream, {[createHashMap, createHashMap]}, true];
+        {
+            private _map = _x;
+            { _map deleteAt _x } forEach ((keys _map) select { !(_x in _plainSet) && {!(_x in _detSet)} });
+        } forEach _maps;
+
+        if (count _wanted == 0) then {
+            GVAR(ownerWants) deleteAt _stream;
+            GVAR(remoteKeys) deleteAt _stream;
+            GVAR(remoteCache) deleteAt _stream;
+        } else {
+            GVAR(ownerWants) set [_stream, _wanted];
+            GVAR(remoteKeys) set [_stream, _sets];
+        };
+    } forEach _wantsNow;
 }, STREAM_TICK, [createHashMap]] call CBA_fnc_addPerFrameHandler;

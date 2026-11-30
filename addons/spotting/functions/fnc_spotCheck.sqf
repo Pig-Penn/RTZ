@@ -159,6 +159,32 @@ private _dbg = GETMVAR(RTZ_debug,false);
 private _emptyMap = createHashMap;
 private _emptyArr = [];
 
+// ── Remote knowledge, merged once per tick ─────────────────────────────────
+// side → (entityNetId → [knowsAbout, repNetId, leaderNetId]), the best answer across
+// every machine's latest report (FUNC(spottingOwner)). Reports older than
+// SPOT_REPORT_TTL are dropped here — a machine that disconnected or stopped reporting
+// must not keep its last picture alive. Bounded by the connected machines, and each
+// report by what that machine's groups currently know.
+private _remoteKnow = createHashMap;
+private _ttl        = SPOT_REPORT_TTL((GETGVAR(spotCheckInterval,3)) max 1);
+private _expired    = [];
+{
+    _y params ["_receivedAt", "_bySide"];
+    if (CBA_missionTime - _receivedAt > _ttl) then { _expired pushBack _x; continue };
+    {
+        private _merged = _remoteKnow get _x;
+        if (isNil "_merged") then {
+            _merged = createHashMap;
+            _remoteKnow set [_x, _merged];
+        };
+        {
+            private _prev = _merged get _x;
+            if (isNil "_prev" || {(_y select 0) > (_prev select 0)}) then { _merged set [_x, _y] };
+        } forEach _y;
+    } forEach _bySide;
+} forEach GVAR(remoteKnowledge);
+{ GVAR(remoteKnowledge) deleteAt _x } forEach _expired;
+
 // Officer editing-area zones (officerNetId → [plantedCenter, radius]),
 // published by rtz_officer (see fnc_applyArea) — a plain cross-addon global,
 // not a GVAR, since rtz_spotting has no dependency on rtz_officer. Read once
@@ -204,9 +230,11 @@ private _chevronMemo = createHashMap;
     private _spotterSide  = _x;
     private _curatorsData = _y;
 
-    // One representative per local AI group on this side — the spotter set.
+    // One representative per server-local AI group on this side — the spotter set —
+    // plus what other machines reported their own groups on this side know.
     private _spotterReps = values (_sideSpotterReps getOrDefault [_spotterSide, _emptyMap]);
-    if (_spotterReps isEqualTo []) then { continue };
+    private _remote      = _remoteKnow getOrDefault [_spotterSide, _emptyMap];
+    if (_spotterReps isEqualTo [] && {count _remote == 0}) then { continue };
 
     // This side's two inner stores, resolved ONCE here rather than by building a
     // composite key per member below (see FUNC(spottingSystem)'s store comments). Both
@@ -297,6 +325,13 @@ private _chevronMemo = createHashMap;
         _perfReps   = _perfReps + count _spotterReps;
         _perfKnown  = _perfKnown + count _knownBy;
     };
+
+    // Remote knowledge gates groups in exactly as a local target list does. The reporter
+    // already resolved each entity's leader netId, so no object lookup happens here.
+    {
+        private _ldrId = _y select 2;
+        if (_ldrId != "") then { _activeGroupKeys set [_ldrId, true] };
+    } forEach _remote;
 
     // Union in the group of every LIVE chevron latch on this side. Belt and braces: the
     // latch fires at HARD_THRESHOLD and lasts CHEVRON_LATCH_DURATION (10 s), while
@@ -454,6 +489,14 @@ private _chevronMemo = createHashMap;
                     private _k = _x knowsAbout _member;
                     if (_k > _uKnows) then { _uKnows = _k; _uBest = _x; };
                 } forEach (_knownBy getOrDefault [_memberId, _emptyArr]);
+                // A remote machine's group may know the member better. The reporter
+                // is resolved only when it wins, and must be alive: it becomes the
+                // callout author, as a local rep would.
+                private _r = _remote get _memberId;
+                if (!isNil "_r" && {(_r select 0) > _uKnows}) then {
+                    private _rRep = objectFromNetId (_r select 1);
+                    if (alive _rRep) then { _uKnows = _r select 0; _uBest = _rRep; };
+                };
                 if (_uKnows >= HARD_THRESHOLD) then {
                     _latchMap set [_memberId, [CBA_missionTime + CHEVRON_LATCH_DURATION, _uBest, _leaderNetId]];
                 };
@@ -648,6 +691,30 @@ private _toRemove = [];
     };
     _activeSpots deleteAt _x;
 } forEach _toRemove;
+
+// ── Fire-blink watch lists for remote shooters ─────────────────────────
+// FiredMan fires only where the shooter is local, so each machine that owns a
+// wedge-spotted unit is told which of its units to forward shots for
+// (FUNC(spottingOwner)). Sent only when a machine's list changes, and an empty list
+// releases a machine that no longer owns any. Bounded by the live chevrons, since
+// GVAR(wedgeByUnit) was rebuilt by this pass (and is empty while the blink is off).
+private _watchByOwner = createHashMap;
+{
+    private _shooter = objectFromNetId _x;
+    if (!isNull _shooter && {!local _shooter}) then {
+        (_watchByOwner getOrDefaultCall [owner _shooter, {[]}, true]) pushBack _x;
+    };
+} forEach GVAR(wedgeByUnit);
+{ _y sort true } forEach _watchByOwner;
+{
+    if !(_x in _watchByOwner) then { [QGVAR(blinkWatch), [[]], _x] call CBA_fnc_ownerEvent };
+} forEach GVAR(blinkWatchSent);
+{
+    if ((GVAR(blinkWatchSent) getOrDefault [_x, []]) isNotEqualTo _y) then {
+        [QGVAR(blinkWatch), [_y], _x] call CBA_fnc_ownerEvent;
+    };
+} forEach _watchByOwner;
+GVAR(blinkWatchSent) = _watchByOwner;
 
 // ── Housekeeping: keep the long-lived rate-limit maps bounded ──────────
 // Entries for dead/deleted units would otherwise accumulate for the whole mission.
