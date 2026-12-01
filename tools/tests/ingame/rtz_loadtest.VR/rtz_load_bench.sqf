@@ -57,6 +57,9 @@ RTZL_benchAll = {
         format ["INFO bench camDist=%1 viewDist=%2 tagMax=%3 chevronsVisible=%4",
             (_ctx select 0) distance _head, _ctx select 5, rtz_hud_tagMaxDistance,
             count rtz_spotting_spotChevronsVisible] call RTZT_log;
+        format ["INFO bench spotChevrons=%1 spotGroups=%2 groupsVisible=%3 peekBuckets=%4",
+            count rtz_spotting_spotChevrons, count rtz_spotting_spotGroups,
+            count rtz_spotting_spotGroupsVisible, count rtz_spotting_spotChevronsPeek] call RTZT_log;
 
         ["emptyCall", [_ctx], {}] call RTZL_bench;
 

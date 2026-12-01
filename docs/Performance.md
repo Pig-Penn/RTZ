@@ -177,7 +177,7 @@ selected comes from the hot-loop fit, not from an in-frame run. The fixes named 
 ideas to test, not measured gains.
 
 1. **Spot renderer** (`rtz_spotting_fnc_drawSpots`). *Round 1: per-icon work trimmed, no
-   in-frame change; the broad phase is the next suspect (see Round 1 results).* Evidence: 0.65–0.76 ms every
+   in-frame change. The broad phase measured at about 6 % of the cost, so it was left alone (see Spot broad phase).* Evidence: 0.65–0.76 ms every
    frame with Zeus open **whatever is selected**, the largest RTZ cost at squad-sized
    selections; 13–15 µs per icon against 2.4 µs for a bare `drawIcon3D`. It scales
    with what is spotted, and about 28 chevrons is a small contact. Ideas: compute
@@ -227,6 +227,21 @@ but loses the render-interpolated pose, so it was not taken). In-frame spots run
 enemy, so **that broad phase is the next thing to measure** (`spotsWithCull` in the
 benchmark now times it). The same-tag scaling test was invalid in this round (it
 picked a unit beyond tag range); it now picks one within range.
+
+### Spot broad phase (2026-11-30)
+
+A 5-minute load run timed it (`spotsWithCull` minus `spots`), with 28 chevrons and
+6 group icons spotted: **about 325 µs per broad phase**. That figure includes the narrow phase rebuilding
+every chevron's size and colour cache, which a broad phase throws away. At the run's
+33 fps the broad phase falls on about one frame in seven, which is **about 50 µs per frame on
+average, roughly 6 % of the 0.76 ms in-frame spot cost**. Spreading it across frames
+would smooth that single frame but not lower the average, so it was not done.
+
+The rest of the gap between in-frame (0.66–0.76 ms) and the hot loop (0.42 ms) is
+not SQF the benchmark can see. The likely cause is `drawIcon3D` doing real render work inside
+a Draw3D frame, which it may skip when called from the loop. So the spot renderer is
+near its floor at this contact size, unless it draws fewer icons. The same run had
+unit tags at 1.52 ms (1.26 in Round 1): run-to-run noise on this machine is that large.
 
 ## Limits of this baseline
 
