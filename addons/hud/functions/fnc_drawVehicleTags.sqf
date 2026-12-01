@@ -53,6 +53,12 @@
 
 params ["_ctx"];
 
+// This frame's tag footprints, for the unit tags' stacking sweep (FUNC(drawUnitTags)),
+// which runs before this renderer and so reads the previous frame's. Published
+// before the early exit so an emptied selection clears it.
+private _rects = [];
+GVAR(vtagRects) = [_ctx select CTX_NOW, _rects];
+
 private _ids = EGVAR(core,selVehicles);
 if (_ids isEqualTo []) exitWith {};
 
@@ -151,6 +157,7 @@ private _curSide = side player;
         // setting must always move the tag UP the screen.
         _posASL = _baseASL vectorAdd (_camUp vectorMultiply (_liftUI / (abs _perMetreUp)));
     };
+    _rects pushBack [_scr select 0, _entry select 11, (_scr select 1) - _liftUI];
 
     private _alpha = linearConversion [_fadeIn, _maxDist, _dist, 0.85, 0, true];
 

@@ -56,7 +56,7 @@ _pkt params [
     "", "", "_cmd", "_morale", "_supp", "_flags", "_downed",
     "_task", "_tactic", ["_dangerType", -1], ["_dangerDist", -1], ["_dangerTimeout", -1],
     "_tgtType", ["_tgtVis", -1], "", "", "_isLocal", ["_hp", 100],
-    "", ["_ammo", -1], ["_ammoCap", -1]
+    ["_grpId", ""], ["_ammo", -1], ["_ammoCap", -1]
 ];
 
 // Display-label remap (FUNC(loadTagLabels)) — LAMBS strings and RTZ tokens to
@@ -120,6 +120,24 @@ private _status = _labels getOrDefault [_statusToken, _statusToken];
 // _statusToken, not _flags: the task only earns the red when it is the word
 // actually being drawn, and the switch above has already picked that winner.
 private _urgent = _downed || { FLAG_FLEEING in _flags } || { _statusToken in TASKS_FLEEING };
+
+// Shared squad word: a member whose status reads the same as a word on its leader's
+// tag drops it, so a squad doing one thing shows that word once instead of on every
+// man, and the members still carrying text are the ones doing something different.
+// The leader's words are its task and tactic, kept per group by
+// FUNC(receiveUnitData) only while the leader's own tag can show them (selected,
+// dismounted, not down or fleeing); that receiver also rebuilds the members when
+// they change. Urgent words never collapse. Compared on resolved labels, the same
+// rule FUNC(tagEntryTail) uses for its status-equals-tactic collapse.
+if (!_isLdr && { !_urgent } && { _status != "" } && { GVAR(tagShareGroupStatus) }) then {
+    private _ref = GVAR(tagGroupRefs) get _grpId;
+    if (isNil "_ref") exitWith {};
+    _ref params ["_ldrTask", "_ldrTactic"];
+    if ((GVAR(tagShowStatus) && { _status == (_labels getOrDefault [_ldrTask, _ldrTask]) })
+        || { GVAR(tagShowTactic) && { _status == (_labels getOrDefault [_ldrTactic, _ldrTactic]) } }) then {
+        _status = "";
+    };
+};
 private _col = COL_NORMAL;
 private _statusCol = [_col, COL_BAD] select _urgent;
 

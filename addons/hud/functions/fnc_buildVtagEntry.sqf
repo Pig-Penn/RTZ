@@ -29,6 +29,7 @@
  *   4 statusSep (status word + its leading separator)     5 statusRGB
  *   6 mainSepWidth  7 tacticSepWidth  8 statusWidth  9 hasContent
  *   10 bars ([[centreUI, fill], ...], one per armed turret; [] for none)
+ *   11 layoutHalfWidth (for FUNC(drawUnitTags)' stacking sweep)
  *
  * Layout matches FUNC(buildTagEntry)'s leading fields — both are composed by
  * FUNC(tagEntryTail) and drawn by FUNC(drawTagLine). The vehicle line ORDERS
@@ -179,5 +180,12 @@ private _hasContent = _mainSep != "" || { _tacticSep != "" } || { _statusSep != 
     _tacticSep, (COL_TACTIC) select [0, 3],
     _statusSep, _statusCol select [0, 3],
     _wMainSep, _wTacticSep, _wStatus, _hasContent,
-    _bars
+    _bars,
+    // 11: layout half-width (text, or out to the last gauge), which the unit tags'
+    // stacking sweep keeps clear of — the same measure as the unit entry's slot 15.
+    if (_bars isEqualTo []) then {
+        (_wMainSep + _wTacticSep + _wStatus) / 2
+    } else {
+        ((_bars select -1) select 0) + (_tagSize * BAR_FOOT / 2)
+    }
 ]

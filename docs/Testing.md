@@ -226,6 +226,14 @@ a second curator wherever ownership matters.
 - [ ] Second engineer joins after one repair tick, target then deleted: both released
 - [ ] Ownership transfer during an errand, then repeat orders: token replication and local animation state correct
 
+### Head tags
+
+- [ ] Share Squad Status: members matching their leader's word show none; the word
+      returns on them when the leader is deselected, mounts, goes down or flees,
+      and when the setting is switched off
+- [ ] A unit tag next to a vehicle tag stacks below it instead of printing over it;
+      switching vehicle tags off in settings leaves no phantom gap in the stacking
+
 ### Distributed observation (owner-side gathering)
 
 Needs the listen-server host plus at least one other curator client, each with

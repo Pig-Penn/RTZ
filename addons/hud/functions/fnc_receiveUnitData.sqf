@@ -64,6 +64,30 @@ private _dirty = [];
 // nothing here mutates _old anyway.
 { if !(_x in _m) then { _dirty pushBack _x } } forEach keys _old;
 
+// Leader words per group, for FUNC(buildTagEntry)'s shared squad word. Only a
+// leader whose own tag can show its task and tactic counts: in this snapshot
+// (selected), dismounted, not down or fleeing, and local where gathered (the
+// task and tactic are "" otherwise). Rebuilt from each snapshot, so it holds
+// at most the current selection's groups.
+private _refs = createHashMap;
+{
+    if ((_x select 1) && { _x select 22 } && { !(_x select 12) }
+        && { !(FLAG_MOUNTED in (_x select 11)) } && { !(FLAG_FLEEING in (_x select 11)) }) then {
+        _refs set [_x select 24, [_x select 13, _x select 14]];
+    };
+} forEach _entries;
+
+// A member's entry depends on its leader's packet, so when a group's words change
+// (or appear, or go), every member of that group in the snapshot rebuilds too.
+private _oldRefs = GVAR(tagGroupRefs);
+private _changed = [];
+{ if ((_oldRefs getOrDefault [_x, []]) isNotEqualTo _y) then { _changed pushBack _x } } forEach _refs;
+{ if !(_x in _refs) then { _changed pushBack _x } } forEach keys _oldRefs;
+if (_changed isNotEqualTo []) then {
+    { if ((_x select 24) in _changed) then { _dirty pushBackUnique (_x select 0) } } forEach _entries;
+};
+GVAR(tagGroupRefs) = _refs;
+
 GVAR(unitData) = _m;
 [QGVAR(unitTags), _dirty] call FUNC(markTagsDirty);
 // The selection dialog reads GVAR(unitData) too, and its row model is far more

@@ -265,6 +265,12 @@
         <Key ID="STR_RTZ_HUD_TagMaxDistance_Description">
             <English>Camera distance, in metres, beyond which tags fade out.</English>
         </Key>
+        <Key ID="STR_RTZ_HUD_TagShareGroupStatus">
+            <English>Share Squad Status</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_TagShareGroupStatus_Description">
+            <English>Squad members doing the same thing as their leader leave the word to the leader's tag, so only units doing something different show one. DOWN and FLEEING always show.</English>
+        </Key>
         <Key ID="STR_RTZ_HUD_TagShowAmmo">
             <English>Show Ammo</English>
         </Key>

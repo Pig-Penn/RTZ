@@ -189,12 +189,21 @@ if (_ctx select CTX_NOW >= GVAR(tagShiftAt)) then {
     GVAR(tagShiftAt) = (_ctx select CTX_NOW) + DECONFLICT_INTERVAL;
     private _shifts = createHashMap;
 
-    private _lineH = _size * 1.5;   // clears the text + icon band between stacked tags
+    // Clears the text + icon band between stacked tags. The larger of the two tag
+    // sizes, because a unit tag may now stack against a vehicle tag.
+    private _lineH = (_size max GVAR(vtagSize)) * 1.5;
     private _order = [];
     { _order pushBack [(_x select 0) select 1, _forEachIndex] } forEach _records;
     _order sort true;                                                  // top of screen first
 
-    private _placed = [];                                              // [xCentre, halfWidth, finalY]
+    // [xCentre, halfWidth, finalY]. Seeded with the vehicle tags' footprints, so a
+    // unit tag steps clear of a vehicle tag as it does of another unit tag — they
+    // used to print over each other. FUNC(drawVehicleTags) draws after this pass,
+    // so these are last frame's; a stamp older than a few frames means that
+    // renderer has stopped (hidden or switched off) and they are ignored.
+    private _placed = [];
+    GVAR(vtagRects) params ["_vStamp", "_vRects"];
+    if ((_ctx select CTX_NOW) - _vStamp < 0.5) then { _placed append _vRects };
     {
         private _rec = _records select (_x select 1);
         private _scr = _rec select 0;

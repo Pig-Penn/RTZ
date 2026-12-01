@@ -43,6 +43,7 @@ private _catOverlays = [ELSTRING(main,DisplayName), ELSTRING(core,CategoryOverla
     [QGVAR(tagShowAmmoBar),     LSTRING(TagShowAmmoBar),     LSTRING(TagShowAmmoBar_Description),      false],
     [QGVAR(tagShowStatus),      LSTRING(TagShowStatus),      LSTRING(TagShowStatus_Description),       true],
     [QGVAR(tagShowTactic),      LSTRING(TagShowTactic),      LSTRING(TagShowTactic_Description),       true],
+    [QGVAR(tagShareGroupStatus), LSTRING(TagShareGroupStatus), LSTRING(TagShareGroupStatus_Description), true],
     [QGVAR(tagShowCommand),     LSTRING(TagShowCommand),     LSTRING(TagShowCommand_Description),      false],
     [QGVAR(tagShowFlagIcon),    LSTRING(TagShowFlagIcon),    LSTRING(TagShowFlagIcon_Description),     false],
     [QGVAR(tagShowThreatIcon),  LSTRING(TagShowThreatIcon),  LSTRING(TagShowThreatIcon_Description),   false]
@@ -127,9 +128,10 @@ private _catOverlays = [ELSTRING(main,DisplayName), ELSTRING(core,CategoryOverla
     "SLIDER",
     [LSTRING(VtagHeight), LSTRING(VtagHeight_Description)],
     _catVehTags,
-    // Fraction of SCREEN HEIGHT, not metres — see QGVAR(tagHeight) above. The
-    // default reproduces what the old 2.5 m setting drew at the reference FOV.
-    [0, 0.25, 0.10, 3],
+    // Fraction of SCREEN HEIGHT, not metres — see QGVAR(tagHeight) above. Was 0.10
+    // (the old 2.5 m at the reference FOV), which floated the tag well clear of its
+    // vehicle and into the infantry around it.
+    [0, 0.25, 0.05, 3],
     0
 ] call CBA_fnc_addSetting;
 

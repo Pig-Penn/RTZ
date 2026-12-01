@@ -60,6 +60,13 @@ GVAR(modelTopCache) = createHashMap;
 // gave each tag (netId -> UI-y), replaced by every sweep.
 GVAR(tagShiftAt) = -1;
 GVAR(tagShifts)  = createHashMap;
+// Group netId -> [leader task, leader tactic], rebuilt by every unit snapshot
+// (FUNC(receiveUnitData)), so it holds at most the current selection's groups.
+GVAR(tagGroupRefs) = createHashMap;
+// The vehicle tags' screen footprints from the last frame they drew, for the unit
+// tags' stacking sweep: [stamp, [[xCentre, halfWidth, y], ...]]. Written by
+// FUNC(drawVehicleTags) every frame it runs; a stale stamp means it stopped.
+GVAR(vtagRects) = [-1, []];
 
 // ── Tag systems ─────────────────────────────────────────────────────────────
 // One record per LIVE head-tag system (FUNC(startTagSystem)), holding its
