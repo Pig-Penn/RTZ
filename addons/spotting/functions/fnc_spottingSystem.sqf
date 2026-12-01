@@ -93,7 +93,7 @@ if (!isServer) exitWith {
 // SERVER — state
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Fire-blink lookup, rebuilt by every detection pass:
+// Fire-blink lookup, rebuilt by every detection tick and swapped in whole at its end:
 // netId(spottedUnit) → [[wedgeMarker, spotterPlayer], …] for units currently
 // wedge-spotted. The FiredMan handler reads it to know who, if anyone, is
 // watching the shooter.
@@ -193,10 +193,10 @@ GVAR(calloutPhrases) = [
 // anything is spotted, so it is the one line worth putting a variable read in front of.
 // A class event handler cannot be removed once added, which is why this is a gate here
 // rather than a conditional registration; the matching gate on the producing side (the
-// GVAR(wedgeByUnit) population in FUNC(spotCheck)) is what actually saves the work.
+// GVAR(wedgeByUnit) population in FUNC(spotSide)) is what actually saves the work.
 //
 // The EMPTY-MAP test earns its place for the same reason and sits in the same position.
-// GVAR(wedgeByUnit) is rebuilt from scratch by every detection pass (FUNC(spotCheck)) and
+// GVAR(wedgeByUnit) is rebuilt from scratch by every detection tick (FUNC(spotFinish)) and
 // holds nothing whenever no chevron is live on any side — a quiet mission, and the whole
 // time the blink setting is off, since the producing side then skips populating it. A
 // `count` on a hashmap is not an engine call; `netId` is, and it used to run first.
@@ -215,9 +215,14 @@ GVAR(calloutPhrases) = [
 // Unscheduled — immune to script-scheduler starvation, unlike a spawned sleep
 // loop. PFH args carry the active-spots map (spotKey → [markerName,
 // spotterPlayer, payloadSignature]) and the next-run time, mutated in place.
+// A tick spans several frames (FUNC(spotCheck)), so one still in flight is waited for
+// rather than started over — unless it has stalled for SPOT_TICK_STALL, i.e. a stage
+// threw before handing on, which must not stop detection for the rest of the mission.
+GVAR(spotTickStarted) = -1e10;
 [{
     (_this select 0) params ["_activeSpots", "_nextRun"];
     if (CBA_missionTime < _nextRun) exitWith {};
+    if (CBA_missionTime - GVAR(spotTickStarted) < SPOT_TICK_STALL) exitWith {};
     (_this select 0) set [1, CBA_missionTime + ((GETGVAR(spotCheckInterval,3)) max 1)];
     [_activeSpots] call FUNC(spotCheck);
 }, 1, [createHashMap, 0]] call CBA_fnc_addPerFrameHandler;

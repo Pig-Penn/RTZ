@@ -195,7 +195,8 @@ ideas to test, not measured gains.
    per frame at 24 stacked tags, near zero for a squad. Ideas: recompute offsets a few
    times a second and reuse them; narrow what each tag is compared against. Rank it
    first if large, bunched selections turn out to be common.
-4. **Spread the detection pass** (`spotCheck` with `collectSides`). Evidence: little
+4. **Spread the detection pass** (`spotCheck` with `collectSides`). *Done: worst frame
+   about 3.6 ms, down from about 7 (see Detection pass spread over frames).* Evidence: little
    total time (2 ms/s) but **about 7 ms in one frame** every 3 s or so on the server,
    which on a listen server is the host's frame. Measured with one curator side;
    opposing curators add per-side work. Ideas: run `collectSides` and each side's loop
@@ -242,6 +243,29 @@ not SQF the benchmark can see. The likely cause is `drawIcon3D` doing real rende
 a Draw3D frame, which it may skip when called from the loop. So the spot renderer is
 near its floor at this contact size, unless it draws fewer icons. The same run had
 unit tags at 1.52 ms (1.26 in Round 1): run-to-run noise on this machine is that large.
+
+### Detection pass spread over frames (2026-11-30)
+
+The server's detection tick now runs as a chain of frames instead of one:
+- `spotStart`: the remote-knowledge merge and `collectSides`.
+- `spotSide`: one frame per manned-curator side.
+- `spotFinish`: retraction, blink lists and pruning.
+
+Results from one 10-minute load run with one curator side (mean ms per tick):
+
+| Id | before (one frame) | after |
+|---|---|---|
+| `spotCheck`, whole tick | 7.0 / 7.1 / 6.6 / 8.7 | 6.8, now summed over 3 frames |
+| largest single frame | the whole tick | **3.6** (`spotStart`, of which `collectSides` 3.1) |
+| `spotSide` | | 2.9 |
+| `spotFinish` | | 0.3 |
+
+The host's worst detection frame roughly halves. Total work is unchanged.
+`collectSides` is now the largest single piece. Splitting its `allUnits` walk across
+frames would be the next step if the 3.6 ms frame still shows. With two or three
+opposing curator sides, the old single frame grew with each side; now each side gets
+its own frame. That two-side path has not run in-engine yet (see the checklist in
+Testing.md).
 
 ## Limits of this baseline
 

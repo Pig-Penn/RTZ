@@ -20,6 +20,8 @@ PREP(pruneStores);
 PREP(remoteControlIndicator);
 PREP(spotCallout);
 PREP(spotCheck);
+PREP(spotFinish);
+PREP(spotSide);
 PREP(spottingClient);
 PREP(spottingOwner);
 PREP(spottingSystem);

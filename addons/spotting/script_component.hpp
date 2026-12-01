@@ -129,6 +129,25 @@
 // (FUNC(spottingOwner)) before treating that machine as silent: three detection
 // intervals, never under 10 s. The reporter re-sends an unchanged payload at half this.
 #define SPOT_REPORT_TTL(interval) ((3 * (interval)) max 10)
+
+// One detection tick's state, carried across frames from FUNC(spotCheck) through
+// FUNC(spotSide) (one frame per manned-curator side) to FUNC(spotFinish).
+#define TICK_ACTIVE    0   // active-spots map, spotKey -> [marker, player, sig] (the PFH's own, mutated)
+#define TICK_SIDES     1   // keys of TICK_BYSIDE, snapshotted: walked by index, one per frame
+#define TICK_BYSIDE    2   // side -> curator tuples (FUNC(collectSides))
+#define TICK_ENTITIES  3   // side -> group netId -> GRP_* tuple
+#define TICK_REPS      4   // side -> group netId -> spotter rep
+#define TICK_REMOTE    5   // side -> entity netId -> merged remote knowledge
+#define TICK_ZONES     6   // officer zone map, read once per tick
+#define TICK_KEYS      7   // every spot key re-confirmed this tick (the retraction's keep-set)
+#define TICK_MEMO      8   // member netId -> chevron tuple, tick-scoped
+#define TICK_WEDGES    9   // the next GVAR(wedgeByUnit), swapped in by FUNC(spotFinish)
+#define TICK_BLINK     10  // GVAR(enableFireBlink) as read at the tick's start
+#define TICK_PERF      11  // [hostile, groups, chevrons, invertMs, reps, known, totalMs]; [] with RTZ_perf off
+// A tick still marked in flight after this long (s) is taken to have died — a stage
+// threw before scheduling the next — and FUNC(spottingSystem) starts a new one rather
+// than leave detection stopped for the rest of the mission.
+#define SPOT_TICK_STALL 10
 // GVAR(spotGroupLastSeen) holds one entry per group in or recently out of confirmed
 // contact, in a per-side inner map — so like CHEVRON_LATCH_CAP above this cap is applied
 // PER SIDE by FUNC(pruneStores). Sized to SIMULTANEOUS contacts, not to callouts, since
