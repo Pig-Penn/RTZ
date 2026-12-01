@@ -110,8 +110,10 @@ private _records = [];
 
     // [] while the model has not resolved on this machine — see FUNC(tagAnchor)
     // for why that has to be tested rather than fed to `distance`.
-    private _head = [_unit] call FUNC(tagAnchor);
-    if (_head isEqualTo []) then { continue };
+    // FUNC(tagAnchor)'s man branch, inlined: every unit here is a dismounted man (the
+    // mounted test above), and a call scope per tag per frame was measurable.
+    private _head = _unit modelToWorldVisual [0, 0, MAN_TAG_TOP];
+    if (count _head < 3) then { continue };
     private _dist = _camPos distance _head;
     if (_dist > _maxDist) then { continue };
 
@@ -159,8 +161,8 @@ private _records = [];
         _scr set [1, (_scr select 1) - _liftUI];
     };
 
-    private _alpha = linearConversion [_fadeIn, _maxDist, _dist, 0.85, 0, true];
-    _records pushBack [_scr, _perMetreRight, _posASL, _alpha, _entry, 0];
+    private _alpha = linearConversion [_fadeIn, _maxDist, _dist, TAG_ALPHA_NEAR, 0, true];
+    _records pushBack [_scr, _perMetreRight, _posASL, _alpha, _entry, 0, _x];
 } forEach _ids;
 
 if (_records isEqualTo []) exitWith {};
@@ -179,41 +181,56 @@ if (_records isEqualTo []) exitWith {};
 // in one sweep instead. A move can still expose an overlap with a tag placed
 // lower again, hence the repeat — but it converges in one or two, so the loop is
 // bounded outright rather than trusted to settle.
-private _lineH = _size * 1.5;   // clears the text + icon band between stacked tags
-private _order = [];
-{ _order pushBack [(_x select 0) select 1, _forEachIndex] } forEach _records;
-_order sort true;                                                  // top of screen first
+// Re-run the stacking sweep only every DECONFLICT_INTERVAL; between runs each tag keeps
+// the shift it was given, keyed by netId (a tag new since the last sweep gets none until
+// the next). GVAR(tagShifts) is replaced wholesale by every sweep, so it holds at most
+// the current selection.
+if (_ctx select CTX_NOW >= GVAR(tagShiftAt)) then {
+    GVAR(tagShiftAt) = (_ctx select CTX_NOW) + DECONFLICT_INTERVAL;
+    private _shifts = createHashMap;
 
-private _placed = [];                                              // [xCentre, halfWidth, finalY]
-{
-    private _rec = _records select (_x select 1);
-    private _scr = _rec select 0;
-    private _xC  = _scr select 0;
-    private _hw  = (_rec select 4) select 15;   // composed half-width (text + present icons)
-    private _finalY = _scr select 1;
-    private _pass = 0;
-    private _bumped = true;
-    while {_bumped && {_pass < DECONFLICT_MAX_PASSES}} do {
-        _bumped = false;
-        {
-            // Rebinding _x here is safe twice over: the inner block binds its own
-            // in its own scope (docs/Gotchas.md §2), and the outer
-            // one was read into _rec above regardless. This used to cite the
-            // second reason alone, on the belief that the first was not true.
-            _x params ["_pXc", "_pHw", "_pY"];
-            if ((abs (_xC - _pXc) < (_hw + _pHw)) && {abs (_finalY - _pY) < _lineH}) then {
-                private _clear = _pY + _lineH;
-                if (_clear > _finalY) then {
-                    _finalY = _clear;
-                    _bumped = true;
+    private _lineH = _size * 1.5;   // clears the text + icon band between stacked tags
+    private _order = [];
+    { _order pushBack [(_x select 0) select 1, _forEachIndex] } forEach _records;
+    _order sort true;                                                  // top of screen first
+
+    private _placed = [];                                              // [xCentre, halfWidth, finalY]
+    {
+        private _rec = _records select (_x select 1);
+        private _scr = _rec select 0;
+        private _xC  = _scr select 0;
+        private _hw  = (_rec select 4) select 15;   // composed half-width (text + present icons)
+        private _finalY = _scr select 1;
+        private _pass = 0;
+        private _bumped = true;
+        while {_bumped && (_pass < DECONFLICT_MAX_PASSES)} do {
+            _bumped = false;
+            {
+                // Rebinding _x here is safe twice over: the inner block binds its own
+                // in its own scope (docs/Gotchas.md §2), and the outer
+                // one was read into _rec above regardless. This used to cite the
+                // second reason alone, on the belief that the first was not true.
+                _x params ["_pXc", "_pHw", "_pY"];
+                if ((abs (_xC - _pXc) < (_hw + _pHw)) && {abs (_finalY - _pY) < _lineH}) then {
+                    private _clear = _pY + _lineH;
+                    if (_clear > _finalY) then {
+                        _finalY = _clear;
+                        _bumped = true;
+                    };
                 };
-            };
-        } forEach _placed;
-        _pass = _pass + 1;
-    };
-    _placed pushBack [_xC, _hw, _finalY];
-    _rec set [5, _finalY - (_scr select 1)];
-} forEach _order;
+            } forEach _placed;
+            _pass = _pass + 1;
+        };
+        _placed pushBack [_xC, _hw, _finalY];
+        _rec set [5, _finalY - (_scr select 1)];
+    } forEach _order;
+
+    { _shifts set [_x select 6, _x select 5] } forEach _records;
+    GVAR(tagShifts) = _shifts;
+} else {
+    private _shifts = GVAR(tagShifts);
+    { _x set [5, _shifts getOrDefault [_x select 6, 0]] } forEach _records;
+};
 
 // ── Pass 3: draw ────────────────────────────────────────────────────────────
 // The de-confliction shift is a screen-space UI-y offset converted to a world
@@ -222,6 +239,7 @@ private _placed = [];                                              // [xCentre, 
 private _showFlags = GVAR(tagShowFlagIcon);
 {
     _x params ["_scr", "_perMetre", "_posASL", "_alpha", "_entry", "_yShift"];
+    private _near = _alpha == TAG_ALPHA_NEAR;
     _entry params [
         "_mainSep", "_rgbMain", "_tacticSep", "_rgbTactic", "_statusText", "_rgbStatus",
         "_flagsText", "_threatIcon", "_rgbThreat", "_threatHover",
@@ -231,8 +249,8 @@ private _showFlags = GVAR(tagShowFlagIcon);
 
     // The distance fade is the only per-frame part of the colour, so build each
     // RGBA once here instead of re-concatenating inside every drawIcon3D below.
-    private _colMain   = _rgbMain + [_alpha];
-    private _colThreat = _rgbThreat + [_alpha];
+    private _colMain   = if (_near) then { _entry select 20 } else { _rgbMain + [_alpha] };
+    private _colThreat = if (_near) then { _entry select 22 } else { _rgbThreat + [_alpha] };
 
     // UI-y per metre of camera-up: the horizontal scale times the frame's screen
     // aspect (CTX_ASPECT), which is the projection's fy/fx and so the same number
@@ -240,7 +258,7 @@ private _showFlags = GVAR(tagShowFlagIcon);
     // gated on "does anything actually need it" to keep the common tag from
     // paying for one. Now it is a multiply, so there is nothing left to gate and
     // nothing left to skip — the gate cost more than the work does.
-    private _hasIcon = _threatIcon != "" || {_showFlags && {_flagsText != ""}};
+    private _hasIcon = _threatIcon != "" || {_showFlags && (_flagsText != "")};
     private _perMetreUp = _perMetre * _aspect;
 
     private _dposASL = _posASL;
@@ -271,7 +289,8 @@ private _showFlags = GVAR(tagShowFlagIcon);
     // their status in the middle slot instead.
     [
         _dposASL, _perMetre, _camRight, _tacticSep, _mainSep, _statusText,
-        _rgbTactic + [_alpha], _colMain, _rgbStatus + [_alpha], _size,
+        if (_near) then { _entry select 19 } else { _rgbTactic + [_alpha] }, _colMain,
+        if (_near) then { _entry select 21 } else { _rgbStatus + [_alpha] }, _size,
         _wTacticSep, _wMainSep, _wStatus
     ] call FUNC(drawTagLine);
 
@@ -296,7 +315,7 @@ private _showFlags = GVAR(tagShowFlagIcon);
     // simpletask family's (FLAG_ICON_SCALE, script_component.hpp); the slot it is
     // centred in was measured off the matching FLAG_ICON_FOOT, so the ink — not
     // the sheet's margin — is what sits against the text.
-    if (_showFlags && {_flagsText != ""}) then {
+    if (_showFlags && (_flagsText != "")) then {
         private _iconPos = ASLToAGL (_rowASL vectorAdd (_camRight vectorMultiply (_flagCenterUI / _perMetre)));
         private _flagDraw = _iconDraw * FLAG_ICON_SCALE;
         if ([_scrX + _flagCenterUI, _rowY] distance2D _mouse < ICON_HOVER_RADIUS) then {

@@ -243,5 +243,13 @@ private _hasContent = _mainSep != "" || { _tacticSep != "" } || { _status != "" 
     _hwLayout,
     _hasContent,
     _ammoFill,
-    _ammoCenterUI
+    _ammoCenterUI,
+    // 19-22: the tactic / main / status / threat colours with TAG_ALPHA_NEAR appended.
+    // Nearly every tag draws at that alpha, so the renderer uses these instead of
+    // building four arrays per tag per frame; the RGB-only copies above stay for the
+    // fade band.
+    ((COL_TACTIC) select [0, 3]) + [TAG_ALPHA_NEAR],
+    (_col select [0, 3]) + [TAG_ALPHA_NEAR],
+    (_statusCol select [0, 3]) + [TAG_ALPHA_NEAR],
+    (_threatIconCol select [0, 3]) + [TAG_ALPHA_NEAR]
 ]

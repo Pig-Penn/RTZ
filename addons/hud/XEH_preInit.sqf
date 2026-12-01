@@ -56,6 +56,10 @@ GVAR(vehicleData) = createHashMap;
 // entity classes the mission actually spawns — not by unit count, and not by
 // anything that churns — so like EFUNC(common,magazineCapacity) it needs no prune.
 GVAR(modelTopCache) = createHashMap;
+// FUNC(drawUnitTags)' throttled stacking sweep: when it is next due, and the shift it
+// gave each tag (netId -> UI-y), replaced by every sweep.
+GVAR(tagShiftAt) = -1;
+GVAR(tagShifts)  = createHashMap;
 
 // ── Tag systems ─────────────────────────────────────────────────────────────
 // One record per LIVE head-tag system (FUNC(startTagSystem)), holding its

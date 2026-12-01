@@ -79,7 +79,7 @@ params [
 
 // Nothing to split: one centred draw of whichever single chunk has text (the
 // concatenation IS that chunk), in that chunk's own colour.
-if ((_textL == "" && {_textM == "" || _textR == ""}) || {_perMetre <= 1e-6}) exitWith {
+if ((_textL == "" && (_textM == "" || _textR == "")) || (_perMetre <= 1e-6)) exitWith {
     drawIcon3D ["", [_colM, _colR] select (_textM == ""), ASLToAGL _posASL, 0, 0, 0, _textL + _textM + _textR, 2, _size, "RobotoCondensedBold", "center", false, 0, 0];
 };
 

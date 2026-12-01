@@ -40,7 +40,17 @@ RTZL_benchAll = {
         private _ctx = call RTZL_ctx;
         _ctx params ["", "_camRight", "_camUp"];
         private _selUnits = +rtz_core_selUnits;
-        private _unit = objectFromNetId (_selUnits select 0);
+        // A unit the tag renderer will actually draw: alive, dismounted, with a packet.
+        // The load mission churns groups, so the first selected id can be a man who was
+        // replaced or mounted by now, and the same-tag test then skipped every copy.
+        private _drawIdx = _selUnits findIf {
+            private _u = objectFromNetId _x;
+            alive _u && {isNull objectParent _u} && {_x in rtz_hud_unitData}
+                && {(_ctx select 0) distance _u < rtz_hud_tagMaxDistance * 0.8}
+        };
+        private _drawId = _selUnits select (_drawIdx max 0);
+        private _unit = objectFromNetId _drawId;
+        format ["INFO bench sameTagUnit=%1 drawable=%2", _drawId, _drawIdx >= 0] call RTZT_log;
         private _head = [_unit] call rtz_hud_fnc_tagAnchor;
         private _headASL = AGLToASL _head;
 
@@ -65,7 +75,7 @@ RTZL_benchAll = {
             {
                 private _n = _x;
                 private _ids = [];
-                for "_i" from 1 to _n do { _ids pushBack (_selUnits select 0) };
+                for "_i" from 1 to _n do { _ids pushBack _drawId };
                 rtz_core_selUnits = _ids;
                 [format ["unitTagsSame_%1", _n], [_ctx], rtz_hud_fnc_drawUnitTags] call RTZL_bench;
             } forEach [6, 12, 24, 48];
@@ -73,10 +83,21 @@ RTZL_benchAll = {
         rtz_core_selUnits = _selUnits;
         ["vehicleTags_4", [_ctx], rtz_hud_fnc_drawVehicleTags] call RTZL_bench;
         ["spots", [_ctx], rtz_spotting_fnc_drawSpots] call RTZL_bench;
+        // The same with the 0.2 s broad phase forced on every call: in a real frame it
+        // runs about one frame in eight and walks EVERY spotted enemy, which is what the
+        // plain figure above leaves out.
+        ["spotsWithCull", [_ctx], { rtz_spotting_cullAt = -1; _this call rtz_spotting_fnc_drawSpots }] call RTZL_bench;
         ["supplyLines", [_ctx], rtz_supply_fnc_drawSupply] call RTZL_bench;
 
         // Building blocks of one tag.
         ["tagAnchor", [_unit], rtz_hud_fnc_tagAnchor] call RTZL_bench;
+        // What a chevron's per-frame position read costs, against cheaper alternatives.
+        ["headPos", _unit, { _this modelToWorldVisual (_this selectionPosition "Head") }] call RTZL_bench;
+        ["selectionPosHead", _unit, { _this selectionPosition "Head" }] call RTZL_bench;
+        ["modelToWorldVisual", _unit, { _this modelToWorldVisual [0, 0, 1.9] }] call RTZL_bench;
+        ["eyePosAGL", _unit, { ASLToAGL (eyePos _this) }] call RTZL_bench;
+        ["params6", [1, 2, 3, 4, 5, 6], { params ["_a", "_b", "_c", "_d", "_e", "_f"] }] call RTZL_bench;
+        ["select3", [1, 2, 3, 4, 5, 6], { _this select 0; _this select 2; _this select 4 }] call RTZL_bench;
         ["objectFromNetId", _selUnits select 0, { objectFromNetId _this }] call RTZL_bench;
         ["worldToScreen", _head, { worldToScreen _this }] call RTZL_bench;
         private _col = [1, 1, 1, 0.8];

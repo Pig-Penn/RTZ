@@ -215,6 +215,14 @@
 // exposed; the bound is there because this runs per tag per frame and a settling
 // loop is not something to leave open-ended at that rate.
 #define DECONFLICT_MAX_PASSES 2
+// How often that sweep re-runs (s). Between runs each tag keeps the vertical shift the
+// last sweep gave it; the tags still track their units every frame, and only a change in
+// which tags overlap waits up to this long. It was the O(n^2) part of the renderer
+// (docs/Performance.md), so it no longer runs every frame.
+#define DECONFLICT_INTERVAL 0.1
+// The alpha every tag inside 85 % of the tag distance draws at (the near end of the
+// fade in FUNC(drawUnitTags)). Tag entries carry their colours pre-built at it.
+#define TAG_ALPHA_NEAR 0.85
 #define ICON_DRAW          23
 #define ICON_FOOT          1.1
 #define FLAG_ICON_FOOT     (ICON_FOOT * 0.75)

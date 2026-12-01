@@ -176,13 +176,15 @@ listed first only because 24-man selections are rare; the crossover at about 10
 selected comes from the hot-loop fit, not from an in-frame run. The fixes named are
 ideas to test, not measured gains.
 
-1. **Spot renderer** (`rtz_spotting_fnc_drawSpots`). Evidence: 0.65–0.76 ms every
+1. **Spot renderer** (`rtz_spotting_fnc_drawSpots`). *Round 1: per-icon work trimmed, no
+   in-frame change; the broad phase is the next suspect (see Round 1 results).* Evidence: 0.65–0.76 ms every
    frame with Zeus open **whatever is selected**, the largest RTZ cost at squad-sized
    selections; 13–15 µs per icon against 2.4 µs for a bare `drawIcon3D`. It scales
    with what is spotted, and about 28 chevrons is a small contact. Ideas: compute
    distance-derived alpha, width and colour in the 0.2 s cull pass; profile the
    per-icon position reads.
-2. **Per-tag work in the unit-tag renderer** (`rtz_hud_fnc_drawUnitTags`). Evidence:
+2. **Per-tag work in the unit-tag renderer** (`rtz_hud_fnc_drawUnitTags`). *Round 1:
+   done together with 3, 29–44 % less in-frame.* Evidence:
    1.8–2.3 ms per frame at 24 selected, the largest id; the linear term of the fit is
    about 48 µs per tag, of which the engine reads and the `drawTagLine` call account
    for roughly 11–19 µs. The rest is SQF repeated every frame: building and unpacking
@@ -202,6 +204,29 @@ ideas to test, not measured gains.
 **Not worth touching on this evidence:** the stream engine and gathers (server and
 owner), `selPoll`, `spotOwner`, `rcScan`, supply lines and the idle renderers, each
 under 5 ms/s.
+
+## Round 1 results (2026-11-30)
+
+Changes: unit tags re-run the overlap sweep at 10 Hz instead of every frame, use
+colour arrays pre-built on the tag entry, and inline the head anchor; chevrons cache
+size and faded colour per whole metre of camera distance; per-frame short-circuit
+braces dropped in both renderers. One 10-minute load run, machine at baseline speed
+(reference timings within 5 %):
+
+| Id (ms per frame) | baseline runs 1 / 2 / 3 | after |
+|---|---|---|
+| `rtz_hud_unitTags` | 1.78 / 1.77 / 2.26 | **1.26** |
+| `rtz_spotting_spots` | 0.67 / 0.65 / 0.76 | 0.66 |
+| `rtz_hud_vehicleTags` | 0.25 / 0.22 / 0.34 | 0.26 |
+
+Unit tags fell 29–44 %. Spots did not move in-frame, though the hot loop is about
+12 % faster (406 µs against 443–495). The micro-benchmark says why: a chevron now
+costs about 9 µs, of which the head-position read is 2.2 µs (`eyePos` would save 1 µs
+but loses the render-interpolated pose, so it was not taken). In-frame spots run about
+1.6x the hot loop, and the loop skips the 0.2 s broad phase that walks every spotted
+enemy, so **that broad phase is the next thing to measure** (`spotsWithCull` in the
+benchmark now times it). The same-tag scaling test was invalid in this round (it
+picked a unit beyond tag range); it now picks one within range.
 
 ## Limits of this baseline
 

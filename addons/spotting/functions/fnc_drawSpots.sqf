@@ -36,6 +36,10 @@
  *            live anchor. Distance is deliberately NOT cached by the broad phase: the
  *            fade alpha and the group icon's height offset are both functions of it, and
  *            a cached one would make them step 5 times a second as the camera moves.
+ *            What a chevron derives FROM distance (size, faded colour) is cached on its
+ *            entry instead and rebuilt only when the distance moves by a metre: a still
+ *            or slowly moving camera then reuses them, and a zoom still updates at once.
+ *            That cache was the largest measured saving (docs/Performance.md).
  *
  * What is throttled is only which icons are CANDIDATES. A chevron can therefore appear or
  * disappear up to CULL_INTERVAL late when the camera crosses a cutoff or a unit dies —
@@ -128,7 +132,7 @@ if (_clock >= GVAR(cullAt)) then {
         private _anchor = vehicle (_y select 0);
         if (isNull _anchor) then { continue };
         private _dist = _camPos distance _anchor;
-        if (_dist > WEDGE_MAX_DIST || {_dist >= _viewDist}) then { continue };
+        if (_dist > WEDGE_MAX_DIST || (_dist >= _viewDist)) then { continue };
 
         // The head position is NOT resolved here alongside the anchor, though it used
         // to be. `selectionPosition` reports the selection in model space "pertaining
@@ -138,7 +142,9 @@ if (_clock >= GVAR(cullAt)) then {
         // was sampled through (a per-CLASS memo) was never right for more than one pose
         // of one man. It is read per frame in the narrow phase now, through HEAD_POS,
         // which is a macro precisely so that per-frame read costs no call scope.
-        private _entry = [_x, _y, _anchor];
+        // Slots 3-5 are the narrow phase's per-entry cache: [distance in whole metres the
+        // cache was built at (-1 = not yet), icon width, faded colour array].
+        private _entry = [_x, _y, _anchor, -1, 0, []];
         if (_dist <= _chevCull) then {
             _visChevrons pushBack _entry;
         } else {
@@ -348,28 +354,27 @@ if (count _groupHoverByLeader > 0) then {
 };
 
 {
-    // Broad-phase entry: [markerName, stored display data, resolved anchor]. The
-    // alive / null-anchor / cutoff tests were paid there — what survives here is a
+    // Broad-phase entry: [markerName, stored display data, resolved anchor, cache...].
+    // The alive / null-anchor / cutoff tests were paid there — what survives here is a
     // candidate, and the only per-frame question left is where it is now.
-    _x params ["_mrkr", "_data", "_anchor"];
-    _data params ["_unit", "_texture", "_colorArray", "_ldrId", "_name", "_unitId"];
+    _x params ["_mrkr", "_data", "_anchor", "_distQ", "_iconW", "_col"];
 
     private _dist = _camPos distance _anchor;
     // Re-tested every frame even though the broad phase already culled: CULL_SLACK exists
     // so a chevron the camera is APPROACHING is already a candidate, not so it draws
     // early. These two tests are the real edges, unchanged from before the split.
-    if (_dist > WEDGE_MAX_DIST || {_dist >= _viewDist}) then { continue };
+    if (_dist > WEDGE_MAX_DIST || (_dist >= _viewDist)) then { continue };
     // Past the normal cutoff, only show this chevron if its group's icon is
     // currently hovered — lets the curator "peek" at squad composition from afar.
     // Leader netId is pre-resolved server-side, so no group traversal per frame.
-    if (_dist > CHEVRON_MAX_DIST && {!(_groupHoverByLeader getOrDefault [_ldrId, false])}) then { continue };
+    if (_dist > CHEVRON_MAX_DIST && {!(_groupHoverByLeader getOrDefault [_data select 3, false])}) then { continue };
 
     // Suppress chevron when the RC indicator is already showing for this unit.
     // The netId is carried in the payload (pre-resolved server-side, where it is already
     // the unit half of the spot key) rather than re-derived here: `netId` is an engine
     // call, and this ran once per chevron per frame for every curator whenever anything
     // at all was under remote control.
-    if (_hasRC && {_unitId in _rcDisplay}) then { continue };
+    if (_hasRC && {(_data select 5) in _rcDisplay}) then { continue };
 
     // Native EG-spectator chevron (ACE recipe): head + 1 m, size scaled by
     // distance. Smooth ramp rather than a stepped table — same endpoints, one
@@ -378,6 +383,7 @@ if (count _groupHoverByLeader > 0) then {
     // the man moves, and selectionPosition because the head moves WITHIN him as he
     // leans, crouches or goes prone. Hoisting the second one to the broad phase is
     // what used to leave chevrons hanging off to the side of their unit.
+    private _unit    = _data select 0;
     private _iconPos = HEAD_POS(_unit) vectorAdd [0, 0, 1];
     // modelToWorldVisual returns [] while the model has not resolved on this
     // machine — the handful of frames after Zeus places a unit — and
@@ -387,23 +393,31 @@ if (count _groupHoverByLeader > 0) then {
     // way (Gotchas §3).
     if (count _iconPos < 3) then { continue };
 
-    private _iconW   = linearConversion [0, WEDGE_MAX_DIST, _dist, CHEVRON_W_NEAR, CHEVRON_W_FAR, true];
+    // Size and faded colour are functions of distance only, so they are rebuilt only
+    // when it moves by a whole metre (1/2500 of the fade and of the size ramp — below
+    // anything visible) and otherwise reused from the entry. A still camera allocates
+    // no colour array per chevron per frame. The fade is the group pass's formula.
+    private _q = round _dist;
+    if (_q != _distQ) then {
+        private _colorArray = _data select 2;
+        _iconW = linearConversion [0, WEDGE_MAX_DIST, _dist, CHEVRON_W_NEAR, CHEVRON_W_FAR, true];
+        _col   = [_colorArray#0, _colorArray#1, _colorArray#2, ((_viewDist - _dist) / _viewDist) * (_colorArray#3)];
+        _x set [3, _q];
+        _x set [4, _iconW];
+        _x set [5, _col];
+    };
+    // White flash while firing, as in the group pass; a fresh array only on those frames.
+    if (_anyBlink && {_now <= (_blinkUntil getOrDefault [_mrkr, 0])}) then { _col = [1, 1, 1, _col select 3] };
+    drawIcon3D [_data select 1, _col, _iconPos, _iconW, _iconW, 0, "", 0, 0.03, "RobotoCondensed", "center", false, 0, 0];
 
-    // Inlined twin of the group pass's fade/blink block — see the note above pass 1.
-    private _alpha = ((_viewDist - _dist) / _viewDist) * (_colorArray#3);
-    private _col = if (_anyBlink && {_now <= (_blinkUntil getOrDefault [_mrkr, 0])})
-        then { [1, 1, 1, _alpha] }
-        else { [_colorArray#0, _colorArray#1, _colorArray#2, _alpha] };
-    drawIcon3D [_texture, _col, _iconPos, _iconW, _iconW, 0, "", 0, 0.03, "RobotoCondensed", "center", false, 0, 0];
-
-    if (_chevronNames && {_dist <= HOVER_MAX_DIST}) then {
+    if (_chevronNames && (_dist <= HOVER_MAX_DIST)) then {
         private _scr = worldToScreen _iconPos;
         if (_scr isNotEqualTo []) then {
             private _dx = (_scr#0) - (_mousePos#0);
             private _dy = (_scr#1) - (_mousePos#1);
             if ((_dx * _dx) + (_dy * _dy) <= HOVER_HIT_R2) then {
                 // Display name pre-resolved server-side — no configOf per frame.
-                drawIcon3D ["", _col, _iconPos vectorAdd [0, 0, 0.6], 0, 0, 0, _name, 1, 0.025, "RobotoCondensed", "center", false, 0, 0];
+                drawIcon3D ["", _col, _iconPos vectorAdd [0, 0, 0.6], 0, 0, 0, _data select 4, 1, 0.025, "RobotoCondensed", "center", false, 0, 0];
             };
         };
     };
