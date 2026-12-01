@@ -28,9 +28,6 @@
         <Key ID="STR_RTZ_Battery_ContactPrefix">
             <English>%1 ×%2</English>
         </Key>
-        <Key ID="STR_RTZ_Battery_DisplayName">
-            <English>Counter-Battery</English>
-        </Key>
         <Key ID="STR_RTZ_Battery_EnableFireMission">
             <English>Enable Fire Mission</English>
         </Key>

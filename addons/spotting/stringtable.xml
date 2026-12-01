@@ -90,9 +90,6 @@
         <Key ID="STR_RTZ_Spotting_DirWest">
             <English>west</English>
         </Key>
-        <Key ID="STR_RTZ_Spotting_DisplayName">
-            <English>Spotting</English>
-        </Key>
         <Key ID="STR_RTZ_Spotting_EnableFireBlink">
             <English>Muzzle Flash Blink</English>
         </Key>

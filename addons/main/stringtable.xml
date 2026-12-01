@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="RTZ">
     <Package name="Main">
+        <Key ID="STR_RTZ_Main_CategoryCombat">
+            <English>Combat Systems</English>
+        </Key>
+        <Key ID="STR_RTZ_Main_CategoryFieldActions">
+            <English>Field Actions</English>
+        </Key>
+        <Key ID="STR_RTZ_Main_CategoryLogistics">
+            <English>Logistics &amp; Economy</English>
+        </Key>
+        <Key ID="STR_RTZ_Main_CategoryMovement">
+            <English>Movement</English>
+        </Key>
+        <Key ID="STR_RTZ_Main_CategoryPersonnel">
+            <English>Personnel</English>
+        </Key>
+        <Key ID="STR_RTZ_Main_CategoryZeusTools">
+            <English>Zeus Tools</English>
+        </Key>
         <Key ID="STR_RTZ_Main_DisplayName">
             <English>Real-Time Zeus</English>
         </Key>

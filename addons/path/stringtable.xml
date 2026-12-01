@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="RTZ">
     <Package name="Path">
-        <Key ID="STR_RTZ_Path_DisplayName">
-            <English>Path Planning</English>
-        </Key>
         <Key ID="STR_RTZ_Path_Enable">
             <English>Enable Path Planning</English>
         </Key>

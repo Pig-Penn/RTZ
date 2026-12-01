@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="RTZ">
     <Package name="Missile">
-        <Key ID="STR_RTZ_Missile_DisplayName">
-            <English>Incoming Threats</English>
-        </Key>
         <Key ID="STR_RTZ_Missile_DrawLine">
             <English>Draw Line to Target</English>
         </Key>

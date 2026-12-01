@@ -19,9 +19,6 @@
         <Key ID="STR_RTZ_Assemble_Disassembling">
             <English>Disassembling</English>
         </Key>
-        <Key ID="STR_RTZ_Assemble_DisplayName">
-            <English>Assembly</English>
-        </Key>
         <Key ID="STR_RTZ_Assemble_Enabled">
             <English>Enable Assembly</English>
         </Key>

@@ -1,4 +1,5 @@
-private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
+// Grouped with related components in one CBA subcategory (see addons/main/stringtable.xml).
+private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryZeusTools)];
 
 // All three are read LIVE on the curator's client — never by the machine that
 // executes the order. The first two are read by the matching context action's

@@ -1,4 +1,5 @@
-private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
+// Grouped with related components in one CBA subcategory (see addons/main/stringtable.xml).
+private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryPersonnel)];
 
 // One master switch for the whole component. Surrender and the enemy-proximity
 // capture that follows from it were two separate checkboxes; they are one

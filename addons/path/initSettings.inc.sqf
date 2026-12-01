@@ -1,4 +1,5 @@
-private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
+// Grouped with related components in one CBA subcategory (see addons/main/stringtable.xml).
+private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryMovement)];
 
 // Global: every machine has to agree on whether the mode exists at all, or a
 // curator on one machine could open a planning session whose commit event

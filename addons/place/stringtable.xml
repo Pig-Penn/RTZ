@@ -7,9 +7,6 @@
         <Key ID="STR_RTZ_Place_Cooldown_Description">
             <English>Seconds before a placement session can be opened again after one that moved something. Scaled by distance: a short hop costs a fraction of this, a full-range move costs all of it. 0 disables the cooldown.</English>
         </Key>
-        <Key ID="STR_RTZ_Place_DisplayName">
-            <English>Unit Placement</English>
-        </Key>
         <Key ID="STR_RTZ_Place_GhostModelMax">
             <English>Ghost Model Limit</English>
         </Key>

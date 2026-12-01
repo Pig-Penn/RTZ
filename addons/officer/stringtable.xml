@@ -40,9 +40,6 @@
         <Key ID="STR_RTZ_Officer_CooldownEnable_Description">
             <English>After an officer's editing area is removed — whether by a Zeus or by the officer entering combat — require a wait before a new area can be planted for him. Resetting an officer always applies the wait, whatever this is set to.</English>
         </Key>
-        <Key ID="STR_RTZ_Officer_DisplayName">
-            <English>Officer Zones</English>
-        </Key>
         <Key ID="STR_RTZ_Officer_Enable">
             <English>Officer Zoning</English>
         </Key>

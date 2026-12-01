@@ -1,4 +1,5 @@
-private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
+// Grouped with related components in one CBA subcategory (see addons/main/stringtable.xml).
+private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryMovement)];
 
 // Both are global: a maneuver's clock and its length are evaluated where the
 // vehicle is local, not on the ordering curator's client, so every machine has

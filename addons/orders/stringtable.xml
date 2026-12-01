@@ -7,9 +7,6 @@
         <Key ID="STR_RTZ_Orders_CameraToCursor_Description">
             <English>Teleport the Zeus camera to the position under the map cursor. Works inside curator editing areas, where the native middle-click map teleport is blocked.</English>
         </Key>
-        <Key ID="STR_RTZ_Orders_DisplayName">
-            <English>Orders</English>
-        </Key>
         <Key ID="STR_RTZ_Orders_HeliHeightDown">
             <English>Decrease Altitude</English>
         </Key>

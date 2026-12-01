@@ -1,4 +1,5 @@
-private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
+// Grouped with related components in one CBA subcategory (see addons/main/stringtable.xml).
+private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryFieldActions)];
 
 // GLOBAL, not client-local. This component runs on THREE machines — the drawing
 // session on the curator's client, FUNC(digCell) wherever each engineer is local,

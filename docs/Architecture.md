@@ -68,7 +68,12 @@ Use the `new-addon` skill to scaffold. Each component has:
   live with the component that uses them.
 - `XEH_PREP.hpp`, `XEH_preStart.sqf`, `XEH_preInit.sqf`, `XEH_postInit.sqf`.
 - `functions/fnc_*.sqf`: one function per file, ACE-style header.
-- `initSettings.inc.sqf` (CBA settings), `initKeybinds.inc.sqf` (CBA keybinds).
+- `initSettings.inc.sqf` (CBA settings), `initKeybinds.inc.sqf` (CBA keybinds). Settings
+  go in one of the shared subcategories in `main/stringtable.xml` (Zeus Tools, Movement,
+  Field Actions, Personnel, Logistics & Economy, Combat Systems; `hud`/`core` use
+  Overlays and the tag groups), not one per component. CBA groups by the localized
+  string, so always reference the shared key, and title settings so they read
+  unambiguously next to other components'.
 - `stringtable.xml`: all user-facing text. Omit if there is none.
 
 ## `core` contracts

@@ -10,9 +10,6 @@
         <Key ID="STR_RTZ_Delete_DeleteSelected_Description">
             <English>Delete the selected units, vehicles, bodies and wrecks without refunding any curator points.</English>
         </Key>
-        <Key ID="STR_RTZ_Delete_DisplayName">
-            <English>Delete</English>
-        </Key>
         <Key ID="STR_RTZ_Delete_Enabled">
             <English>Delete Objects</English>
         </Key>

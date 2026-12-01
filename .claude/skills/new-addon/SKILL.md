@@ -154,7 +154,10 @@ ADDON = true;
 
 ### `addons/<name>/initSettings.inc.sqf`
 ```sqf
-private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
+// Pick the shared subcategory the feature belongs to (keys in addons/main/stringtable.xml):
+// CategoryZeusTools, CategoryMovement, CategoryFieldActions, CategoryPersonnel,
+// CategoryLogistics, CategoryCombat. Add a new Category key there only if none fits.
+private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryFieldActions)];
 
 [
     QGVAR(enabled), "CHECKBOX",
@@ -164,7 +167,7 @@ private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
     true
 ] call CBA_fnc_addSetting;
 ```
-(Comment each setting with which machine reads it — curator client vs where the unit is local.)
+(Comment each setting with which machine reads it — curator client vs where the unit is local. Settings from several components share one subcategory, so give each title enough context to stand alone: "Mine Order Timeout", not "Order Timeout".)
 
 ### `addons/<name>/CfgContext.hpp` (only for ZEN context-menu features)
 ```cpp
@@ -184,9 +187,6 @@ class zen_context_menu_actions {
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="RTZ">
     <Package name="<Name>">
-        <Key ID="STR_RTZ_<Name>_DisplayName">
-            <English><Beautified Display Name></English>
-        </Key>
         <Key ID="STR_RTZ_<Name>_Enabled">
             <English>Enable <Beautified Display Name></English>
         </Key>

@@ -13,9 +13,6 @@
         <Key ID="STR_RTZ_Supply_ActionResupply">
             <English>Resupply</English>
         </Key>
-        <Key ID="STR_RTZ_Supply_DisplayName">
-            <English>Supply</English>
-        </Key>
         <Key ID="STR_RTZ_Supply_Enabled">
             <English>Enable Resupply</English>
         </Key>

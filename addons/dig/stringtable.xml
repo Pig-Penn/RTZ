@@ -22,9 +22,6 @@
         <Key ID="STR_RTZ_Dig_DigTimeout_Description">
             <English>How long an engineer is given to reach his section before the order is abandoned and he rejoins formation.</English>
         </Key>
-        <Key ID="STR_RTZ_Dig_DisplayName">
-            <English>Dig</English>
-        </Key>
         <Key ID="STR_RTZ_Dig_Enabled">
             <English>Enable Digging</English>
         </Key>

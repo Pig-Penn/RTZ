@@ -1,4 +1,5 @@
-private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
+// Grouped with related components in one CBA subcategory (see addons/main/stringtable.xml).
+private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryZeusTools)];
 
 // Read live on the curator's client — by the context action's condition and by
 // the keybind handler at press time — so flipping it mid-mission takes effect

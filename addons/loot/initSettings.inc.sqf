@@ -1,4 +1,5 @@
-private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
+// Grouped with related components in one CBA subcategory (see addons/main/stringtable.xml).
+private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryPersonnel)];
 
 // Master switch - hides the Loot Nearby context menu action entirely. Client-side:
 // it is read by FUNC(canLoot) on the curator's own machine and only gates what he

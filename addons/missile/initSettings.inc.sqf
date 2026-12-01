@@ -1,4 +1,5 @@
-private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
+// Grouped with related components in one CBA subcategory (see addons/main/stringtable.xml).
+private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryCombat)];
 
 // Read on two machines — wherever the threatened unit is local (the detection gate
 // in FUNC(detectIncoming)) and again on the server before the fan-out — so it has

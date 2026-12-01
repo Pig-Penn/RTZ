@@ -7,9 +7,6 @@
         <Key ID="STR_RTZ_Common_CleanContextMenu_Description">
             <English>Remove cluttered entries from the context menu.</English>
         </Key>
-        <Key ID="STR_RTZ_Common_DisplayName">
-            <English>Common</English>
-        </Key>
         <Key ID="STR_RTZ_Common_ErrandOwnershipLost">
             <English>Order cancelled; the unit is no longer controlled by this machine.</English>
         </Key>

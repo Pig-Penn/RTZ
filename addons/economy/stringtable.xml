@@ -13,9 +13,6 @@
         <Key ID="STR_RTZ_Economy_DeleteRefund_Description">
             <English>The percentage of an object's cost refunded when a curator deletes it. Only objects a curator placed and that are still intact are refunded — corpses, wrecks and anything the mission itself placed are worth nothing.</English>
         </Key>
-        <Key ID="STR_RTZ_Economy_DisplayName">
-            <English>Economy</English>
-        </Key>
         <Key ID="STR_RTZ_Economy_Enable">
             <English>Enable Economy</English>
         </Key>

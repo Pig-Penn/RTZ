@@ -1,4 +1,5 @@
-private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
+// Grouped with related components in one CBA subcategory (see addons/main/stringtable.xml).
+private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryMovement)];
 
 // Global. Both of the gates below are read on the curator's client at commit
 // time, but they are a mission rule rather than a personal preference: two

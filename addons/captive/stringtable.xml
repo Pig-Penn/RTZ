@@ -16,9 +16,6 @@
         <Key ID="STR_RTZ_Captive_CaptureRadius_Description">
             <English>How close, in metres, an enemy must come to a surrendered unit in order to take it prisoner.</English>
         </Key>
-        <Key ID="STR_RTZ_Captive_DisplayName">
-            <English>Captives</English>
-        </Key>
         <Key ID="STR_RTZ_Captive_Enabled">
             <English>Enable Captives</English>
         </Key>

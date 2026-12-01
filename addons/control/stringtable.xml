@@ -25,9 +25,6 @@
         <Key ID="STR_RTZ_Control_ActionTakeOwnership">
             <English>Take Ownership</English>
         </Key>
-        <Key ID="STR_RTZ_Control_DisplayName">
-            <English>Control</English>
-        </Key>
         <Key ID="STR_RTZ_Control_MsgDismountAllowed">
             <English>Dismount allowed</English>
         </Key>

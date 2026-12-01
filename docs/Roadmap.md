@@ -42,12 +42,6 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
 
 ## Planned work
 
-- **Regroup CBA settings** into about six thematic subcategories (Zeus Tools,
-  Movement, Field Actions, Personnel, Logistics & Economy, Combat Systems) instead of
-  one per component. Put the shared category strings in `main/stringtable.xml` and
-  reference them as `ELSTRING(main,CategoryX)` so no component gains a dependency.
-  `hud`/`core` already share an "Overlays" category this way. CBA groups by the
-  *localized string*, so components must reference the identical key.
 - **Weapon-aim overlay ("Draw Aim").** A line from each selected unit's weapon
   along `weaponDirection (currentWeapon _unit)` from `eyePos`, so the curator sees
   where the unit is physically aimed now, next to the existing Draw Targets overlay

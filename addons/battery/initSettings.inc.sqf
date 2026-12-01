@@ -1,4 +1,5 @@
-private _category = [ELSTRING(main,DisplayName), LSTRING(DisplayName)];
+// Grouped with related components in one CBA subcategory (see addons/main/stringtable.xml).
+private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryCombat)];
 
 // GLOBAL, not client-local. The two halves of this component run on DIFFERENT
 // machines — FUNC(detectShot) wherever the firing gun is local, FUNC(dispatchContact)

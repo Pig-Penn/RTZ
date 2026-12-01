@@ -4,9 +4,6 @@
         <Key ID="STR_RTZ_Airstrike_ActionAirstrike">
             <English>Airstrike</English>
         </Key>
-        <Key ID="STR_RTZ_Airstrike_DisplayName">
-            <English>Airstrike</English>
-        </Key>
         <Key ID="STR_RTZ_Airstrike_Enabled">
             <English>Enable Airstrike</English>
         </Key>
