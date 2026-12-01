@@ -1,0 +1,32 @@
+// RTZ in-engine LOAD test: a deployment-profile scenario with RTZ_perf on. Launched by
+// tools/tests/run-ingame.ps1 -Load, which copies mission.sqm and rtz_test_lib.sqf in
+// from rtz_mptest.VR. See docs/Testing.md and docs/Performance.md.
+briefingName = "RTZ load test";
+author = "RTZ tests";
+
+skipLobby = 1;
+joinUnassigned = 1;
+disabledAI = 1;
+respawn = "BASE";
+respawnDelay = 5;
+enableDebugConsole = 2;
+
+class Params
+{
+    // 1 = server + player client. 2 = plus a headless client that owns part of the AI.
+    class RTZT_Clients
+    {
+        title = "Clients";
+        values[] = {1, 2};
+        texts[] = {"1", "2"};
+        default = 2;
+    };
+    // Measured length, counted from "all machines have spawned".
+    class RTZT_Minutes
+    {
+        title = "Minutes";
+        values[] = {2, 3, 5, 10, 12, 15, 20, 30, 60};
+        texts[] = {"2", "3", "5", "10", "12", "15", "20", "30", "60"};
+        default = 12;
+    };
+};

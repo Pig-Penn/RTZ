@@ -23,6 +23,15 @@
         second session. The headless client runs from arma3server_x64.exe -client and
         needs no Steam login.
 
+.PARAMETER Load
+    Run the load test (tools/tests/ingame/rtz_loadtest.VR) instead of the checks: a few
+    hundred AI spread over the machines, RTZ_perf on everywhere, the client in Zeus.
+    Afterwards collect-perf.ps1 turns the RPTs into CSVs in the output folder.
+    -Minutes sets the measured length.
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/run-ingame.ps1 -Load -Minutes 12
+
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/run-ingame.ps1 -Clients 1
 #>
@@ -33,10 +42,13 @@ param(
     [switch] $KeepRunning,
     [string] $ArmaDir = "",
     [string] $WorkshopDir = "",
-    [int] $Port = 2402
+    [int] $Port = 2402,
+    [switch] $Load,
+    [ValidateSet(2, 3, 5, 10, 12, 15, 20, 30, 60)] [int] $Minutes = 12
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Load -and -not $PSBoundParameters.ContainsKey('TimeoutSec')) { $TimeoutSec = $Minutes * 60 + 600 }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 
 # ── Locate Arma and the Workshop mods ────────────────────────────────────────
@@ -72,11 +84,19 @@ if (-not (Test-Path (Join-Path $rtzMod 'addons'))) { throw "No build at $rtzMod;
 $modArg = (@($mods) + $rtzMod) -join ';'
 
 # ── Mission and output folders ───────────────────────────────────────────────
-$missionName = 'rtz_mptest.VR'
+$missionName = if ($Load) { 'rtz_loadtest.VR' } else { 'rtz_mptest.VR' }
 $missionSrc  = Join-Path $repo "tools\tests\ingame\$missionName"
 $missionDst  = Join-Path $ArmaDir "MPMissions\$missionName"
 if (Test-Path $missionDst) { Remove-Item $missionDst -Recurse -Force }
 Copy-Item $missionSrc $missionDst -Recurse
+if ($Load) {
+    # The load mission reuses the test mission's slots and helpers.
+    foreach ($f in 'mission.sqm', 'rtz_test_lib.sqf') {
+        Copy-Item (Join-Path $repo "tools/tests/ingame/rtz_mptest.VR/$f") $missionDst
+    }
+}
+$missionParams = "RTZT_Clients = $Clients;"
+if ($Load) { $missionParams += " RTZT_Minutes = $Minutes;" }
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $out   = Join-Path $repo ".hemttout\ingame\$stamp"
@@ -101,9 +121,9 @@ class Missions
 {
     class RTZTest
     {
-        template = "rtz_mptest.VR";
+        template = "$missionName";
         difficulty = "Regular";
-        class Params { RTZT_Clients = $Clients; };
+        class Params { $missionParams };
     };
 };
 "@ | Set-Content -Encoding ascii $serverCfg
@@ -166,5 +186,10 @@ if (-not $KeepRunning) {
     foreach ($p in $procs) { if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } }
 }
 Remove-Item $missionDst -Recurse -Force -ErrorAction SilentlyContinue
+
+if ($Load) {
+    Write-Host "`n== performance ($out) =="
+    & (Join-Path $PSScriptRoot 'collect-perf.ps1') -RunDir $out
+}
 
 if ($failed) { Write-Host "`nRESULT: FAIL"; exit 1 } else { Write-Host "`nRESULT: PASS"; exit 0 }
