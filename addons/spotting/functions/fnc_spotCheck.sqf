@@ -9,12 +9,12 @@
  * (docs/Performance.md). It now runs as a chain, one stage per frame:
  *   this function   — the remote-knowledge merge and FUNC(collectSides)'s curators;
  *   FUNC(classifyEntities) — the allUnits/vehicles bucketing, a slice per frame;
- *   FUNC(spotSide)  — once per manned-curator side, on the frames after;
+ *   FUNC(spotSide) + FUNC(spotScore) — two frames per manned-curator side;
  *   FUNC(spotFinish) — retraction, blink lists, pruning; releases the tick.
  * The stages share one state array (TICK_* in script_component.hpp). What the tick
  * computes is unchanged; what the split costs is that objects collected in the first
  * frame can be deleted or players gone by a later one, which the later stages re-test.
- * A tick spans about 2 + ceil(entities / SPOT_CLASSIFY_SLICE) + sides frames, a
+ * A tick spans about 2 + ceil(entities / SPOT_CLASSIFY_SLICE) + 2 x sides frames, a
  * small fraction of the detection interval.
  * GVAR(spotTickStarted) marks a tick in flight so FUNC(spottingSystem) does not start
  * another over it.

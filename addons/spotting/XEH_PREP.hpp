@@ -22,6 +22,7 @@ PREP(remoteControlIndicator);
 PREP(spotCallout);
 PREP(spotCheck);
 PREP(spotFinish);
+PREP(spotScore);
 PREP(spotSide);
 PREP(spottingClient);
 PREP(spottingOwner);

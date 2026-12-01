@@ -2,7 +2,7 @@
 /*
  * Author: Maxim
  * Last stage of a detection tick, on the frame after the last curator side
- * (FUNC(spotSide)): retracts every spot no side re-confirmed, publishes the tick's
+ * (FUNC(spotScore)): retracts every spot no side re-confirmed, publishes the tick's
  * fire-blink lookup and watch lists, prunes the long-lived stores, and releases the
  * tick so FUNC(spottingSystem) can start the next.
  *

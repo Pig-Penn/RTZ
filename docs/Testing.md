@@ -154,7 +154,7 @@ RTZ_perf = true;
   steady-state cost, max is a spike, n is samples in the window.
 - Ids named in the headers: `spotCheck` (the whole detection tick summed over its
   frames; scales with curator sides x hostiles; counters `sides hostile grps chev`),
-  `spotStart` / `spotClassify` / `spotSide` / `spotFinish` (one frame each of that tick: their max is
+  `spotStart` / `spotClassify` / `spotSide` / `spotScore` / `spotFinish` (one frame each of that tick: their max is
   the per-frame spike), `collectSides` (scales with unit count;
   `units sides reps`), and one id per registered renderer, named as the display
   registered it (e.g. `rtz_spotting_spots`, scales with how much is spotted).
@@ -252,7 +252,7 @@ AI they spawned themselves. Statically checked only; none of this has run in-gam
       a real listen-server host; two opposing curators (`spotCheck` at `sides=2`); a
       real Zeus selection (`selPoll` has only been measured on an empty one)
 - [ ] Detection spread over frames, with two opposing curators: both sides get their
-      icons and callouts, each side runs in its own `spotSide` frame, and neither
+      icons and callouts, each side runs in its own `spotSide` + `spotScore` frames, and neither
       side's icons flicker between ticks (the scripted tests have one curator side)
 - [ ] A spotted squad leader deleted by Zeus mid-tick: no script error; the group
       re-anchors on the next tick

@@ -154,6 +154,12 @@
 // threw before scheduling the next — and FUNC(spottingSystem) starts a new one rather
 // than leave detection stopped for the rest of the mission.
 #define SPOT_TICK_STALL 10
+// FUNC(spotSide)'s hand-off to FUNC(spotScore), one side's half-done work.
+#define SIDE_REMOTE    0   // entity netId -> merged remote knowledge, this side
+#define SIDE_KNOWNBY   1   // entity netId -> spotter reps whose group knows it
+#define SIDE_GROUPS    2   // GRP_* tuples of the hostile groups in contact
+#define SIDE_LATCH     3   // this side's chevron-latch map (GVAR(chevronLatch))
+#define SIDE_LASTSEEN  4   // this side's callout last-seen map (GVAR(spotGroupLastSeen))
 // GVAR(spotGroupLastSeen) holds one entry per group in or recently out of confirmed
 // contact, in a per-side inner map — so like CHEVRON_LATCH_CAP above this cap is applied
 // PER SIDE by FUNC(pruneStores). Sized to SIMULTANEOUS contacts, not to callouts, since

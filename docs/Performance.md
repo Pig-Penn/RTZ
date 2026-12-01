@@ -196,7 +196,7 @@ ideas to test, not measured gains.
    times a second and reuse them; narrow what each tag is compared against. Rank it
    first if large, bunched selections turn out to be common.
 4. **Spread the detection pass** (`spotCheck` with `collectSides`). *Done: worst frame
-   about 3–3.5 ms, down from about 7 (see Detection pass spread over frames).* Evidence: little
+   about 2.4 ms, down from about 7 (see Detection pass spread over frames).* Evidence: little
    total time (2 ms/s) but **about 7 ms in one frame** every 3 s or so on the server,
    which on a listen server is the host's frame. Measured with one curator side;
    opposing curators add per-side work. Ideas: run `collectSides` and each side's loop
@@ -280,6 +280,25 @@ The classification is no longer the peak. The worst frame is now the per-side pa
 about 3 ms. This run was slower overall (whole tick 8.4 ms against 6.8, `collectSides` 4.0
 against 3.1), so compare frames within a run. Inside `spotSide`, the knowledge
 inversion took 1–2 ms. Splitting it from the group loop would be the next cut.
+
+**Each side split in two.** `spotSide` now does the knowledge inversion and contact
+gate, and `spotScore` scores the groups and emits on the frame after. A third 10-minute run
+(mean ms per frame, max in brackets):
+
+| Frame | mean (max) |
+|---|---|
+| `spotStart` | 0.6 (2.0) |
+| `spotClassify`, each of 3 | 1.3 (3.1) |
+| `spotSide` | 1.2 (3.0) |
+| `spotScore` | **2.4** (4.0) |
+| `spotFinish` | 0.3 (3.0) |
+| whole tick, summed | 8.4 (14) |
+
+The worst detection frame is now group scoring and emitting, at about 2.4 ms. The
+original single frame was about 7–9 ms. Total work is unchanged.
+`diag_tickTime` resolves about 1 ms, so the maxima are coarse. Further splits
+would cut scoring by group, at the cost of a tick spanning more frames. That isn't worth it at
+this size.
 
 ## Limits of this baseline
 
