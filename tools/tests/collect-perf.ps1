@@ -89,11 +89,13 @@ function Measure-Rows($rows, [double] $seconds) {
 $summary = foreach ($g in $perf | Where-Object { $_.t -ge $WarmupSec } | Group-Object machine, id) {
     $machine = $g.Group[0].machine
     $end   = $last[$machine]
-    $span  = $end - $WarmupSec
+    # A row tagged t covers the report window starting there, so the last one adds an
+    # interval (PERF_REPORT_INTERVAL, 10 s) to the time covered.
+    $span  = $end - $WarmupSec + 10
     $third = $span / 3
     $all   = Measure-Rows $g.Group $span
     $first = Measure-Rows @($g.Group | Where-Object { $_.t -lt $WarmupSec + $third }) $third
-    $final = Measure-Rows @($g.Group | Where-Object { $_.t -ge $end - $third }) $third
+    $final = Measure-Rows @($g.Group | Where-Object { $_.t -ge $end + 10 - $third }) $third
     [pscustomobject]@{
         machine       = $machine
         id            = $g.Group[0].id

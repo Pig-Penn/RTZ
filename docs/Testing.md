@@ -108,8 +108,8 @@ listen-server host's own view, or anything visual.
 360 AI on three sides, most out of contact, the AI split between server, player client
 and headless client), with `RTZ_perf` on everywhere and the client in Zeus with a
 24-man + 4-vehicle selection. `collect-perf.ps1` then writes `perf.csv`, `stats.csv`,
-`summary.csv` and `telemetry.csv` next to the RPTs, and can be re-run on any run
-folder. Results and the scenario's limits: [Performance.md](Performance.md).
+`summary.csv`, `telemetry.csv` and `bench.csv` (the client's end-of-run renderer
+micro-benchmark) next to the RPTs, and can be re-run on any run folder. Results and the scenario's limits: [Performance.md](Performance.md).
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/run-ingame.ps1 -Load -Minutes 12
@@ -246,3 +246,6 @@ AI they spawned themselves. Statically checked only; none of this has run in-gam
       knowledge expires within `SPOT_REPORT_TTL` (3 x interval, min 10 s)
 - [ ] JIP curator spawns units, then selects them: overlays populate
 - [ ] `RTZ_perf` on host and client, before and after, under comparable loads
+- [ ] Performance cases the scripted baseline cannot reach ([Performance.md](Performance.md)):
+      a real listen-server host; two opposing curators (`spotCheck` at `sides=2`); a
+      real Zeus selection (`selPoll` has only been measured on an empty one)

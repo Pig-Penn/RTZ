@@ -186,9 +186,13 @@ GVAR(remoteKeys)  = createHashMap;
     private _perf = GETMVAR(RTZ_perf,false);
     private _t0   = 0;
     private _tS   = 0;
-    private _perfMs      = createHashMap;
-    private _perfEntries = createHashMap;
-    if (_perf) then { _t0 = diag_tickTime };
+    private _perfMs      = nil;   // stream → ms and entry count, built only under the flag
+    private _perfEntries = nil;
+    if (_perf) then {
+        _t0          = diag_tickTime;
+        _perfMs      = createHashMap;
+        _perfEntries = createHashMap;
+    };
 
     // CBA_missionTime, not `time`: an entry gathered on another machine carries that
     // machine's timestamps, and only CBA_missionTime agrees across machines.

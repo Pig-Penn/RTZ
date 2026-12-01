@@ -5,9 +5,9 @@ First measured baseline, 2026-11-30. Nothing was optimised; this is the "before"
 ## Headlines
 
 - **The curator's per-frame renderers are where RTZ's time goes:** **2.8–3.5 ms per
-  frame** with Zeus open and 24 men + 4 vehicles selected, which was 120–170 ms of
+  frame** with Zeus open and 24 men + 4 vehicles selected, which was 115–165 ms of
   every second at the 42–48 fps measured.
-- **Everything periodic is small:** the whole server side is **3.6–5.2 ms per
+- **Everything periodic is small:** the whole server side is **3.5–5.1 ms per
   second** (0.5 % at most), the owner-side gathering on client or headless client
   **2 ms per second at most**.
 - **No store grew without a bound, and no timing grew consistently,** over runs of up
@@ -51,11 +51,11 @@ Columns are runs 1 / 2 / 3.
 
 | Id | ms/s | ms per call | calls/s | What it covers |
 |---|---|---|---|---|
-| `rtz_hud_unitTags` | 74 / 80 / 110 | 1.78 / 1.77 / 2.26 | per frame | 24 unit tags |
-| `rtz_spotting_spots` | 28 / 29 / 37 | 0.67 / 0.65 / 0.76 | per frame | chevrons + group icons |
-| `rtz_hud_vehicleTags` | 11 / 10 / 17 | 0.25 / 0.22 / 0.34 | per frame | 4 vehicle tags |
-| `sup` | 4.8 / 4.7 / 4.7 | 0.12 / 0.11 / 0.10 | per frame | supply lines |
-| `rtz_spotting_rcIndicator`, `rtz_missile_missiles3D`, `rtz_mine_mines3D` | 0.8 / 0.9 / 1.6 together | ≤0.015 each | per frame | registered but idle |
+| `rtz_hud_unitTags` | 73 / 79 / 108 | 1.78 / 1.77 / 2.26 | per frame | 24 unit tags |
+| `rtz_spotting_spots` | 27 / 29 / 36 | 0.67 / 0.65 / 0.76 | per frame | chevrons + group icons |
+| `rtz_hud_vehicleTags` | 10 / 10 / 16 | 0.25 / 0.22 / 0.34 | per frame | 4 vehicle tags |
+| `sup` | 4.8 / 4.7 / 4.6 | 0.12 / 0.11 / 0.10 | per frame | supply lines |
+| `rtz_spotting_rcIndicator`, `rtz_missile_missiles3D`, `rtz_mine_mines3D` | 0.8 / 0.9 / 1.5 together | ≤0.015 each | per frame | registered but idle |
 | `owner_unit` | 1.3 / 1.3 / 1.1 | 0.64 / 0.65 / 0.55 | 2 | gathering 8 own units for the unit stream |
 | `selPoll` | 0.4 / 0.4 / 0.3 | 0.09 | 4 | selection poll (see limits) |
 | `owner_veh` | 0.3 / 0.3 / 0.3 | 0.16 / 0.15 / 0.16 | 2 | 1 own vehicle |
@@ -64,25 +64,31 @@ Columns are runs 1 / 2 / 3.
 All renderers together: 2.84 / 2.77 / 3.49 ms per frame, of which unit tags are about
 64 %, spots 22 % and vehicle tags 9 %.
 
+The unit stream was re-sent about twice a second (every gather) throughout, and on
+most gathers 5–8 of a machine's 8 own units had changed: in contact the change check
+rarely suppresses anything. Which packet fields move was not checked (suppression and
+the danger countdown are candidates), and the resulting tag rebuilds on the client are
+inside the unit-tag figure, not separated.
+
 ### Server
 
 | Id | ms/s | ms per call | calls/s | Notes |
 |---|---|---|---|---|
-| `streamServer` | 2.8 / 3.1 / 1.7 | 1.21 / 1.36 / 0.70 | 2.3 | whole stream tick, includes the three gathers below |
+| `streamServer` | 2.7 / 3.1 / 1.6 | 1.21 / 1.36 / 0.70 | 2.3 | whole stream tick, includes the three gathers below |
 | ┗ `gather_unit` | 1.5 / 1.7 / 0.8 | 0.75 / 0.84 / 0.37 | 2.1 | 24 entries |
 | ┗ `gather_veh` | 0.5 / 0.5 / 0.4 | 0.24 / 0.25 / 0.17 | 2.1 | 4 entries |
 | ┗ `gather_sup` | 0.2 / 0.2 / 0.1 | 0.37 / 0.42 / 0.22 | 0.5 | 1 entry |
-| `spotCheck` | 2.0 / 2.0 / 2.0 | **7.0 / 7.1 / 6.6** | 0.3 | whole detection pass, includes `collectSides`; max 16 / 9 / 22 ms |
+| `spotCheck` | 2.0 / 2.0 / 1.9 | **7.0 / 7.1 / 6.6** | 0.3 | whole detection pass, includes `collectSides`; max 16 / 9 / 22 ms |
 | ┗ `collectSides` | 0.9 / 0.9 / 0.7 | 3.2 / 3.3 / 2.4 | 0.3 | 356 units, 14 vehicles |
 | `rcScan` | under 0.02 | 0.1–0.6 | 0.03 | |
 
 ### Headless client
 
-`owner_unit` 1.4 / 1.1 / 1.0 ms/s, `owner_veh` 0.3, `spotOwner` 0.3 / 0.2 / 0.1.
+`owner_unit` 1.4 / 1.1 / 0.9 ms/s, `owner_veh` 0.3, `spotOwner` 0.3 / 0.2 / 0.1.
 
 ### A listen-server host
 
-Not measured directly. Adding server and curator client gives roughly **125–175
+Not measured directly. Adding server and curator client gives roughly **120–170
 ms/s**, of which the renderers are about 95 %.
 
 ### Frame rate (`diag_fps`, mean over steady state; lowest `diag_fpsMin` in brackets)
@@ -164,8 +170,11 @@ leaks only, and never reached a cap, so pruning itself was not exercised.
 
 ## Optimisation candidates
 
-Ranked by measured cost and how often a curator pays it. The fixes named are ideas to
-test, not measured gains.
+Ranked by measured cost **and how often a curator pays it**. The largest *measured*
+cost is unit tags (about 64 % of renderer time at 24 selected). The spot renderer is
+listed first only because 24-man selections are rare; the crossover at about 10
+selected comes from the hot-loop fit, not from an in-frame run. The fixes named are
+ideas to test, not measured gains.
 
 1. **Spot renderer** (`rtz_spotting_fnc_drawSpots`). Evidence: 0.65–0.76 ms every
    frame with Zeus open **whatever is selected**, the largest RTZ cost at squad-sized
@@ -179,7 +188,7 @@ test, not measured gains.
    for roughly 11–19 µs. The rest is SQF repeated every frame: building and unpacking
    records, a second pass, a sort, colour arrays. Ideas: keep per-tag layout between
    frames, build colours when the entry or alpha changes, merge the passes.
-   `drawTagLine` is shared, so vehicle tags (10–17 ms/s at 4 vehicles) gain too.
+   `drawTagLine` is shared, so vehicle tags (10–16 ms/s at 4 vehicles) gain too.
 3. **Unit-tag overlap pass** (same file). Evidence: the n² term above, up to 1.4 ms
    per frame at 24 stacked tags, near zero for a squad. Ideas: recompute offsets a few
    times a second and reuse them; narrow what each tag is compared against. Rank it
