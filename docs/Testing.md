@@ -102,6 +102,19 @@ Options: `-NoBuild` reuses the last build, `-KeepRunning` leaves the processes u
 `.hemttout/ingame/<timestamp>/`. It does **not** cover the Zeus selection UI, the
 listen-server host's own view, or anything visual.
 
+### Load test (performance baseline)
+
+`-Load` swaps the checks for `rtz_loadtest.VR`: a deployment-profile scenario (about
+360 AI on three sides, most out of contact, the AI split between server, player client
+and headless client), with `RTZ_perf` on everywhere and the client in Zeus with a
+24-man + 4-vehicle selection. `collect-perf.ps1` then writes `perf.csv`, `stats.csv`,
+`summary.csv` and `telemetry.csv` next to the RPTs, and can be re-run on any run
+folder. Results and the scenario's limits: [Performance.md](Performance.md).
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/run-ingame.ps1 -Load -Minutes 12
+```
+
 ### Visual checks (driving the game window)
 
 For what only a picture shows (do tags and overlays actually draw, in the right
@@ -117,7 +130,9 @@ place), run the harness with `-Clients 1 -KeepRunning`, then in the `client1` wi
    they are up).
 
 Claude can do this with desktop control (screenshots and clicks on the Arma window);
-it is slow and best kept to a few spot checks.
+it is slow and best kept to a few spot checks. For a picture only, a `PrintWindow`
+capture (flags 3) of the client's window includes the Zeus UI and the drawn overlays;
+the SQF `screenshot` command leaves the UI layer out.
 
 ## 3. Profiling
 
@@ -143,6 +158,9 @@ RTZ_perf = true;
   registered it (e.g. `rtz_spotting_spots`, scales with how much is spotted).
   See the headers of `addons/core/functions/fnc_perfSample.sqf` and
   `fnc_perfReport.sqf` for the full list.
+- Other ids: `streamServer` (whole tick) and `gather_<stream>` (build and gather per
+  stream) on the server; `owner_<stream>` and `spotOwner` on machines gathering for
+  their own AI; `selPoll` (curator selection) and `rcScan`.
 - A trailing `--- fps N (min M) ---` line reports frame rate for the window.
 - Timing the three paths separately shows whether a drop tracks unit count,
   curator count or spotted count. Compare before and after under comparable

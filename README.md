@@ -30,6 +30,7 @@ hemtt release   # signed release zip
 - [Architecture](docs/Architecture.md): components, dependency rules, `core` contracts
 - [Gotchas](docs/Gotchas.md): SQF/Arma traps this codebase has hit
 - [Testing](docs/Testing.md): checks, scripted tests, profiling, in-game checklist
+- [Performance](docs/Performance.md): measured baseline and optimisation candidates
 - [Roadmap](docs/Roadmap.md): known issues and planned work
 
 ## License
