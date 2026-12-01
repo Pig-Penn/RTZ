@@ -7,13 +7,15 @@
  * SPREAD OVER FRAMES. The whole pass used to run in one frame — about 9 ms every
  * detection interval, which on a listen server is the host's own frame
  * (docs/Performance.md). It now runs as a chain, one stage per frame:
- *   this function   — the remote-knowledge merge and FUNC(collectSides);
+ *   this function   — the remote-knowledge merge and FUNC(collectSides)'s curators;
+ *   FUNC(classifyEntities) — the allUnits/vehicles bucketing, a slice per frame;
  *   FUNC(spotSide)  — once per manned-curator side, on the frames after;
  *   FUNC(spotFinish) — retraction, blink lists, pruning; releases the tick.
  * The stages share one state array (TICK_* in script_component.hpp). What the tick
  * computes is unchanged; what the split costs is that objects collected in the first
  * frame can be deleted or players gone by a later one, which the later stages re-test.
- * A tick spans 2 + sides frames, a small fraction of the detection interval.
+ * A tick spans about 2 + ceil(entities / SPOT_CLASSIFY_SLICE) + sides frames, a
+ * small fraction of the detection interval.
  * GVAR(spotTickStarted) marks a tick in flight so FUNC(spottingSystem) does not start
  * another over it.
  *
@@ -238,12 +240,18 @@ private _chevronMemo = createHashMap;
 private _state = [
     _activeSpots, keys _bySide, _bySide, _sideEntities, _sideSpotterReps, _remoteKnow,
     _officerZones, _currentKeys, _chevronMemo, _wedgeByUnit, _blink,
-    // TICK_PERF: [hostile, groups, chevrons, invertMs, reps, known, totalMs]
-    if (_perf) then { [0, 0, 0, 0, 0, 0, 0] } else { [] }
+    // TICK_PERF: [hostile, groups, chevrons, invertMs, reps, known, totalMs, classifyMs]
+    if (_perf) then { [0, 0, 0, 0, 0, 0, 0, 0] } else { [] },
+    // TICK_UNITS / TICK_VEHS: what FUNC(classifyEntities) walks, snapshotted now so the
+    // slices see each entity once. Left empty with no manned curator — nothing would
+    // read the buckets — unless RTZ_debug wants the real spotter-group count.
+    if (count _bySide > 0 || _dbg) then { allUnits } else { [] },
+    if (count _bySide > 0 || _dbg) then { vehicles } else { [] },
+    _dbg
 ];
 if (_perf) then {
     private _ms = (diag_tickTime - _t0) * 1000;
     (_state select TICK_PERF) set [6, _ms];
     ["spotStart", _ms] call EFUNC(core,perfSample);
 };
-[FUNC(spotSide), [_state, 0]] call CBA_fnc_execNextFrame;
+[FUNC(classifyEntities), [_state, 0]] call CBA_fnc_execNextFrame;

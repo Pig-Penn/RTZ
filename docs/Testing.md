@@ -154,7 +154,7 @@ RTZ_perf = true;
   steady-state cost, max is a spike, n is samples in the window.
 - Ids named in the headers: `spotCheck` (the whole detection tick summed over its
   frames; scales with curator sides x hostiles; counters `sides hostile grps chev`),
-  `spotStart` / `spotSide` / `spotFinish` (one frame each of that tick: their max is
+  `spotStart` / `spotClassify` / `spotSide` / `spotFinish` (one frame each of that tick: their max is
   the per-frame spike), `collectSides` (scales with unit count;
   `units sides reps`), and one id per registered renderer, named as the display
   registered it (e.g. `rtz_spotting_spots`, scales with how much is spotted).

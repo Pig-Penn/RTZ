@@ -3,7 +3,7 @@
  * Author: Maxim
  * One curator side's share of a detection tick: the knowledge inversion, the contact
  * gate, the per-group scoring and every spotDetected for that side's curators. Runs on
- * its own frame, one frame per manned-curator side, chained from FUNC(spotCheck); the
+ * its own frame, one frame per manned-curator side, chained from FUNC(classifyEntities); the
  * frame after the last side runs FUNC(spotFinish). See FUNC(spotCheck) for the design
  * of the pass as a whole — this is its old per-side loop body, unchanged in what it
  * computes.

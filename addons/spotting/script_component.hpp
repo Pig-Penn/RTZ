@@ -143,7 +143,13 @@
 #define TICK_MEMO      8   // member netId -> chevron tuple, tick-scoped
 #define TICK_WEDGES    9   // the next GVAR(wedgeByUnit), swapped in by FUNC(spotFinish)
 #define TICK_BLINK     10  // GVAR(enableFireBlink) as read at the tick's start
-#define TICK_PERF      11  // [hostile, groups, chevrons, invertMs, reps, known, totalMs]; [] with RTZ_perf off
+#define TICK_PERF      11  // [hostile, groups, chevrons, invertMs, reps, known, totalMs, classifyMs]; [] with RTZ_perf off
+#define TICK_UNITS     12  // allUnits snapshot for FUNC(classifyEntities) ([] with no manned curator)
+#define TICK_VEHS      13  // vehicles snapshot, likewise
+#define TICK_DBG       14  // RTZ_debug as read at the tick's start
+// Entities FUNC(classifyEntities) buckets per frame. About 8 us each on the load test,
+// so a slice is about 1 ms; 370 entities take three frames.
+#define SPOT_CLASSIFY_SLICE 128
 // A tick still marked in flight after this long (s) is taken to have died — a stage
 // threw before scheduling the next — and FUNC(spottingSystem) starts a new one rather
 // than leave detection stopped for the rest of the mission.

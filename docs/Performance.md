@@ -196,7 +196,7 @@ ideas to test, not measured gains.
    times a second and reuse them; narrow what each tag is compared against. Rank it
    first if large, bunched selections turn out to be common.
 4. **Spread the detection pass** (`spotCheck` with `collectSides`). *Done: worst frame
-   about 3.6 ms, down from about 7 (see Detection pass spread over frames).* Evidence: little
+   about 3–3.5 ms, down from about 7 (see Detection pass spread over frames).* Evidence: little
    total time (2 ms/s) but **about 7 ms in one frame** every 3 s or so on the server,
    which on a listen server is the host's frame. Measured with one curator side;
    opposing curators add per-side work. Ideas: run `collectSides` and each side's loop
@@ -260,12 +260,26 @@ Results from one 10-minute load run with one curator side (mean ms per tick):
 | `spotSide` | | 2.9 |
 | `spotFinish` | | 0.3 |
 
-The host's worst detection frame roughly halves. Total work is unchanged.
-`collectSides` is now the largest single piece. Splitting its `allUnits` walk across
-frames would be the next step if the 3.6 ms frame still shows. With two or three
+The host's worst detection frame roughly halves. Total work is unchanged. With two or three
 opposing curator sides, the old single frame grew with each side; now each side gets
 its own frame. That two-side path has not run in-engine yet (see the checklist in
 Testing.md).
+
+**Classification sliced too.** The `allUnits`/vehicles walk now runs as
+`spotClassify` frames of 128 entities, three for this mission. A second 10-minute run
+(mean ms per frame):
+
+| Frame | before | after |
+|---|---|---|
+| `spotStart` | 3.6 (with `collectSides`) | 0.7 |
+| `spotClassify`, each | | 1.3 |
+| `spotSide` | 2.9 | 3.4 |
+| `spotFinish` | 0.3 | 0.3 |
+
+The classification is no longer the peak. The worst frame is now the per-side pass at
+about 3 ms. This run was slower overall (whole tick 8.4 ms against 6.8, `collectSides` 4.0
+against 3.1), so compare frames within a run. Inside `spotSide`, the knowledge
+inversion took 1–2 ms. Splitting it from the group loop would be the next cut.
 
 ## Limits of this baseline
 
