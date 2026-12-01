@@ -63,6 +63,10 @@ if (!hasInterface) exitWith {};
     private _unitOverflow = 0;
     private _vehOverflow  = 0;
 
+    private _perf = GETMVAR(RTZ_perf,false);
+    private _t0   = 0;
+    if (_perf) then { _t0 = diag_tickTime };
+
     if (!isNull (getAssignedCuratorLogic player) && {!isNull (findDisplay IDD_RSCDISPLAYCURATOR)}) then {
         // A Zeus selection arrives as two DISJOINT lists: entities picked
         // individually land in `curatorSelected select 0`, while a group picked by
@@ -212,6 +216,11 @@ if (!hasInterface) exitWith {};
     // above, so this loop and FUNC(reportNow) cannot drift apart on what a
     // subscription means. An entirely empty payload unsubscribes.
     private _report = [] call FUNC(buildReport);
+
+    // Selection resolve and report build only: the send below happens on change.
+    if (_perf) then {
+        ["selPoll", (diag_tickTime - _t0) * 1000, format ["units=%1 vehs=%2", count _ids, count _vehs]] call FUNC(perfSample);
+    };
     if (_report isEqualTo GVAR(reported)) exitWith {};
 
     // Copied, not aliased. Element 3 is GVAR(activeStreams), which

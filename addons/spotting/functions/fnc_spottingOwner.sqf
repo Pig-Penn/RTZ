@@ -80,6 +80,10 @@ GVAR(blinkWatch) = createHashMap;
     private _interval = (GETGVAR(spotCheckInterval,3)) max 1;
     (_this select 0) set [0, _now + _interval];
 
+    private _perf = GETMVAR(RTZ_perf,false);
+    private _t0   = 0;
+    if (_perf) then { _t0 = diag_tickTime };
+
     private _sides = GETGVAR(spotterSides,[]);
 
     // side -> (entityNetId -> [knowsAbout, repNetId, leaderNetId])
@@ -135,6 +139,14 @@ GVAR(blinkWatch) = createHashMap;
                 };
             } forEach (_rep targets [true]);
         } forEach allGroups;
+    };
+
+    if (_perf) then {
+        private _known = 0;
+        { _known = _known + count _y } forEach _bySide;
+        ["spotOwner", (diag_tickTime - _t0) * 1000,
+            format ["groups=%1 sides=%2 known=%3", count allGroups, count _sides, _known]
+        ] call EFUNC(core,perfSample);
     };
 
     private _payload = [];

@@ -79,7 +79,9 @@ GVAR(ownerSent) = createHashMap;
     (_this select 0) params ["_nextRuns"];
     if (count GVAR(assigned) == 0) exitWith {};
 
-    private _now = CBA_missionTime;
+    private _now  = CBA_missionTime;
+    private _perf = GETMVAR(RTZ_perf,false);
+    private _t0   = 0;
 
     {
         private _stream = _x;
@@ -94,6 +96,8 @@ GVAR(ownerSent) = createHashMap;
         if (_now < (_nextRuns getOrDefault [_stream, -1])) then { continue };
         private _interval = missionNamespace getVariable [_intervalVar, _defaultInterval];
         _nextRuns set [_stream, _now + (_interval max STREAM_TICK)];
+
+        if (_perf) then { _t0 = diag_tickTime };
 
         private _sent    = GVAR(ownerSent) getOrDefaultCall [_stream, {[createHashMap, createHashMap]}, true];
         private _changes = [];
@@ -126,6 +130,12 @@ GVAR(ownerSent) = createHashMap;
 
         if (_changes isNotEqualTo []) then {
             [QGVAR(report), [_stream, _changes]] call CBA_fnc_serverEvent;
+        };
+
+        if (_perf) then {
+            ["owner_" + _stream, (diag_tickTime - _t0) * 1000,
+                format ["assigned=%1 changed=%2", count _plain + count _detailed, count _changes]
+            ] call FUNC(perfSample);
         };
     } forEach GVAR(assigned);
 }, STREAM_TICK, [createHashMap]] call CBA_fnc_addPerFrameHandler;

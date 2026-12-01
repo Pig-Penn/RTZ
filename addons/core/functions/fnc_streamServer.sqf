@@ -180,6 +180,16 @@ GVAR(remoteKeys)  = createHashMap;
     } forEach GVAR(streams);
     if (_due isEqualTo []) exitWith {};
 
+    // Profiling gate (FUNC(perfSample)), read once per tick that has work. "streamServer"
+    // is the whole tick; "gather_<stream>" is the slice build and gather of one stream
+    // summed over watchers (the send is only in the whole-tick figure).
+    private _perf = GETMVAR(RTZ_perf,false);
+    private _t0   = 0;
+    private _tS   = 0;
+    private _perfMs      = createHashMap;
+    private _perfEntries = createHashMap;
+    if (_perf) then { _t0 = diag_tickTime };
+
     // CBA_missionTime, not `time`: an entry gathered on another machine carries that
     // machine's timestamps, and only CBA_missionTime agrees across machines.
     private _sendTime = CBA_missionTime;
@@ -266,6 +276,8 @@ GVAR(remoteKeys)  = createHashMap;
             // `continue` does not reliably escape a `switch do` case block — its
             // scope is the case, not the loop.
             if (_source == SRC_HULLS && {!(_stream in _streams)}) then { continue };
+
+            if (_perf) then { _tS = diag_tickTime };
 
             private _list = switch (_source) do {
                 case SRC_UNITS: {
@@ -379,6 +391,11 @@ GVAR(remoteKeys)  = createHashMap;
                 if (_entry isNotEqualTo []) then { _entries pushBack _entry };
             } forEach _list;
 
+            if (_perf) then {
+                _perfMs set [_stream, (_perfMs getOrDefault [_stream, 0]) + (diag_tickTime - _tS) * 1000];
+                _perfEntries set [_stream, (_perfEntries getOrDefault [_stream, 0]) + count _entries];
+            };
+
             // Nothing changed since the last send — the client's display is
             // already correct, so say nothing. objNull default so a missing
             // baseline never compares equal to any array.
@@ -443,4 +460,13 @@ GVAR(remoteKeys)  = createHashMap;
             GVAR(remoteKeys) set [_stream, _sets];
         };
     } forEach _wantsNow;
+
+    if (_perf) then {
+        ["streamServer", (diag_tickTime - _t0) * 1000,
+            format ["watchers=%1 due=%2", count GVAR(watchers), count _due]
+        ] call FUNC(perfSample);
+        {
+            ["gather_" + _x, _y, format ["entries=%1", _perfEntries get _x]] call FUNC(perfSample);
+        } forEach _perfMs;
+    };
 }, STREAM_TICK, [createHashMap]] call CBA_fnc_addPerFrameHandler;
