@@ -52,14 +52,23 @@ if (_allow) exitWith {
     // Release: untag only the occupants this system tagged.
     {
         if (_x getVariable [QGVAR(dismountLambsTag), false]) then {
-            SETPVAR(_x,lambs_danger_disableAI,false);
+            // rtz_obey's Tight Control may hold its own claim on the same flag.
+            if !(_x getVariable [QEGVAR(obey,lambsTag), false]) then {
+                SETPVAR(_x,lambs_danger_disableAI,false);
+            };
             SETPVAR(_x,GVAR(dismountLambsTag),false);
         };
     } forEach (crew _veh);
 };
 
+// A flag rtz_obey's Tight Control set is claimed as well, so releasing Tight
+// Control first does not clear it under a still-locked vehicle. Soft read: the
+// variable is simply absent when rtz_obey is not loaded.
 {
-    if !(_x getVariable ["lambs_danger_disableAI", false]) then {
+    if (
+        !(_x getVariable ["lambs_danger_disableAI", false])
+        || { _x getVariable [QEGVAR(obey,lambsTag), false] }
+    ) then {
         SETPVAR(_x,lambs_danger_disableAI,true);
         SETPVAR(_x,GVAR(dismountLambsTag),true);
     };
@@ -82,7 +91,10 @@ SETVAR(_veh,GVAR(dismountEHs),true);
 _veh addEventHandler ["GetIn", {
     params ["_veh", "", "_unit"];
     if (_veh getVariable [QGVAR(dismountAllowed), true]) exitWith {};
-    if (_unit getVariable ["lambs_danger_disableAI", false]) exitWith {};
+    if (
+        _unit getVariable ["lambs_danger_disableAI", false]
+        && { !(_unit getVariable [QEGVAR(obey,lambsTag), false]) }
+    ) exitWith {};
     SETPVAR(_unit,lambs_danger_disableAI,true);
     SETPVAR(_unit,GVAR(dismountLambsTag),true);
 }];
@@ -90,6 +102,8 @@ _veh addEventHandler ["GetIn", {
 _veh addEventHandler ["GetOut", {
     params ["", "", "_unit"];
     if !(_unit getVariable [QGVAR(dismountLambsTag), false]) exitWith {};
-    SETPVAR(_unit,lambs_danger_disableAI,false);
+    if !(_unit getVariable [QEGVAR(obey,lambsTag), false]) then {
+        SETPVAR(_unit,lambs_danger_disableAI,false);
+    };
     SETPVAR(_unit,GVAR(dismountLambsTag),false);
 }];

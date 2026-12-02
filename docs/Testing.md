@@ -310,6 +310,28 @@ AI they spawned themselves. Statically checked only; none of this has run in-gam
 - [ ] A spotted squad leader deleted by Zeus mid-tick: no script error; the group
       re-anchors on the next tick
 
+### Tight Control (`obey`)
+
+Checked statically only (`hemtt check` passes); engine behaviour is unverified.
+
+- [ ] **First check:** a squad under Tight Control with an enemy in view fires from
+      where it stands and does not leave formation to chase (`disableAI "TARGET"`
+      with `AUTOTARGET` left on). If it stops firing, drop `TARGET` from
+      `OBEY_FEATURES` in `obey/script_component.hpp`
+- [ ] Under fire: no going prone, no cover hunting, no switch to COMBAT pace, no
+      LAMBS flanking/assault; a Zeus waypoint is obeyed at once
+- [ ] A squad already in COMBAT drops to AWARE when toggled on
+- [ ] Toggle off restores the prior AI (a man with `COVER` disabled by the mission
+      maker keeps it disabled)
+- [ ] Shift+G and the context entry agree; the label reads On/Off by any-off-wins
+      on a mixed selection; a vehicle selection toggles its crew's whole squad
+- [ ] Ownership transfer (curator disconnects, Take Ownership, remote-control
+      rebuild): the units stay under Tight Control on the new owner
+- [ ] Reset on a Tight Control squad: normal AI comes back, the menu says "On" again
+- [ ] Dismount lock + Tight Control, released in either order: LAMBS stays off
+      until both are released, then comes back
+- [ ] Surrender then stand down a Tight Control man: he is under Tight Control again
+
 ### Bug-sweep fixes (2026-12-02)
 
 Each fix below was checked statically only (`hemtt check` passes); engine behaviour is unverified.

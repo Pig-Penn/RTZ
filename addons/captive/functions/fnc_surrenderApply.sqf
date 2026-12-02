@@ -118,6 +118,15 @@ if (_surrender) then {
     _unit switchMove "";
 
     _unit setVariable ["lambs_danger_disableAI", nil, true];
+
+    // The release above re-enables TARGET and clears the LAMBS flag outright,
+    // which would silently strip rtz_obey's Tight Control from a man who had it.
+    // Raised by name so captive does not depend on rtz_obey: with no handler
+    // registered (rtz_obey not loaded) the event goes nowhere. Local event — this
+    // already runs where the unit is local.
+    if (_unit getVariable [QEGVAR(obey,on), false]) then {
+        [QEGVAR(obey,apply), [[_unit], true, true]] call CBA_fnc_localEvent;
+    };
 };
 
 // Keep the server's capture watch registry in sync. This handler runs on the

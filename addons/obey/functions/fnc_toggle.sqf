@@ -1,0 +1,51 @@
+#include "script_component.hpp"
+/*
+ * Author: Maxim
+ * Context-menu statement (and the keybind's body): flips the resolved squads
+ * into or out of Tight Control, driving the whole set to one state.
+ *
+ * Any-off-wins: while one unit in the set is not under Tight Control, the click
+ * puts all of them in; only a set that is fully on is released.
+ * FUNC(actionModifier) applies the same rule, so the label predicts the click.
+ *
+ * One event targeted at the whole unit list: CBA delivers it once per owning
+ * machine, and FUNC(apply) keeps only the units local there.
+ *
+ * Arguments:
+ * 0: Selected objects (hovered entity may be included) <ARRAY>
+ * 1: Selected groups <ARRAY> (default: [])
+ *
+ * Return Value:
+ * Something was toggled <BOOL>
+ *
+ * Example:
+ * [_objects + [_hoveredEntity], _groups] call rtz_obey_fnc_toggle
+ *
+ * Public: No
+ */
+
+params ["_objects", ["_groups", []]];
+
+private _units = [_objects, _groups] call FUNC(collectUnits);
+if (_units isEqualTo []) exitWith { false };
+
+private _newOn = (_units findIf { !(_x getVariable [QGVAR(on), false]) }) != -1;
+
+[QGVAR(apply), [_units, _newOn], _units] call CBA_fnc_targetEvent;
+
+// One icon per entity: a crew's icons would all stack on the vehicle.
+private _color = [COLOR_OBEY_OFF, COLOR_OBEY_ON] select _newOn;
+private _drawn = [];
+private _grps = [];
+{
+    _grps pushBackUnique group _x;
+    private _veh = vehicle _x;
+    if !(_veh in _drawn) then {
+        _drawn pushBack _veh;
+        [[["ICON", [_veh, ICON_OBEY, _color]]], HINT_DURATION, _veh] call zen_common_fnc_drawHint;
+    };
+} forEach _units;
+
+[[LLSTRING(MsgOff), LLSTRING(MsgOn)] select _newOn, count _grps] call EFUNC(common,showCountMessage);
+
+true

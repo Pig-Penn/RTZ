@@ -1,0 +1,114 @@
+#include "script_component.hpp"
+/*
+ * Author: Maxim
+ * Handler body for QGVAR(apply). Puts the units LOCAL to this machine into Tight
+ * Control, or takes them out; every other entry in the batch is skipped, since
+ * CBA delivers the one event to each owning machine.
+ *
+ * Tight Control is the RTS behaviour model: the squad goes where it is ordered,
+ * fights from where it stands, and takes no initiative of its own. Nothing
+ * replaces movement — Zeus waypoints still move the group — the mode only takes
+ * away the AI's reasons to ignore them: the engine subsystems in OBEY_FEATURES and
+ * LAMBS' unit and group brains. Event-driven only; there is no watcher or tick.
+ *
+ * Entering captures each feature's prior state (public, so it survives an
+ * ownership change and rtz_control's remote-control rebuild, which re-applies AI
+ * features and copies variables) and leaving restores exactly that, rather than
+ * a blanket enableAI that would undo a mission maker's own settings.
+ *
+ * LAMBS: lambs_danger_disableAI is shared with rtz_control's dismount lock. Each
+ * side tags its own claim (QGVAR(lambsTag) here, rtz_control_dismountLambsTag
+ * there) and only clears the flag when the other holds no claim, so a flag set by
+ * the mission maker is never claimed and never cleared. The group-level
+ * lambs_danger_disableGroupAI (flanking, assaults, group tactics) is claimed the
+ * same way and released when the last Tight Control member leaves.
+ *
+ * A group in COMBAT is set back to AWARE on entry: with AUTOCOMBAT off nothing
+ * else would lift it, and COMBAT is the slow bounding pace the mode exists to
+ * remove. Behaviour is not touched on exit; AUTOCOMBAT coming back hands it to
+ * the engine again.
+ *
+ * Arguments:
+ * 0: Units (non-local entries skipped) <ARRAY>
+ * 1: Tight Control on <BOOL>
+ * 2: Force re-apply to a unit already on (locality change, stand-down) <BOOL> (default: false)
+ *
+ * Return Value:
+ * None
+ *
+ * Example:
+ * [[_unit], true] call rtz_obey_fnc_apply
+ *
+ * Public: No
+ */
+
+params ["_units", "_on", ["_force", false]];
+
+private _features = OBEY_FEATURES;
+
+{
+    private _unit = _x;
+    if (isNull _unit || { !local _unit } || { !alive _unit }) then { continue };
+
+    private _isOn = _unit getVariable [QGVAR(on), false];
+    private _grp = group _unit;
+
+    if (_on) then {
+        if (_isOn && { !_force }) then { continue };
+
+        // Captured once, on the real transition. A forced re-apply runs on a new
+        // owner whose engine flags are its own defaults, not the unit's history.
+        if (!_isOn) then {
+            private _prior = _features apply { _unit checkAIFeature _x };
+            SETPVAR(_unit,GVAR(prior),_prior);
+        };
+
+        { _unit disableAI _x } forEach _features;
+
+        if (
+            !(_unit getVariable ["lambs_danger_disableAI", false])
+            || { _unit getVariable ["rtz_control_dismountLambsTag", false] }
+        ) then {
+            SETPVAR(_unit,lambs_danger_disableAI,true);
+            SETPVAR(_unit,GVAR(lambsTag),true);
+        };
+
+        if (!isNull _grp) then {
+            if !(_grp getVariable ["lambs_danger_disableGroupAI", false]) then {
+                SETPVAR(_grp,lambs_danger_disableGroupAI,true);
+                SETPVAR(_grp,GVAR(lambsGroupTag),true);
+            };
+            if (local _grp && { behaviour _unit == "COMBAT" }) then {
+                _grp setBehaviour "AWARE";
+            };
+        };
+
+        SETPVAR(_unit,GVAR(on),true);
+    } else {
+        if (!_isOn) then { continue };
+
+        private _prior = _unit getVariable [QGVAR(prior), []];
+        {
+            if (_prior param [_forEachIndex, true]) then { _unit enableAI _x };
+        } forEach _features;
+
+        if (_unit getVariable [QGVAR(lambsTag), false]) then {
+            SETPVAR(_unit,GVAR(lambsTag),nil);
+            if !(_unit getVariable ["rtz_control_dismountLambsTag", false]) then {
+                SETPVAR(_unit,lambs_danger_disableAI,nil);
+            };
+        };
+
+        SETPVAR(_unit,GVAR(on),nil);
+        SETPVAR(_unit,GVAR(prior),nil);
+
+        if (
+            !isNull _grp
+            && { _grp getVariable [QGVAR(lambsGroupTag), false] }
+            && { (units _grp) findIf { _x getVariable [QGVAR(on), false] } == -1 }
+        ) then {
+            SETPVAR(_grp,GVAR(lambsGroupTag),nil);
+            SETPVAR(_grp,lambs_danger_disableGroupAI,nil);
+        };
+    };
+} forEach _units;
