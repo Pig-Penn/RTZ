@@ -71,9 +71,10 @@ private _maxTravel = 0;
     // curator turned the ghost to say which way this unit should end up looking,
     // and a ghost that was never rotated still holds the facing it was seeded
     // with in FUNC(beginPlacement) — the unit's own — so this is a no-op there
-    // rather than a snap to north. setDir has global effects, like setPosASL, so
-    // it needs no more locality handling than the line above.
-    _unit setDir (getDir _helper);
+    // rather than a snap to north. Unlike setPosASL, setDir takes effect only
+    // where the unit is local (ZEN routes it through zen_common_setDir for the
+    // same reason), so a server-owned or another curator's unit is turned there.
+    ["zen_common_setDir", [_unit, getDir _helper], _unit] call CBA_fnc_targetEvent;
     _moved = _moved + 1;
     if (_travel > _maxTravel) then {_maxTravel = _travel};
 
