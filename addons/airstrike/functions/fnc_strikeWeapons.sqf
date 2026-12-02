@@ -4,17 +4,13 @@
  * Lists the weapons on one aircraft usable for a ground strike, each with the
  * ordnance type that decides its release range and its live ammo count.
  *
- * Split in two on purpose. WHICH weapons a vehicle carries and WHAT they are is
- * config-derived and identical for every aircraft of that class, so it is memoised
- * in GVAR(weaponCache) and paid for once per class per mission — including each
- * weapon's magazine classes, needed again below. How much ammo is left is not,
- * and is read fresh on every call.
- *
- * A pylon loadout changed at runtime with setPylonLoadout is the one case the class
- * cache gets wrong. It is still cached against the class, because the alternative is
- * a full config walk per aircraft on every context-menu open — paid on the curator's
- * client while he waits for the menu to appear — and the failure mode is a wrong
- * weapon NAME rather than a wrong ammo count or a strike that misbehaves.
+ * Split in two on purpose. WHAT each weapon is (its ordnance type and magazine
+ * classes) is config-derived, so it is memoised per WEAPON class in
+ * GVAR(weaponCache). WHICH weapons this aircraft carries is read live with
+ * weaponsTurret, a cheap engine call: pylon loadouts are per aircraft (Eden's pylon
+ * editor, setPylonLoadout), and a cache keyed on the aircraft class used to hide
+ * every weapon the first aircraft of that class opened did not carry — enough to
+ * drop the Airstrike action altogether. How much ammo is left is read fresh too.
  *
  * Ammo is summed from magazinesAllTurrets rather than read with `ammo _weapon`,
  * for two reasons documented at rtz_control's FUNC(needsReload):
@@ -42,21 +38,22 @@
 
 params ["_vehicle"];
 
-private _class = typeOf _vehicle;
-private _classified = GVAR(weaponCache) get _class;
+private _classified = [];
 
-if (isNil "_classified") then {
-    _classified = [];
+// [-1] is the PILOT's own weapons and is NOT part of allTurrets — which is
+// where a plane's cannon and pylons almost always live. Omitting it is the
+// difference between this returning a jet's whole loadout and returning
+// nothing at all.
+{
+    private _turretPath = _x;
 
-    // [-1] is the PILOT's own weapons and is NOT part of allTurrets — which is
-    // where a plane's cannon and pylons almost always live. Omitting it is the
-    // difference between this returning a jet's whole loadout and returning
-    // nothing at all.
     {
-        private _turretPath = _x;
-
-        {
-            private _weapon = _x;
+        // _x: weapon class. Its classification is config-only, so it is memoised
+        // per WEAPON: [type, lowercased magazines], or [] for one a ground strike
+        // cannot use.
+        private _info = GVAR(weaponCache) getOrDefaultCall [_x, {
+            private _weapon = _this select 0;
+            private _result = [];
 
             private _type = switch (toLower ((_weapon call BIS_fnc_itemType) select 1)) do {
                 case "bomblauncher": {TYPE_BOMB};
@@ -85,14 +82,18 @@ if (isNil "_classified") then {
                 if (_groundCapable) then {
                     // Stashed lowercased: this list is compared against runtime
                     // magazine names below, and `in` is case-sensitive on strings.
-                    _classified pushBack [_weapon, _turretPath, _type, _magazines apply {toLowerANSI _x}];
+                    _result = [_type, _magazines apply {toLowerANSI _x}];
                 };
             };
-        } forEach (_vehicle weaponsTurret _turretPath);
-    } forEach ([[-1]] + allTurrets _vehicle);
 
-    GVAR(weaponCache) set [_class, _classified];
-};
+            _result
+        }, true];
+
+        if (_info isNotEqualTo []) then {
+            _classified pushBack ([_x, _turretPath] + _info);
+        };
+    } forEach (_vehicle weaponsTurret _turretPath);
+} forEach ([[-1]] + allTurrets _vehicle);
 
 // Ammo is live and is read now rather than cached. Matched by turret path AND
 // magazine class — see the header comment for why `ammo _weapon` cannot do this:

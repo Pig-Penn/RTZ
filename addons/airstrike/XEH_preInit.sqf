@@ -12,8 +12,8 @@ PREP_RECOMPILE_END;
 // "Undefined variable" spam in the RPT on every right-click.
 GVAR(enabled) = false;
 
-// Config-derived weapon classification, memoised per vehicle CLASS. Bounded by the
-// number of aircraft classes the mission actually uses, which is a handful.
+// Config-derived weapon classification, memoised per WEAPON class. Bounded by the
+// number of aircraft weapon classes the mission actually uses.
 GVAR(weaponCache) = createHashMap;
 
 // One record per aircraft striking on THIS machine, and the id of the shared

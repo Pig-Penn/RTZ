@@ -310,7 +310,7 @@ for "_i" from (count GVAR(active)) - 1 to 0 step -1 do {
         _record set [STRIKE_CHECK, _now + CHECK_INTERVAL];
 
         private _driver = _record select STRIKE_DRIVER;
-        (_record select STRIKE_WEAPON) params ["_weapon"];
+        (_record select STRIKE_WEAPON) params ["_weapon", "_turretPath"];
 
         _finished =
             // Not "is there a driver" but "is it still HIM" — a swapped seat ends the
@@ -319,10 +319,15 @@ for "_i" from (count GVAR(active)) - 1 to 0 step -1 do {
             || {!alive _driver}
             || {isPlayer _driver}
             // Dry BEFORE the window ever opened: there is nothing left to deliver, so
-            // flying the rest of the run is theatre.
+            // flying the rest of the run is theatre. Through FUNC(strikeWeapons), the
+            // same test FUNC(orderStrike) passed, not `ammo _weapon`: that takes no
+            // turret path and reads only the loaded magazine, so a live twin pylon or
+            // turret weapon could read dry and cancel the strike silently.
             || {(_record select STRIKE_PHASE) != PHASE_EGRESS
                 && {isNull (_record select STRIKE_LASER)}
-                && {_vehicle ammo _weapon <= 0}};
+                && {([_vehicle] call FUNC(strikeWeapons)) findIf {
+                    (_x select 0 isEqualTo _weapon) && {(_x select 1) isEqualTo _turretPath}
+                } == -1}};
     };
 
     if (_finished) then {
