@@ -25,7 +25,10 @@ if (isServer) then {
     // interface opens, and may fire before ZEN's display-loaded event below, so a
     // client relying on that alone could open Zeus the first time with no RTZ cost
     // table. Idempotent, and the display hook still catches modules made later.
-    if (!isServer) then {
+    //
+    // Clients stop here: everything the tick below does is server work, and it used
+    // to be registered on every interface client only to test isServer twice.
+    if (!isServer) exitWith {
         {_x call FUNC(initCurator)} forEach allCurators;
     };
 

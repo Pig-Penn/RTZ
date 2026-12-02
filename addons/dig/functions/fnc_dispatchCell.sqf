@@ -44,10 +44,12 @@ if (_cellIndex < 0 || {_cellIndex >= count _cells}) exitWith {false};
 private _diggers = _record select TRENCH_DIGGERS;
 private _digger = _diggers select DIGGER_INDEX(_cellIndex,count _diggers,count _cells);
 
-// Died between his last cell finishing and this one going out. His remaining run is
-// simply never dug — the same outcome as a digger killed mid-cell, where approach's
-// failure hook fires and no QGVAR(cellDone) ever comes back. The trench stays short
-// and TRENCH_PENDING never reaches zero, which is the honest report.
+// Dead: his remaining run is simply never dug. A digger killed on the way to a cell
+// ends up here too, because FUNC(digCell)'s failure hook reports the cell skipped and
+// QGVAR(cellDone) then asks for his next one. The trench stays short and
+// TRENCH_PENDING never reaches zero, which is the honest report. A LIVE digger who
+// fails a walk (unreachable, timed out) is sent on to his next cell, one timeout and
+// one toast per cell he cannot reach.
 if (!alive _digger) exitWith {false};
 
 private _centre = (_cells select _cellIndex) select CELL_CENTRE;
