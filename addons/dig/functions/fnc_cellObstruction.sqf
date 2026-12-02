@@ -50,8 +50,10 @@ if ((nearestTerrainObjects [_pos, [], _radius, false, true]) isNotEqualTo []) ex
 
 // Mission-placed objects, including anything a curator built here earlier. Logics
 // are skipped: curator modules, the Zeus camera and every group's centre sit at
-// map positions and are not physically in the way of anything.
-if (((nearestObjects [_pos, ["All"], _radius, true]) select {!(_x isKindOf "Logic")}) isNotEqualTo []) exitWith {
+// map positions and are not physically in the way of anything. So are men and
+// animals (both "Man"): they step aside, and counting them refused a trench drawn
+// next to the very engineers ordered to dig it.
+if (((nearestObjects [_pos, ["All"], _radius, true]) select {!(_x isKindOf "Logic") && {!(_x isKindOf "Man")}}) isNotEqualTo []) exitWith {
     LLSTRING(ReasonObject)
 };
 

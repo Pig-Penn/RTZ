@@ -32,12 +32,13 @@ if (!isServer) exitWith {};
     [_record, _cell, _fraction] call FUNC(sinkCell);
 }] call CBA_fnc_addEventHandler;
 
-// Sent by FUNC(digStep) from wherever the digger is local, once his cell is finished.
+// Sent by FUNC(digStep) from wherever the digger is local, once his cell is finished,
+// and by FUNC(digCell)'s failure hook with _built false when he never got to it.
 // The cell itself is NOT carried in the payload — CBA events copy what they are
 // given, so the digger's machine holds no part of the plan and cannot mutate the
 // server's copy of it. It reports an id and an index; the plan is looked up here.
 [QGVAR(cellDone), {
-    params ["_trenchId", "_cellIndex"];
+    params ["_trenchId", "_cellIndex", ["_built", true]];
 
     private _found = [_trenchId, _cellIndex] call FUNC(findCell);
 
@@ -45,7 +46,11 @@ if (!isServer) exitWith {};
 
     _found params ["_record", "_cell"];
 
-    [_record, _cell] call FUNC(buildCell);
+    // A skipped cell is left as it is: the trench stays short there, and
+    // TRENCH_PENDING never reaches zero, which is the honest report.
+    if (_built) then {
+        [_record, _cell] call FUNC(buildCell);
+    };
 
     // The digger's NEXT cell goes out only now. His run is walked one cell at a
     // time because EFUNC(common,approach) supersedes any pending order on the same

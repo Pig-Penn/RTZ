@@ -72,6 +72,7 @@
 
 // ── Digging ──────────────────────────────────────────────────────────────────
 #define DIG_DISTANCE   3    // m — arrival radius for the walk to a cell
+#define DIG_ABORT_DISTANCE 8 // m — a digger further than this from his cell has been moved off it
 #define DIG_ANIM_PERIOD 3   // s — MedicOther runs about this long, so it is re-played on
                             // this period rather than once. Wargame drives its
                             // fortification animation the same way.

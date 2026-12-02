@@ -26,7 +26,7 @@ params ["_unit", "_trenchId", "_cellIndex", "_centre", "_curator"];
 [
     [_unit], _centre, DIG_DISTANCE, GVAR(digTimeout),
     {
-        params ["_unit", "_trenchId", "_cellIndex"];
+        params ["_unit", "_trenchId", "_cellIndex", "_centre"];
 
         // Settle before kneeling: approach resolves within a couple of metres, by
         // which point the digger may still be walking.
@@ -43,14 +43,22 @@ params ["_unit", "_trenchId", "_cellIndex", "_centre", "_curator"];
         [
             _unit, _trenchId, _cellIndex,
             CBA_missionTime, CBA_missionTime + GVAR(cellDuration),
-            [_unit] call EFUNC(common,errandToken)
+            [_unit] call EFUNC(common,errandToken),
+            _centre
         ] call FUNC(digStep)
     },
-    // Errand expired or the digger died — drop the guard and rejoin formation. The
-    // cell is simply never built, and the trench stays short by one.
-    // clearErrand ignores the extra _args entries, so it is a hook as-is.
-    ELINKFUNC(common,clearErrand),
-    [_unit, _trenchId, _cellIndex],
+    // Errand expired, ownership moved, or the digger died: drop the guard and rejoin
+    // formation. This cell is never built, but the server is told it was skipped so
+    // the rest of his run still goes out. Before, the next cell was only ever sent
+    // on QGVAR(cellDone), so one unreachable cell silently dropped every later cell
+    // in his stretch and the completion toast never fired.
+    {
+        params ["_unit", "_trenchId", "_cellIndex"];
+
+        [_unit] call EFUNC(common,clearErrand);
+        [QGVAR(cellDone), [_trenchId, _cellIndex, false]] call CBA_fnc_serverEvent;
+    },
+    [_unit, _trenchId, _cellIndex, _centre],
     true,                           // forceMove: hold the digger against the LAMBS danger FSM
     _curator,
     LLSTRING(MsgUnreachable)
