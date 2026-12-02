@@ -94,8 +94,12 @@ _lead setVariable [QGVAR(approachOrder), _order, true];
     },
     {
         params ["_lead", "_pos", "_arriveDistance", "_order", "_onArrive", "_onFail", "_args", "_curator"];
-        // Superseded by a newer order — that order now owns the lead.
-        if (_lead getVariable [QGVAR(approachOrder), 0] != _order) exitWith {};
+        // Superseded by a newer order — that order now owns the lead. A DELETED lead
+        // is not superseded: getVariable on objNull answers the default, and reading
+        // that as a newer order skipped onFail, which stranded the rest of the
+        // errand's crew (an assemble assistant kept lambs_danger_forceMove all
+        // mission). Deletion falls through to onFail, as progressJob treats it.
+        if (!isNull _lead && {_lead getVariable [QGVAR(approachOrder), 0] != _order}) exitWith {};
 
         // Lost to another machine (rtz_control's transfer, a headless client
         // rebalancing, a JIP handover). Checked before the arrival test rather
@@ -121,7 +125,7 @@ _lead setVariable [QGVAR(approachOrder), _order, true];
     {
         params ["_lead", "_pos", "_arriveDistance", "_order", "_onArrive", "_onFail", "_args", "_curator", "_timeoutMsg"];
         // Superseded by a newer order — stay silent, that order owns the lead.
-        if (_lead getVariable [QGVAR(approachOrder), 0] != _order) exitWith {};
+        if (!isNull _lead && {_lead getVariable [QGVAR(approachOrder), 0] != _order}) exitWith {};
 
         [_curator, _timeoutMsg] call FUNC(notifyCurator);
         _args call _onFail;

@@ -85,6 +85,14 @@ if (isNull _gunner || {!alive _gunner} || {lifeState _gunner isEqualTo "INCAPACI
     [_curator, LLSTRING(Aborted)] call EFUNC(common,notifyCurator);
 };
 
+// Gunner moved to another machine mid-walk. EFUNC(common,approach) reaches this hook
+// as its onFail too, and has already told the curator. Building from here would
+// strip both bags and leave an unmanned static, since moveInGunner does nothing on
+// a remote unit, so abort exactly as for a downed gunner.
+if (!local _gunner) exitWith {
+    [objNull, _gunner, _assistant] call FUNC(finishBuild);
+};
+
 _gunner doWatch objNull;
 doStop _gunner;
 
