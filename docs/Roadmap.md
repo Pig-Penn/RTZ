@@ -58,6 +58,14 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
   removes an item, or is a no-op that duplicates it.
 - **Tag master settings** (`hud`): turning unit/vehicle tags on mid-mission after they
   started off does nothing until restart.
+- **Smaller items:** Disassemble has no `isPlayer` filter and would pack a
+  player-manned static (`assemble/fnc_collectDisassembleSets`, `fnc_findAssembleSets`).
+  The selection poll's diff baseline omits `player` (`core/fnc_selectionPoll`). Dig's
+  refusal reason is localised on the server, so the toast shows in the host's
+  language. A cover hold is not carried over when ownership transfers. Cover's aim
+  preview still runs with every selected soldier dead, and `fnc_beginAiming` has a dead
+  branch. `assemble/fnc_buildBagMaps` scans CfgVehicles at every mission start; move it to
+  preStart with a uiNamespace cache, as `mine` does.
 - **Pack with the lead transferred** (`assemble/fnc_packWeapon`): the same missing
   `local` guard that `buildWeapon` now has.
 

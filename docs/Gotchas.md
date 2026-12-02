@@ -156,6 +156,8 @@ private _key = [_xCell, _yCell];           // RIGHT - exact at any size
 
 `"B_Soldier_F" == "b_soldier_f"` is `true`; `isEqualTo` is `false`. Use `==` for class names and `typeOf` results. `isEqualTo` also **never errors on type mismatch** (`"eleven" isEqualTo 11` is `false`), hiding type bugs `==` would surface.
 
+`in` and `find` on string arrays are case-sensitive too. Normalise both sides: a mixed-case entry in a list tested with `toLowerANSI _class in` never matches (economy's flare modules), and `unitPos` answers mixed case (`"Auto"`, `"Up"`), which broke a `find` against `["DOWN","MIDDLE","UP"]` in [orders/fnc_switchStance.sqf](../addons/orders/functions/fnc_switchStance.sqf).
+
 ### `select` out of range: sometimes `nil`, sometimes a hard error
 
 Index `== count` returns `nil`; beyond that throws *Zero Divisor*. Use `param`/`params` with defaults for anything that may be short:
@@ -320,6 +322,7 @@ Failure is silent, and "done" toasts still fire. `rtz_supply` repaired and rearm
 | `setHit` / `setHitPointDamage` | **Local** | Unlike `setDamage` |
 | `disableAI` / `enableAI` | **Local** | Stored per machine; does not travel with locality |
 | `setVelocity`, `setDriveOnPath` | **Local** | |
+| `setDir` | **Local** | Unlike `setPosASL`. ZEN routes it through `zen_common_setDir`; [place/fnc_commitPlacement.sqf](../addons/place/functions/fnc_commitPlacement.sqf) does the same (evidence, not proof) |
 | `allowFleeing` | **Local** (group) | [officer/fnc_applyAuraEffects.sqf](../addons/officer/functions/fnc_applyAuraEffects.sqf) guards on `local _group` |
 
 `community.bistudio.com` returns 403 to automated fetches (WebFetch, API, `Special:Export`, `?action=raw`), and search summaries paraphrase (one wrongly said `setDamage` is local). Read a mature mod's source via `raw.githubusercontent.com` (`acemod/ACE3`, `CBATeam/CBA_A3`): a command called unguarded in code that works in MP is arg-global; one behind a `local` check or event route is arg-local. That is evidence, not proof; record which you have.

@@ -345,3 +345,6 @@ Each fix below was checked statically only (`hemtt check` passes); engine behavi
       during ingress
 - [ ] Gunner moved to another machine mid-walk to assemble: no static is left
       unmanned, and no bags are lost
+- [ ] Regressions from the two `isPlayer` changes: ordinary remote control still
+      shows the RC icon to other curators, and a curator back from remote control
+      still gets tags without changing the selection
