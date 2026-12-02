@@ -226,6 +226,31 @@ a second curator wherever ownership matters.
 - [ ] Second engineer joins after one repair tick, target then deleted: both released
 - [ ] Ownership transfer during an errand, then repeat orders: token replication and local animation state correct
 
+### Take Cover
+
+- [ ] Slots appear along walls, sandbags, rocks, wrecks and a dug trench, one per
+      soldier up to the cap, and face the cover; none appear on bushes, on other
+      soldiers, in water, or on a different storey from the cursor
+- [ ] Stance icons match the cover: low wall crouched, chest-high wall standing,
+      taller-than-head wall offered only at its corners
+- [ ] Alt cycles spacing 1.5 / 2.5 / 4 m and re-plans at once
+- [ ] Clicking in open ground does nothing and leaves the session open; right
+      click, Escape and leaving Zeus all close it, and ZEN's context menu works after
+- [ ] Soldiers reach their slots without crossing paths, are set onto the slot,
+      face the cover, take the stance and stay put
+- [ ] A normal Zeus move on the squad (and a Shift-appended waypoint) releases
+      everyone back to formation and AUTO stance within about a second
+- [ ] A squad that completes an existing waypoint while in cover is NOT released
+- [ ] A Zeus move given while the squad is still running to cover: nobody holds
+      on arrival
+- [ ] LAMBS contact while holding: note whether LAMBS pulls men off their slots;
+      anyone moved more than 3 m gets stance and watch handed back
+- [ ] An RTZ errand (loot, mine, Reset) given to a held man takes him cleanly
+- [ ] Units owned by another machine (client-spawned seen by a second curator,
+      headless client): the order runs where they are local
+- [ ] `RTZ_perf`: no measurable cost with the session closed and nothing held; the
+      session's plan stays reasonable in dense town terrain
+
 ### Head tags
 
 - [ ] Share Squad Status: members matching their leader's word show none; the word

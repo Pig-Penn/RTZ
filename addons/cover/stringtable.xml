@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="RTZ">
+    <Package name="Cover">
+        <Key ID="STR_RTZ_Cover_ActionTakeCover">
+            <English>Take Cover</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_Enabled">
+            <English>Enable Take Cover</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_Enabled_Description">
+            <English>Adds a Take Cover action for infantry. Point near a wall, rock, wreck or ditch and the squad is shown the spots behind it; click to send them there. They hold those spots, facing the cover, until the squad is given a new move order.</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_HintCover">
+            <English>Take cover</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_HintNoCover">
+            <English>No cover here</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_HintSpacing">
+            <English>Alt: spacing</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_MaxUnits">
+            <English>Take Cover: Most Soldiers Placed</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_MaxUnits_Description">
+            <English>The most cover spots looked for in one order. Soldiers beyond this, or beyond the spots that could be found, stay with their squad.</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_MsgTakingCover">
+            <English>Taking cover</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_MsgTimeout">
+            <English>A soldier could not reach his cover in time and rejoined his squad</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_Timeout">
+            <English>Take Cover: Walk Timeout</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_Timeout_Description">
+            <English>How long a soldier is given to reach his cover spot before the order is dropped and he rejoins his squad.</English>
+        </Key>
+    </Package>
+</Project>

@@ -23,6 +23,7 @@ rationale for individual features lives in the header comments of their
 | `battery` | Outgoing: map/3D target pick → ZEN fire-mission dialog. Incoming: counter-battery zones on opposing curators' maps (fuzzed server-side; off by default). |
 | `captive` | Surrender/stand-down toggle and proximity capture (prisoner joins captor, curators paid). |
 | `control` | Squad control: LAMBS reset, reload, hide/freeze, ownership transfer, dismount lock, and the remote-control rebuild (works around engine bug T179189). |
+| `cover` | Take Cover: cursor-driven cover slots behind nearby objects and terrain; infantry walk there and hold until the squad gets new waypoints. |
 | `delete` | Point-free deletion of units, vehicles, bodies and wrecks. |
 | `dig` | Curator-drawn trenches dug into the heightmap (`setTerrainHeight`) by engineers. Off by default. |
 | `economy` | Zeus point costs, per-curator coefficients, and the income clock. |

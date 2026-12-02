@@ -1,0 +1,127 @@
+#include "script_component.hpp"
+/*
+ * Author: Maxim
+ * Looks outward from one ground point for something to hide behind, and reports the
+ * spot behind the nearest such thing.
+ *
+ * The direction of the obstacle IS the facing. Nothing here asks where the enemy is:
+ * a man put behind a wall faces the wall, which is what Zeus Wargame does too, and it
+ * means the curator chooses the threat side simply by choosing which side of the
+ * cover he points at.
+ *
+ * What counts as cover is whatever stops a FIRE-geometry ray at PROBE_HEIGHT, with
+ * terrain included — so a trench (rtz_dig's included), ditch or crest qualifies on
+ * the same test as a wall, with no special case. Bushes have no fire geometry and are
+ * not cover. Men are skipped: a squad must not take cover behind each other.
+ *
+ * A spot is kept only if it also leaves a line of fire. Its stance is the lowest eye
+ * line the obstacle stays below: blocked at 0.5 m but clear at 0.9 m is crouched,
+ * blocked at 0.9 m but clear at 1.5 m is standing. A wall higher than a standing man
+ * is tried as a corner instead — a sidestep of LEAN_OFFSET either way that clears it
+ * — and refused if neither does: a man facing a blank wall can hide but not fight.
+ *
+ * Up to seven short rays per heading, and nothing else. The caller bounds how many
+ * of these run per plan (PROBE_BUDGET).
+ *
+ * Arguments:
+ * 0: Ground point to probe from, ASL <ARRAY>
+ * 1: Headings to probe, degrees <ARRAY>
+ *
+ * Return Value:
+ * Slot [posASL, distance, facing, stance] (layout SLOT_* in script_component.hpp),
+ * or [] when there is no usable cover within SEARCH_REACH <ARRAY>
+ *
+ * Example:
+ * [_posASL, [0, 90, 180, 270]] call rtz_cover_fnc_probeCover
+ *
+ * Public: No
+ */
+
+params ["_centre", "_headings"];
+
+private _base = _centre vectorAdd [0, 0, PROBE_HEIGHT];
+private _best = [];
+
+{
+    private _dir = _x;
+    private _step = [sin _dir, cos _dir, 0];
+
+    private _hits = lineIntersectsSurfaces [
+        _base, _base vectorAdd (_step vectorMultiply SEARCH_REACH),
+        objNull, objNull, true, 1, "FIRE", "NONE"
+    ];
+
+    if (_hits isEqualTo []) then {continue};
+
+    (_hits select 0) params ["_hitPos", "", "_hitObj"];
+
+    // Terrain comes back as objNull, and is cover like anything else.
+    if (!isNull _hitObj && {_hitObj isKindOf "CAManBase"}) then {continue};
+
+    private _hitDist = _base distance2D _hitPos;
+
+    if (_hitDist < MIN_HIT) then {continue};
+
+    // The nearest obstacle wins; a further one cannot beat what is already held.
+    if (_best isNotEqualTo [] && {_hitDist >= (_best select SLOT_DIST)}) then {continue};
+
+    // Stand SLOT_BACK behind the face, or at the probe point itself when the face is
+    // nearer than that. Either way the spot lies on the ray just cast, so the probe
+    // has already shown nothing solid stands in it at PROBE_HEIGHT.
+    private _spot = _base vectorAdd (_step vectorMultiply (_hitDist - (SLOT_BACK min _hitDist)));
+
+    if (surfaceIsWater _spot) then {continue};
+
+    // The floor under the spot: terrain, a roof, a bridge deck. None within
+    // GROUND_SPAN means a drop or another storey, and the spot is refused.
+    private _floor = lineIntersectsSurfaces [
+        _spot vectorAdd [0, 0, GROUND_SPAN - PROBE_HEIGHT],
+        _spot vectorAdd [0, 0, -GROUND_SPAN - PROBE_HEIGHT],
+        objNull, objNull, true, 1, "GEOM", "NONE"
+    ];
+
+    if (_floor isEqualTo []) then {continue};
+
+    private _ground = (_floor select 0) select 0;
+    private _reach = _step vectorMultiply ((SLOT_BACK min _hitDist) + LOS_BEYOND);
+
+    // Which eye lines the obstacle blocks, lowest first.
+    private _blocked = LOS_HEIGHTS apply {
+        private _eye = _ground vectorAdd [0, 0, _x];
+        (lineIntersectsSurfaces [_eye, _eye vectorAdd _reach, objNull, objNull, true, 1, "FIRE", "NONE"]) isNotEqualTo []
+    };
+
+    _blocked params ["_lowBlocked", "_midBlocked", "_highBlocked"];
+
+    // Clear at prone height from the spot itself: whatever the probe hit was thinner
+    // or higher than it looked from the probe point. Not cover.
+    if (!_lowBlocked) then {continue};
+
+    private _stance = "";
+
+    if (!_midBlocked) then {
+        _stance = "MIDDLE";
+    } else {
+        if (!_highBlocked) then {
+            _stance = "UP";
+        } else {
+            // Taller than a standing man: try it as a corner.
+            {
+                private _side = [sin (_dir + _x), cos (_dir + _x), 0] vectorMultiply LEAN_OFFSET;
+                private _eye = _ground vectorAdd _side vectorAdd [0, 0, LEAN_HEIGHT];
+
+                if ((lineIntersectsSurfaces [_eye, _eye vectorAdd _reach, objNull, objNull, true, 1, "FIRE", "NONE"]) isEqualTo []) then {
+                    _ground = _ground vectorAdd _side;
+                    _stance = "UP";
+                    break;
+                };
+            } forEach [90, -90];
+        };
+    };
+
+    if (_stance isEqualTo "") then {continue};
+
+    _best = [_ground, _hitDist, _dir, _stance];
+} forEach _headings;
+
+_best

@@ -1,0 +1,15 @@
+PREP(assignSlots);
+PREP(beginAiming);
+PREP(canTakeCover);
+PREP(drawAim);
+PREP(endAiming);
+PREP(findSlots);
+PREP(handleAimInput);
+PREP(holdTick);
+PREP(orderCover);
+PREP(probeCover);
+PREP(releaseUnits);
+PREP(settleCover);
+PREP(takeCover);
+PREP(waypointMark);
+PREP(waypointsChanged);
