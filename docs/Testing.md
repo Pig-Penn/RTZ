@@ -126,7 +126,11 @@ place), run the harness with `-Clients 1 -KeepRunning`, then in the `client1` wi
 3. Select the West group and the MRAP; switch on Draw Destinations / Draw Targets
    from the RTZ context menu; check unit tags, vehicle tags, both overlays, and the
    spot chevrons over the East group.
-4. Close the processes when done (or let the next harness run refuse to start while
+4. Take Cover: the server builds a cover course at (1900, 2100), about 100 m west
+   of the test groups (sandbags, HESCO, a tall wall, a wreck, a concrete barrier;
+   all face north). Spawn a squad just south of it, select it, and use Take Cover
+   from the context menu (checklist under "Take Cover" in section 4).
+5. Close the processes when done (or let the next harness run refuse to start while
    they are up).
 
 Claude can do this with desktop control (screenshots and clicks on the Arma window);

@@ -28,6 +28,36 @@ call compileScript ["rtz_test_lib.sqf"];
         _x assignCurator _curator;
     } forEach (call _players);
 
+    // Cover course for rtz_cover's visual checks (docs/Testing.md, "Take Cover").
+    // VR has no walls or rocks of its own. It sits ~100 m west of the x = 2000 line
+    // the West group walks up towards the East group, so it never stands between
+    // them and cannot disturb the spotting checks. Everything faces north: approach
+    // from the south. Low sandbags (crouched slots), chest-high HESCO (standing), a
+    // wall taller than a man (corners only), a wreck and a concrete barrier.
+    private _course = [1900, 2100, 0];
+    private _built = [];
+    {
+        _x params ["_cls", "_offset", "_dir"];
+        if (!isClass (configFile >> "CfgVehicles" >> _cls)) then { continue };
+        private _obj = createVehicle [_cls, [0, 0, 0], [], 0, "CAN_COLLIDE"];
+        _obj setDir _dir;
+        _obj setPosATL (_course vectorAdd _offset);
+        _built pushBack _obj;
+    } forEach [
+        ["Land_BagFence_Long_F",     [-9,  0, 0],  0],
+        ["Land_BagFence_Long_F",     [-6,  0, 0],  0],
+        ["Land_BagFence_Long_F",     [-3,  0, 0],  0],
+        ["Land_HBarrier_3_F",        [ 3,  0, 0],  0],
+        ["Land_HBarrier_3_F",        [ 7,  0, 0],  0],
+        ["Land_HBarrier_3_F",        [11,  0, 0],  0],
+        ["Land_Mil_WallBig_4m_F",    [-6, 15, 0],  0],
+        ["Land_Mil_WallBig_4m_F",    [-2, 15, 0],  0],
+        ["Land_Wreck_Car2_F",        [ 8, 15, 0], 30],
+        ["Land_CncBarrierMedium4_F", [14, 15, 0],  0]
+    ];
+    { _x addCuratorEditableObjects [_built, false] } forEach allCurators;
+    [count _built == 10, "server.coverCourse", format ["built %1 of 10", count _built]] call RTZT_check;
+
     private _control = (createGroup [west, true]) createUnit ["B_Soldier_F", [6000, 6000, 0], [], 0, "NONE"];
     _control allowDamage false;
     RTZT_serverUnit = netId _control;
