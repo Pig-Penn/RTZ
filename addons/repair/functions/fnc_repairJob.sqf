@@ -64,6 +64,12 @@ _vehicle setVariable [QGVAR(workers), _workers];
 // test, so two engineers arriving in the same frame cannot both start a job.
 if (count _workers > 1) exitWith {};
 
+// Measured past the hull, not from its origin: FUNC(repairVehicle) stands each
+// engineer out beyond the widest half-axis, so a fixed radius from the origin
+// released every worker on the first tick at a helicopter, plane, boat or the Zubr.
+(boundingBoxReal _vehicle) params ["_bbMin", "_bbMax"];
+private _abortDistance = ((((_bbMax select 0) - (_bbMin select 0)) max ((_bbMax select 1) - (_bbMin select 1))) / 2) + REPAIR_ABORT_DISTANCE;
+
 [
     _vehicle,
     "repair",
@@ -71,7 +77,7 @@ if (count _workers > 1) exitWith {};
     REPAIR_TICK,
     {
         params ["_args", "_step"];
-        _args params ["_vehicle", "_startDamage", "_workers"];
+        _args params ["_vehicle", "_startDamage", "_workers", "_abortDistance"];
 
         if (!alive _vehicle) exitWith {false};
 
@@ -86,7 +92,7 @@ if (count _workers > 1) exitWith {};
                 case (([_unit] call EFUNC(common,errandToken)) != _token): {};
 
                 // Dead, or knocked/blown clear of the vehicle he was working on
-                case (!alive _unit || {_unit distance _vehicle > REPAIR_ABORT_DISTANCE}): {
+                case (!alive _unit || {_unit distance _vehicle > _abortDistance}): {
                     [_unit, _token] call FUNC(releaseWorker);
                 };
 
@@ -109,7 +115,7 @@ if (count _workers > 1) exitWith {};
 
         damage _vehicle > 0
     },
-    [_vehicle, damage _vehicle, _workers],
+    [_vehicle, damage _vehicle, _workers, _abortDistance],
     {
         params ["_args"];
         _args params ["_vehicle", "", "_workers"];

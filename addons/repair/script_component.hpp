@@ -29,8 +29,9 @@
 // How close the engineer must get to that spot before he counts as arrived (meters)
 #define ARRIVE_DISTANCE 2.5
 
-// The repair is abandoned once the engineer ends up further than this from the
-// vehicle (meters) — he was knocked back, blown clear or otherwise displaced
+// The repair is abandoned once the engineer ends up further than this beyond the
+// vehicle's widest half-axis (meters) — he was knocked back, blown clear or
+// otherwise displaced
 #define REPAIR_ABORT_DISTANCE 10
 
 // Walk timeout: WALK_TIMEOUT_BASE seconds plus WALK_TIMEOUT_PER_METER per meter of
