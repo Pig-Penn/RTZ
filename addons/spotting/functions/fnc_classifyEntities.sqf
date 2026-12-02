@@ -101,7 +101,10 @@ if (_pos < _nU) then {
             if (_x isEqualTo _ldr) then { _tuple set [GRP_LDRIN, true] };
         };
 
-        if (_eSide in _bySide && { local _x } && { !isNull group _x }) then {
+        // Never a captive as the rep: bucketed by group side above, he would now
+        // qualify, but his own side reads civilian, and `targets [true]` judged from
+        // there could blank the whole group's knowledge.
+        if (_eSide in _bySide && { local _x } && { !isNull group _x } && { !captive _x }) then {
             private _reps = _sideSpotterReps get _eSide;
             if (isNil "_reps") then {
                 _reps = createHashMap;

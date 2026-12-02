@@ -170,9 +170,20 @@ call {
     // A stale leaderNetId — the leader died and the group re-formed inside the window —
     // simply matches no bucket below, and the group is rebuilt from _knownBy on the next
     // pass exactly as it is today.
+    //
+    // Expired latches are dropped during the same walk. Nothing reads one (FUNC(spotScore)
+    // tests the expiry first), and FUNC(pruneStores) only sweeps a side past
+    // CHEVRON_LATCH_CAP, so over hours of churn this walk otherwise grew toward that cap
+    // every tick. The cap stays as a backstop.
+    private _expiredLatches = [];
     {
-        if ((_y select 0) > CBA_missionTime) then { _activeGroupKeys set [_y select 2, true] };
+        if ((_y select 0) > CBA_missionTime) then {
+            _activeGroupKeys set [_y select 2, true];
+        } else {
+            _expiredLatches pushBack _x;
+        };
     } forEach _latchMap;
+    { _latchMap deleteAt _x } forEach _expiredLatches;
 
     // The group maps of every side hostile to us, pre-built once per tick by
     // FUNC(collectSides) (GRP_* in script_component.hpp).
