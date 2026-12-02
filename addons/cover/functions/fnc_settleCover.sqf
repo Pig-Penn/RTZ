@@ -31,6 +31,10 @@
 
 params ["_unit", "_pos", "_dir", "_stance", "_mark"];
 
+// Out of the sprint first, whatever happens next: this is the rush's normal way out,
+// and every exit below must leave him with his AI back.
+[_unit] call FUNC(rushEnd);
+
 if (!alive _unit || {!local _unit} || {!isNull objectParent _unit}) exitWith {};
 
 // Set for the walk by EFUNC(common,approach); the walk is over.

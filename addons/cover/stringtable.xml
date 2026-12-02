@@ -31,6 +31,12 @@
         <Key ID="STR_RTZ_Cover_MsgTimeout">
             <English>A soldier could not reach his cover in time and rejoined his squad</English>
         </Key>
+        <Key ID="STR_RTZ_Cover_Rush">
+            <English>Take Cover: Sprint Without Returning Fire</English>
+        </Key>
+        <Key ID="STR_RTZ_Cover_Rush_Description">
+            <English>Soldiers sprint straight to their cover spot and do not stop to shoot back on the way. Used only when the way is short and clear; otherwise they move normally.</English>
+        </Key>
         <Key ID="STR_RTZ_Cover_Timeout">
             <English>Take Cover: Walk Timeout</English>
         </Key>

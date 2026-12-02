@@ -12,9 +12,13 @@
  * curator who moves the squad on while it is still running for cover has already
  * cancelled the hold, and a mark taken on arrival would have missed that.
  *
- * onFail is common's clearErrand directly — it puts the soldier back in formation,
- * which is what a man who never reached cover should do. It is NOT the arrival hook:
- * clearErrand's doFollow and stance reset would undo the hold.
+ * Where the leg allows it (FUNC(canRush)) the soldier is then sprinted there as a
+ * puppet (FUNC(rushStart)), so he cannot stop to return fire on the way; otherwise
+ * approach's own doMove walks him.
+ *
+ * onFail is FUNC(failCover): end any rush, then common's clearErrand, which puts the
+ * soldier back in formation. clearErrand is NOT the arrival hook: its doFollow and
+ * stance reset would undo the hold.
  *
  * Arguments:
  * 0: Soldier <OBJECT>
@@ -38,9 +42,17 @@ if (!local _unit || {!IS_COVER_UNIT(_unit)}) exitWith {};
 
 private _mark = [group _unit] call FUNC(waypointMark);
 
+// Decided before the walk is ordered: a sprint is held to the tighter arrival radius.
+private _run = [_unit, _pos] call FUNC(canRush);
+
 [
-    [_unit], ASLToAGL _pos, ARRIVE_DISTANCE, GVAR(timeout),
-    LINKFUNC(settleCover), EFUNC(common,clearErrand),
+    [_unit], ASLToAGL _pos, [ARRIVE_DISTANCE, RUSH_ARRIVE] select (_run isNotEqualTo ""), GVAR(timeout),
+    LINKFUNC(settleCover), LINKFUNC(failCover),
     [_unit, _pos, _dir, _stance, _mark],
     true, _curator, [LLSTRING(MsgTimeout), ""] select (isNull _curator)
 ] call EFUNC(common,approach);
+
+// After approach, which stamps the errand token the rush snapshots.
+if (_run isNotEqualTo "") then {
+    [_unit, _pos, _run] call FUNC(rushStart);
+};

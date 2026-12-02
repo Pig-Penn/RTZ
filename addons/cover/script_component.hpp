@@ -116,6 +116,39 @@
 #define HOLD_POLL       1    // s between hold checks — see FUNC(holdTick)
 #define LEAVE_DISTANCE  3    // m from his slot past which a man is no longer held
 
+// ── The rush (FUNC(rushStart), FUNC(rushTick), FUNC(rushEnd)) ────────────────
+// A soldier sent to cover is run there as a PUPPET — MOVE and ANIM off, carried by a
+// sprint animation, turned toward his slot by hand every frame — so he cannot stop to
+// trade shots on the way. Zeus Wargame's scripted move, cut down to one straight leg.
+// Only where that leg is safe to run blind: short, clear and on legs that can sprint.
+// Anything else walks the ordinary doMove.
+#define RUSH_MAX        75   // m — beyond this the straight line is no longer a sensible
+                             // route, and the AI's own pathfinding should take it
+#define RUSH_LINE_HEIGHTS [0.4, 1.2]  // m — knee and chest. Either blocked, and the man
+                                      // would run into it: walk instead
+#define RUSH_LINE_HITS  6    // hits read per line test, so men in the way (ignored)
+                             // cannot hide a wall behind them
+#define RUSH_ARRIVE     1.2  // m — arrival radius handed to approach for a rush. The
+                             // puppet steers onto the point, so it can be held to far
+                             // less than a doMove's ARRIVE_DISTANCE, and the snap onto
+                             // the slot stays a shuffle rather than a teleport
+#define RUSH_TURN       20   // degrees per frame the hull may turn toward the slot
+#define RUSH_STUCK_TIME 1.5  // s between progress checks
+#define RUSH_STUCK_GAIN 0.75 // m he must have closed since the last check, or he is
+                             // treated as stuck (a fence the line test missed, a
+                             // vehicle parked across it) and handed to a doMove
+#define RUSH_PACES      ["Meva", "Mrun"]  // sprint, then run
+#define RUSH_HOLDINGS   ["Sras", "Slow"]
+
+// A rush record in GVAR(rushing), on the machine the soldier is local to.
+#define RUSH_UNIT       0
+#define RUSH_POS        1   // slot, ASL
+#define RUSH_TOKEN      2   // errand token the rush belongs to; a newer order ends it
+#define RUSH_ANIM_EH    3   // AnimDone handler that re-loops the sprint
+#define RUSH_AI         4   // [MOVE, ANIM] as found, restored on the way out
+#define RUSH_CHECKAT    5   // next progress check
+#define RUSH_LASTDIST   6   // distance to the slot at the last check
+
 // A hold record in GVAR(holds), one per group, on the machine its units are local to.
 #define HOLD_GROUP      0
 #define HOLD_MARK       1   // FUNC(waypointMark) at the moment the order was given

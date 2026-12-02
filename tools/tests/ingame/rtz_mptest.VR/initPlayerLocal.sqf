@@ -13,6 +13,8 @@
 //   spot.detected      — spotting reports enemies seen only by this client's AI
 //   blink.received     — fire-blink events for spotted enemies that shoot (soft:
 //                        logged as INFO, since it depends on who fires when)
+//   cover.*            — Take Cover against the server's cover course: slots found,
+//                        the sprint, arrival and hold, release on a new waypoint
 //
 // EAST client ("B"): spawns the East enemy group locally and checks spotting from its
 // side. Only used with a second player on another Steam account; the harness's
@@ -159,5 +161,57 @@ call compileScript ["rtz_test_lib.sqf"];
 
     // Unsubscribe, so the server's release path runs too.
     ["rtz_core_watch", [player, [], [], [], [], false]] call CBA_fnc_serverEvent;
+
+    // ── Take Cover (rtz_cover) against the server's cover course at (1900, 2100) ──
+    // Everything below the Zeus UI: the slot search, the order, the rush, the hold
+    // and the release are the real functions; only the cursor is a fixed point.
+    //   cover.slots       — slots found behind the sandbag line, facing it
+    //   cover.stanceHesco — INFO: the stance offered behind the chest-high HESCO
+    //   cover.rushStarted — soldiers sprint as puppets (MOVE off) right after the order
+    //   cover.held        — all arrive, get MOVE back, sit on their slot in its stance
+    //   cover.released    — a new waypoint lets them go back to AUTO stance
+    private _coverGroup = [west, ["B_Soldier_F", "B_Soldier_F", "B_Soldier_F"], [1894, 2086, 0]] call RTZT_spawnGroup;
+    private _coverUnits = units _coverGroup;
+    sleep 2;
+
+    private _sandbags = AGLToASL [1894, 2098.5, 0];
+    private _slots = [_sandbags, count _coverUnits, 1.5] call rtz_cover_fnc_findSlots;
+    private _facings = _slots apply { round (_x select 2) };
+    [count _slots == count _coverUnits && {_facings findIf { _x != 0 } == -1}, "cover.slots",
+        format ["%1 slots, facings=%2, stances=%3", count _slots, _facings, _slots apply { _x select 3 }]] call RTZT_check;
+
+    private _hesco = [AGLToASL [1907, 2098.5, 0], 1, 1.5] call rtz_cover_fnc_findSlots;
+    format ["INFO cover.stanceHesco %1", _hesco apply { _x select 3 }] call RTZT_log;
+
+    if (_slots isEqualTo []) exitWith { "A" call RTZT_done };
+
+    [_coverUnits, _slots] call rtz_cover_fnc_orderCover;
+    sleep 0.5;
+    private _puppets = _coverUnits select { !(_x checkAIFeature "MOVE") };
+    [count _puppets == count _coverUnits, "cover.rushStarted",
+        format ["%1 of %2 sprinting, rushing=%3", count _puppets, count _coverUnits, count rtz_cover_rushing]] call RTZT_check;
+
+    private _heldCount = {
+        private _record = rtz_cover_holds select { (_x select 0) isEqualTo _coverGroup };
+        [0, count ((_record select 0) select 2)] select (_record isNotEqualTo [])
+    };
+    [{ (call _heldCount) == count _coverUnits }, 30] call RTZT_waitFor;
+    private _pairs = [_coverUnits, _slots] call rtz_cover_fnc_assignSlots;
+    private _onSlot = _pairs select {
+        _x params ["_unit", "_slot"];
+        (_unit checkAIFeature "MOVE")
+        && {(_unit distance2D (_slot select 0)) < 0.5}
+        && {unitPos _unit == (_slot select 3)}
+    };
+    [(call _heldCount) == count _coverUnits && {count _onSlot == count _pairs}, "cover.held",
+        format ["held=%1 onSlotWithStance=%2 of %3 rushingLeft=%4", call _heldCount, count _onSlot, count _pairs, count rtz_cover_rushing]] call RTZT_check;
+
+    _coverGroup addWaypoint [[1894, 2050, 0], 0];
+    [{ (call _heldCount) == 0 }, 5] call RTZT_waitFor;
+    [(call _heldCount) == 0 && {_coverUnits findIf { unitPos _x != "AUTO" } == -1}, "cover.released",
+        format ["held=%1 stances=%2", call _heldCount, _coverUnits apply { unitPos _x }]] call RTZT_check;
+
+    { deleteVehicle _x } forEach _coverUnits;
+
     "A" call RTZT_done;
 };

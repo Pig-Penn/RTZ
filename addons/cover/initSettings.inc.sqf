@@ -23,6 +23,16 @@ private _category = [ELSTRING(main,DisplayName), ELSTRING(main,CategoryMovement)
     true // Global
 ] call CBA_fnc_addSetting;
 
+// Read where each unit is local, by FUNC(canRush). Default ON: getting into cover
+// under fire, without stopping to trade shots first, is what the order is for.
+[
+    QGVAR(rush), "CHECKBOX",
+    [LSTRING(Rush), LSTRING(Rush_Description)],
+    _category,
+    true,
+    true // Global
+] call CBA_fnc_addSetting;
+
 // Read where each unit is local, by EFUNC(common,approach).
 [
     QGVAR(timeout), "SLIDER",

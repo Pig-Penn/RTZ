@@ -87,7 +87,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/run-ingame.ps1 -
 
 | Mode | Processes | Covers |
 |---|---|---|
-| `-Clients 1` (smoke) | server + 1 client | Client-owned AI through `streamOwner` (unit, vehicle, destination, target streams), a server-owned control unit through the server path, spotting knowledge from the client's AI, the `CBA_missionTime` clock |
+| `-Clients 1` (smoke) | server + 1 client | Client-owned AI through `streamOwner` (unit, vehicle, destination, target streams), a server-owned control unit through the server path, spotting knowledge from the client's AI, the `CBA_missionTime` clock, Take Cover on the cover course (slot search, sprint, arrival and hold, release on a new waypoint) |
 | `-Clients 2` (full) | server + 1 client + 1 headless client | All of the above, plus a third machine: the headless client owns the enemy AI (spotting and fire-blink against a different remote owner) and a unit the player watches (a stream entry gathered on a machine that is not the observer) |
 
 Needs Steam running and the three Workshop items subscribed; uses a lot of RAM.
@@ -245,6 +245,15 @@ a second curator wherever ownership matters.
       click, Escape and leaving Zeus all close it, and ZEN's context menu works after
 - [ ] Soldiers reach their slots without crossing paths, are set onto the slot,
       face the cover, take the stance and stay put
+- [ ] Under fire, the sprint (scripted, MOVE/ANIM off) does not stop to shoot back,
+      and the soldiers fight normally once in cover. Watch how it looks: the sprint
+      animation, the turn, the stop
+- [ ] A soldier with a wall between him and his slot, or more than 75 m away, walks
+      (doMove) instead of sprinting into it
+- [ ] A sprint blocked by something the line test missed (fence, parked vehicle)
+      falls back to a doMove within about 1.5 s. Known risk: approach then waits on
+      the sprint's tighter 1.2 m radius, so a doMove that stops short may time out
+      and send him back to his squad
 - [ ] A normal Zeus move on the squad (and a Shift-appended waypoint) releases
       everyone back to formation and AUTO stance within about a second
 - [ ] A squad that completes an existing waypoint while in cover is NOT released
