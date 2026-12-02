@@ -162,6 +162,9 @@
 #define ICON_DANGER  "\a3\ui_f\data\igui\cfg\simpletasks\types\danger_ca.paa"
 #define ICON_TARGET  "\a3\ui_f\data\igui\cfg\simpletasks\types\target_ca.paa"
 #define ICON_UNKNOWN "\a3\ui_f\data\igui\cfg\simpletasks\types\unknown_ca.paa"
+// Vehicle warning glyphs (FUNC(buildVtagEntry)): DAMAGED and LOW FUEL.
+#define ICON_REPAIR  "\a3\ui_f\data\igui\cfg\simpletasks\types\repair_ca.paa"
+#define ICON_REFUEL  "\a3\ui_f\data\igui\cfg\simpletasks\types\refuel_ca.paa"
 #define FLAG_ICON       "\a3\ui_f\data\igui\cfg\actions\takeflag_ca.paa"
 #define FLAG_ICON_SCALE 0.78
 

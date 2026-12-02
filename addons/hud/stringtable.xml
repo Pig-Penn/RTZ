@@ -478,5 +478,11 @@
         <Key ID="STR_RTZ_HUD_VtagSize_Description">
             <English>Text size of the vehicle tags.</English>
         </Key>
+        <Key ID="STR_RTZ_HUD_VtagStatusIcons">
+            <English>Warning Icons</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_VtagStatusIcons_Description">
+            <English>Show Damaged and Fuelless as a red repair / amber refuel icon beside the tag instead of words.</English>
+        </Key>
     </Package>
 </Project>

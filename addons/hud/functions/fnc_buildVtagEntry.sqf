@@ -30,6 +30,7 @@
  *   6 mainSepWidth  7 tacticSepWidth  8 statusWidth  9 hasContent
  *   10 bars ([[centreUI, fill], ...], one per armed turret; [] for none)
  *   11 layoutHalfWidth (for FUNC(drawUnitTags)' stacking sweep)
+ *   12 glyphs ([[path, rgb, centreUI], ...], left of the text; [] for none)
  *
  * Layout matches FUNC(buildTagEntry)'s leading fields — both are composed by
  * FUNC(tagEntryTail) and drawn by FUNC(drawTagLine). The vehicle line ORDERS
@@ -102,6 +103,19 @@ if (GVAR(vtagShowTactic) && { _tactic != "" }) then {
 // Status: warning flags always surface; the LAMBS task only when enabled.
 // Kept out of _segs — it's rendered as its own coloured drawIcon3D so Flee /
 // DAMAGED / LOW FUEL can be red/amber without recolouring the line.
+// With GVAR(vtagStatusIcons), DAMAGED and LOW FUEL become repair / refuel glyphs
+// left of the text instead of words: the two vehicle warnings are the longest
+// status words and the ones most often shown together, and a red wrench / amber
+// jerrycan is read at a glance where "Damaged · Fuelless" spent half the line.
+// Taken out of _flags here, so the status word and its colour below only ever
+// see what is left (Flee, or the LAMBS task).
+private _glyphs = [];
+if (GVAR(vtagStatusIcons)) then {
+    if (FLAG_DAMAGED in _flags)  then { _glyphs pushBack [ICON_REPAIR, COL_BAD] };
+    if (FLAG_LOW_FUEL in _flags) then { _glyphs pushBack [ICON_REFUEL, COL_WARN] };
+    _flags = _flags - [FLAG_DAMAGED, FLAG_LOW_FUEL];
+};
+
 private _status = switch (true) do {
     case (_flags isNotEqualTo []): {
         ((_flags apply { _labels getOrDefault [_x, _x] }) select { _x != "" }) joinString " · "
@@ -168,12 +182,32 @@ if (GVAR(vtagShowAmmoBar) && { _ammoBars isNotEqualTo [] }) then {
     } forEach _ammoBars;
 };
 
+// Warning glyphs, walked LEFTWARD from the text's left edge with the same gaps
+// the gauges use on the right. With no text at all they are centred on the anchor
+// instead, so a bare hull still shows its wrench where its tag would be.
+private _wText = _wMainSep + _wTacticSep + _wStatus;
+private _glyphsOut = [];
+private _left = _wText / 2;   // how far the layout reaches left of the anchor
+if (_glyphs isNotEqualTo []) then {
+    private _step   = _tagSize * (ICON_FOOT + ICON_GAP);
+    private _cursor = [
+        (count _glyphs * _step - (_tagSize * ICON_GAP)) / 2,
+        -((_wText / 2) + (_tagSize * ICON_TEXT_GAP))
+    ] select (_wText > 0);
+    {
+        _x params ["_path", "_rgba"];
+        _glyphsOut pushBack [_path, _rgba select [0, 3], _cursor - (_tagSize * ICON_FOOT / 2)];
+        _cursor = _cursor - _step;
+    } forEach _glyphs;
+    _left = _left max -(_cursor + (_tagSize * ICON_GAP));
+};
+
 // Precomputed "anything to draw at all", matching FUNC(buildTagEntry): the draw
 // pass reads this one boolean instead of unpacking the whole entry to work it out
 // per vehicle per frame. _mainSep / _tacticSep are empty exactly when their own
 // chunk is.
 private _hasContent = _mainSep != "" || { _tacticSep != "" } || { _statusSep != "" }
-    || { _bars isNotEqualTo [] };
+    || { _bars isNotEqualTo [] } || { _glyphsOut isNotEqualTo [] };
 
 [
     _mainSep, _col select [0, 3],
@@ -181,11 +215,14 @@ private _hasContent = _mainSep != "" || { _tacticSep != "" } || { _statusSep != 
     _statusSep, _statusCol select [0, 3],
     _wMainSep, _wTacticSep, _wStatus, _hasContent,
     _bars,
-    // 11: layout half-width (text, or out to the last gauge), which the unit tags'
-    // stacking sweep keeps clear of — the same measure as the unit entry's slot 15.
-    if (_bars isEqualTo []) then {
-        (_wMainSep + _wTacticSep + _wStatus) / 2
+    // 11: layout half-width, which the unit tags' stacking sweep keeps clear of —
+    // the same measure as the unit entry's slot 15. The sweep's footprints are
+    // symmetric, so this is the FARTHER of the two reaches: leftward to the last
+    // glyph, rightward to the last gauge.
+    _left max (if (_bars isEqualTo []) then {
+        _wText / 2
     } else {
         ((_bars select -1) select 0) + (_tagSize * BAR_FOOT / 2)
-    }
+    }),
+    _glyphsOut
 ]

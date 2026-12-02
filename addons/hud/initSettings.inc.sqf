@@ -111,6 +111,7 @@ private _catOverlays = [ELSTRING(main,DisplayName), ELSTRING(core,CategoryOverla
     [QGVAR(vtagShowAmmo),      LSTRING(VtagShowAmmo),      LSTRING(VtagShowAmmo_Description),      false],
     [QGVAR(vtagShowAmmoBar),   LSTRING(VtagShowAmmoBar),   LSTRING(VtagShowAmmoBar_Description),   false],
     [QGVAR(vtagShowStatus),    LSTRING(VtagShowStatus),    LSTRING(VtagShowStatus_Description),     true],
+    [QGVAR(vtagStatusIcons),   LSTRING(VtagStatusIcons),   LSTRING(VtagStatusIcons_Description),    true],
     [QGVAR(vtagShowTactic),    LSTRING(VtagShowTactic),    LSTRING(VtagShowTactic_Description),     true]
 ];
 

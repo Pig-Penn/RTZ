@@ -233,6 +233,10 @@ a second curator wherever ownership matters.
       and when the setting is switched off
 - [ ] A unit tag next to a vehicle tag stacks below it instead of printing over it;
       switching vehicle tags off in settings leaves no phantom gap in the stacking
+- [ ] Warning Icons: a damaged hull shows a red wrench and a low-fuel one an amber
+      jerrycan left of its tag (both side by side when both apply, centred on a
+      tag with no text), and the words come back when the setting is off; a unit
+      tag beside it stacks clear of the icons, not just of the text
 
 ### Distributed observation (owner-side gathering)
 

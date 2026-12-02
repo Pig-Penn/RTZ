@@ -18,6 +18,8 @@
  * the tactic without a "TAC " prefix), and the status word — the warning flags
  * (Flee red, DAMAGED red, LOW FUEL amber) always show regardless of the status
  * field setting. Both are split off at measured text boundaries by FUNC(drawTagLine).
+ * With GVAR(vtagStatusIcons) (default on) DAMAGED and LOW FUEL are drawn instead as
+ * a red repair / amber refuel glyph left of the line, and leave the status word.
  *
  * Both LEAD the line here — tactic, status, then the fields — where the infantry
  * tag trails its status. A vehicle's field line changes length constantly (speed,
@@ -181,4 +183,21 @@ private _curSide = side player;
             _centreUI, _fill, _size, _alpha
         ] call FUNC(drawTagBar);
     } forEach _bars;
+
+    // Warning glyphs (repair / refuel), left of the text — placed at cache-build
+    // time; dropped onto the text's centre line by ICON_BASELINE like the unit
+    // tags' icon chain.
+    private _glyphs = _entry select 12;
+    if (_glyphs isNotEqualTo []) then {
+        private _drop = _camUp vectorMultiply ((_size * ICON_BASELINE) / _perMetreUp);
+        private _px   = _size * ICON_DRAW;
+        {
+            _x params ["_path", "_rgb", "_centreUI"];
+            drawIcon3D [
+                _path, _rgb + [_alpha],
+                ASLToAGL (_posASL vectorAdd (_camRight vectorMultiply (_centreUI / _perMetre)) vectorAdd _drop),
+                _px, _px, 0
+            ];
+        } forEach _glyphs;
+    };
 } forEach _ids;
