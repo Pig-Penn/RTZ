@@ -75,7 +75,10 @@ private _top = (count _ladder) - 1;
         // Once it lapses the animation-derived fallback below answers instead.
         private _current = "AUTO";
         if (local _x) then {
-            _current = unitPos _x;
+            // Upper-cased: unitPos answers "Auto"/"Up"/..., and both the AUTO test and
+            // the ladder lookup below are case-sensitive. Raw, find gave -1 and
+            // both arrows sent a local man prone.
+            _current = toUpperANSI (unitPos _x);
         } else {
             (_x getVariable [QGVAR(stance), []]) params [["_mirrored", "AUTO"], ["_stampedAt", -1]];
             if (CBA_missionTime - _stampedAt < STANCE_MIRROR_TTL) then {_current = _mirrored};
