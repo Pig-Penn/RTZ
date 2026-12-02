@@ -43,7 +43,9 @@ if ([_group, _mark] call FUNC(waypointsChanged)) exitWith {
     [[_unit]] call FUNC(releaseUnits);
 };
 
-if ((_unit distance _pos) < SNAP_DISTANCE) then {
+// 2D, as EFUNC(common,approach) measures arrival: an object-to-array `distance` does
+// not read the array as ASL, and the snap would silently never fire.
+if ((_unit distance2D _pos) < SNAP_DISTANCE) then {
     _unit setPosASL _pos;
 };
 

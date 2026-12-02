@@ -37,7 +37,9 @@ private _now = _ctx select CTX_NOW;
 if (_now >= _planAt && {call zen_common_fnc_isCursorOnMouseArea}) then {
     GVAR(aiming) set [AIM_PLANAT, _now + PLAN_INTERVAL];
 
-    private _centre = (call EFUNC(common,cursorSurface)) select 0;
+    // [] call, not a bare call: a bare call hands on this renderer's own _this
+    // ([_ctx]), which cursorSurface's typed params would reject every tick.
+    private _centre = ([] call EFUNC(common,cursorSurface)) select 0;
 
     if (_lastCentre isNotEqualTo [] && {(_centre distance _lastCentre) < REPLAN_MOVE}) exitWith {};
 

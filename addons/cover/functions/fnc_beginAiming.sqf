@@ -43,7 +43,7 @@ _units resize ((count _units) min GVAR(maxUnits));
 
 if (_units isEqualTo []) exitWith {false};
 
-GVAR(aiming) = [_units, [], diag_frameNo, [], 0, [], 0];
+GVAR(aiming) = [_units, [], diag_frameNo, [], 0, [], 0, false];
 
 // Stand ZEN's pickers down for the session's lifetime. Set after the endAiming call
 // above, which clears it.

@@ -49,6 +49,13 @@
                                         // The stance is the lowest one the cover leaves
                                         // a line of fire over
 #define LOS_BEYOND     2     // m past the obstacle a line-of-fire ray runs
+#define TERRAIN_LIP    0.25  // how much steeper (rise per metre) the ground in front of a
+                             // slot must be than the ground behind it for terrain to be
+                             // cover. A level probe ray meets any slope over ~10° within
+                             // SEARCH_REACH, and without this every hillside would offer
+                             // uphill-facing slots; a trench, ditch or crest has a lip a
+                             // uniform slope lacks
+#define TERRAIN_BACK   2     // m behind the slot the ground's own slope is sampled
 #define LEAN_OFFSET    0.6   // m sideways a corner slot is moved to see past the edge
 #define LEAN_HEIGHT    1.3   // m — eye line tested from that sidestep
 #define LATERAL_STEP   0.75  // m between candidate points along a cover line
@@ -96,6 +103,7 @@
 #define AIM_PLANAT     4   // next re-plan time
 #define AIM_CENTRE     5   // ASL point the last plan was made from
 #define AIM_SPACING    6   // index into SPACINGS
+#define AIM_ALTHELD    7   // Alt is down — KeyDown auto-repeats, so one press is latched
 
 // ── Moving and holding ───────────────────────────────────────────────────────
 #define ARRIVE_DISTANCE 2.5  // m — Wargame's figure. A doMove near a wall often stops a
@@ -107,7 +115,6 @@
 #define WATCH_HEIGHT    1.5
 #define HOLD_POLL       1    // s between hold checks — see FUNC(holdTick)
 #define LEAVE_DISTANCE  3    // m from his slot past which a man is no longer held
-#define WP_MOVED        0.5  // m a waypoint must move to count as a new order
 
 // A hold record in GVAR(holds), one per group, on the machine its units are local to.
 #define HOLD_GROUP      0

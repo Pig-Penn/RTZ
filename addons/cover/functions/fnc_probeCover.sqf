@@ -72,6 +72,18 @@ private _best = [];
 
     if (surfaceIsWater _spot) then {continue};
 
+    // Terrain is cover only where it has a lip — a trench wall, a ditch side, a crest
+    // — not where the ground simply keeps rising. Compared as rise per metre in front
+    // of the spot against behind it, so a uniform slope (same gradient both sides) is
+    // refused however steep it is. Terrain lookups only, no rays.
+    if (isNull _hitObj) then {
+        private _here = getTerrainHeightASL _spot;
+        private _front = ((getTerrainHeightASL _hitPos) - _here) / ((_spot distance2D _hitPos) max 0.3);
+        private _back = (_here - getTerrainHeightASL (_spot vectorAdd (_step vectorMultiply -TERRAIN_BACK))) / TERRAIN_BACK;
+
+        if (_front - _back < TERRAIN_LIP) then {continue};
+    };
+
     // The floor under the spot: terrain, a roof, a bridge deck. None within
     // GROUND_SPAN means a drop or another storey, and the spot is refused.
     private _floor = lineIntersectsSurfaces [

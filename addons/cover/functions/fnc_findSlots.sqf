@@ -77,7 +77,10 @@ scopeName "search";
                 };
             };
 
-            if (count _slots >= _wanted || _budget <= 0) then {breakOut "search"};
+            // "search" names the FUNCTION's own scope, so breakOut leaves the function:
+            // the value has to ride on it, or the trailing _slots never runs and the
+            // caller gets nil.
+            if (count _slots >= _wanted || _budget <= 0) then {_slots breakOut "search"};
         } forEach [1, -1];
     };
 } forEach [0, SEARCH_REACH, -SEARCH_REACH];

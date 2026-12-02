@@ -231,6 +231,9 @@ a second curator wherever ownership matters.
 - [ ] Slots appear along walls, sandbags, rocks, wrecks and a dug trench, one per
       soldier up to the cap, and face the cover; none appear on bushes, on other
       soldiers, in water, or on a different storey from the cursor
+- [ ] A bare hillside (10-30°) offers no slots, while a ditch, crest or dug trench
+      on that same hill still does (`TERRAIN_LIP`)
+- [ ] Holding Alt cycles spacing once, not continuously
 - [ ] Stance icons match the cover: low wall crouched, chest-high wall standing,
       taller-than-head wall offered only at its corners
 - [ ] Alt cycles spacing 1.5 / 2.5 / 4 m and re-plans at once

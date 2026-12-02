@@ -72,6 +72,12 @@ _handlers pushBack ["KeyDown", _display displayAddEventHandler ["KeyDown", {
     };
 
     if (_key == DIK_LALT) exitWith {
+        // KeyDown auto-repeats while the key is held, so one press is latched here
+        // and released by the KeyUp handler below — otherwise holding Alt spins
+        // through every spacing.
+        if (GVAR(aiming) select AIM_ALTHELD) exitWith {true};
+        GVAR(aiming) set [AIM_ALTHELD, true];
+
         private _next = ((GVAR(aiming) select AIM_SPACING) + 1) mod (count SPACINGS);
         GVAR(aiming) set [AIM_SPACING, _next];
 
@@ -83,6 +89,16 @@ _handlers pushBack ["KeyDown", _display displayAddEventHandler ["KeyDown", {
     };
 
     false
+}]];
+
+_handlers pushBack ["KeyUp", _display displayAddEventHandler ["KeyUp", {
+    params ["", "_key"];
+
+    if (_key != DIK_LALT || {GVAR(aiming) isEqualTo []}) exitWith {false};
+
+    GVAR(aiming) set [AIM_ALTHELD, false];
+
+    true
 }]];
 
 _handlers
