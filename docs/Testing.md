@@ -309,3 +309,39 @@ AI they spawned themselves. Statically checked only; none of this has run in-gam
       side's icons flicker between ticks (the scripted tests have one curator side)
 - [ ] A spotted squad leader deleted by Zeus mid-tick: no script error; the group
       re-anchors on the next tick
+
+### Bug-sweep fixes (2026-12-02)
+
+Each fix below was checked statically only (`hemtt check` passes); engine behaviour is unverified.
+
+- [ ] Take Cover: a held man given an RTZ repair, mine or assemble errand walks in
+      his normal stance and stops staring at the old watch point afterwards
+- [ ] Repair a helicopter, a plane and the Zubr: the engineer is not released on
+      the first tick, and the damage goes
+- [ ] Zeus-delete the gunner mid-walk to assemble: the assistant rejoins
+      formation with the LAMBS danger FSM active again
+- [ ] Curator disconnects from an AI-enabled Zeus slot on a listen server: the
+      host's tags and overlays do not flicker or show that curator's units
+- [ ] Remote control a unit, release it, then join a client mid-mission: XEH init
+      and class event handlers still run on the rebuilt unit there
+- [ ] Aura on an officer, remote control and release him: "Remove aura" clears
+      it, and an aura or area can be given again
+- [ ] Shift+T a server-owned unit from a client curator: the chosen facing applies
+- [ ] Zeus-move a digger off his cell mid-dig: the ground stops sinking and he is
+      not sent back for the next cell
+- [ ] A digger who cannot reach one cell carries on with the rest of his run
+- [ ] Draw a trench right next to the engineers: the preview is not red
+- [ ] Stance Up / Down on a curator's own (local) units steps one rung, not prone
+- [ ] Clean Module Tree on: the eight flare modules are hidden
+- [ ] A non-host curator orders Loot on his own squad: they loot
+- [ ] Non-host curator's first Zeus open: RTZ placement costs show
+- [ ] A surrendered enemy keeps a white-flag chevron, and whether `targets [true]`
+      still lists him once the 10 s latch expires
+- [ ] Controller disconnects mid remote control from an AI-enabled slot: the RC
+      icon clears and the unit's spot chevron returns
+- [ ] Two aircraft of one class with different pylons: each lists its own
+      weapons in the Airstrike menu
+- [ ] Airstrike with a twin-pylon or gunner-turret weapon is not cancelled
+      during ingress
+- [ ] Gunner moved to another machine mid-walk to assemble: no static is left
+      unmanned, and no bags are lost

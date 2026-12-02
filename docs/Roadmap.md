@@ -40,6 +40,27 @@ AI fallback, and door opening on modded buildings. Details in Testing.md.
 Token replication and machine-local animation state under ownership transfer
 during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_approach`.
 
+### Found in the 2026-12-02 sweep, not fixed (each needs an engine test first)
+
+- **Dismount lock vs owner change** (`control/fnc_dismountApply`): `setUnloadInCombat`,
+  `allowCrewInImmobile` and the GetIn/GetOut handlers are applied once, where the
+  vehicle is local, and are not re-applied after a transfer.
+- **Path speed cap after transfer** (`path/fnc_endFollow`): when the hull is no longer
+  local, `limitSpeed SPEED_UNLIMITED` is skipped. Route it to the new owner if the cap
+  travels with the hull.
+- **`switchMove ""` effect locality**: ACE3 broadcasts it as local-effect. Affects
+  `captive/fnc_surrenderApply`, `path/fnc_setPuppet`, `cover/fnc_rushEnd` and
+  `repair/fnc_finishRepair`. Check from a second client.
+- **Cover sprint from prone** (`cover/fnc_rushTick`): the first stuck check, at 1.5 s,
+  may fire during the prone-to-run transition. The stuck fallback then keeps the 1.2 m
+  arrival radius.
+- **Loot from containers** (`loot/fnc_forceTake`): whether `add*CargoGlobal [_class, -1]`
+  removes an item, or is a no-op that duplicates it.
+- **Tag master settings** (`hud`): turning unit/vehicle tags on mid-mission after they
+  started off does nothing until restart.
+- **Pack with the lead transferred** (`assemble/fnc_packWeapon`): the same missing
+  `local` guard that `buildWeapon` now has.
+
 ## Planned work
 
 - **Weapon-aim overlay ("Draw Aim").** A line from each selected unit's weapon
