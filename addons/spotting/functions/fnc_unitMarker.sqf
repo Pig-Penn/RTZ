@@ -29,7 +29,8 @@
 
 params ["_unit", ["_isHQ", false]];
 
-private _unitSide = side _unit;
+// Group side: a captive (surrendered) man's own side reads civilian.
+private _unitSide = side group _unit;
 private _sideIdx = switch (_unitSide) do {
     case west: { 0 };
     case east: { 1 };

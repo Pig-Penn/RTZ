@@ -58,7 +58,11 @@ if (_pos < _nU) then {
         if (!alive _x || { isPlayer _x }) then { continue };
         if (!simulationEnabled _x) then { continue };
 
-        private _eSide = side _x;
+        // The GROUP's side, not the man's: setCaptive (rtz_captive's surrender) makes
+        // `side _unit` answer civilian, which no curator side is hostile to, so a man
+        // who surrendered dropped out of spotting and the white-flag chevron
+        // (FUNC(chevronEntry)) could never show. rtz_captive reads side the same way.
+        private _eSide = side group _x;
 
         // Grouped HERE, once per tick, rather than in FUNC(spotCheck) once per curator side
         // hostile to this entity — see the GRP_* block in script_component.hpp for the exact

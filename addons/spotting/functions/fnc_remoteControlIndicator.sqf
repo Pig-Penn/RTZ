@@ -207,7 +207,12 @@ if (!isServer) exitWith {};
     // This select is the whole reason the loop is event-driven: it is a getVariable per
     // LIVING UNIT, and at the scale this mod targets that is several hundred reads for an
     // answer that is almost always the empty array.
-    private _rcUnits = allUnits select { !isNull (_x getVariable [RC_OWNER_VAR, objNull]) };
+    //
+    // isPlayer, not isNull: only the controller's client clears the variable, so a
+    // controller who drops from a playable Zeus slot leaves it pointing at the body
+    // left in the slot, and the icon (and drawSpots' chevron suppression) would stick
+    // for the rest of the mission (docs/Gotchas.md §5). isPlayer objNull is false.
+    private _rcUnits = allUnits select { isPlayer (_x getVariable [RC_OWNER_VAR, objNull]) };
 
     if (_perf) then {
         ["rcScan", (diag_tickTime - _t0) * 1000,

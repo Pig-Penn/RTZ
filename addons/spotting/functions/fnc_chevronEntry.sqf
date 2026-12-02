@@ -43,7 +43,7 @@ params ["_member", "_memberId", "_mrkrColor", "_leaderNetId", "_officerZones", "
 // Leader, …) — get the brighter "own-group" palette (EFUNC(common,sideColor) leader
 // variant) so leadership reads at a glance.
 private _base = if (_isLeaderName)
-    then { [side _member, true] call EFUNC(common,sideColor) }
+    then { [side group _member, true] call EFUNC(common,sideColor) }
     else { _mrkrColor };
 private _wedgeColor = [_base#0, _base#1, _base#2, WEDGE_ALPHA];
 
