@@ -92,8 +92,14 @@ private _featureState = RC_AI_FEATURES apply {_unit checkAIFeature _x};
 // exist — and, more to the point, without a list here going stale the next time a
 // component starts writing to units. Wargame's sweep, same shape
 // (jac_wargameMain.sqf:1996).
+//
+// Except CBA's XEH bookkeeping (cba_xeh_isInitialized / isProcessed and kin). CBA sets
+// those per machine and never publicly, and they gate XEH init and the event-dispatcher
+// install, so broadcasting them could make a machine that joins later treat the new
+// unit as already processed and skip its class event handlers.
 private _variables = [];
 {
+    if ((_x select [0, 8]) == "cba_xeh_") then { continue };
     private _value = _unit getVariable _x;
     if (!isNil "_value") then {
         _variables pushBack [_x, _value];

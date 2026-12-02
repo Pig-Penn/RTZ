@@ -73,7 +73,17 @@ private _areaBlocked = false;
         _applied = _applied + 1;
         [QGVAR(auraZone), ["add", _key, _x, GVAR(auraRadius)], AURA_ZONE_JIP_ID(_key)] call CBA_fnc_globalEventJIP;
     } else {
-        if (isNil {GVAR(auras) deleteAt _key}) then {continue};
+        // A flag with no registry entry is still cleared: a remote-control rebuild
+        // (rtz_control's rcRebuild) copies auraActive onto the replacement under a new
+        // netId, and without this that officer could never take an aura or an area
+        // again for the rest of the mission.
+        if (isNil {GVAR(auras) deleteAt _key}) then {
+            if (_x getVariable [QGVAR(auraActive), false]) then {
+                SETPVAR(_x,GVAR(auraActive),nil);
+                _applied = _applied + 1;
+            };
+            continue;
+        };
 
         SETPVAR(_x,GVAR(auraActive),nil);
         _applied = _applied + 1;
