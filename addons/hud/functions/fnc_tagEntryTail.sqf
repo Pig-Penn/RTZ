@@ -111,13 +111,13 @@ private _mainSep   = "";
 if (_statusFirst) then {
     // tactic · status · main. The main line is last and so owns only its own
     // leading dot; the tactic-to-status one has to ride the status chunk.
-    _statusSep = (["", " · "] select (_tactic != "" && { _status != "" })) + _status;
-    _mainSep   = (["", " · "] select ((_tactic != "" || { _status != "" }) && { _mainText != "" })) + _mainText;
+    _statusSep = (["", " · "] select (_tactic != "" && _status != "")) + _status;
+    _mainSep   = (["", " · "] select ((_tactic != "" || _status != "") && _mainText != "")) + _mainText;
 } else {
     // tactic · main · status. The main line sits between the other two and so
     // carries every dot in the line, including a lone bridging one.
     private _leadSep  = ["", " · "] select (_tactic != "" && { _mainText != "" || _status != "" });
-    private _trailSep = ["", " · "] select (_mainText != "" && { _status != "" });
+    private _trailSep = ["", " · "] select (_mainText != "" && _status != "");
     _mainSep = _leadSep + _mainText + _trailSep;
 };
 

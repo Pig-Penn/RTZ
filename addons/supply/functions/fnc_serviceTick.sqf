@@ -106,7 +106,7 @@ if (_stalls >= STALL_TICKS) exitWith {
 // own clock: once re-stamped, the two no longer agree, and comparing against the
 // job clock would re-stamp every single tick and defeat the stream's send-diff.
 private _record = _supply getVariable [QGVAR(servicing), []];
-if (_record isNotEqualTo [] && {_progress > 0}) then {
+if (_record isNotEqualTo [] && _progress > 0) then {
     _record params ["", "_startTime", "_duration"];
     private _shown = ((((CBA_missionTime - _startTime) / (_duration max 1)) max 0) min 1);
 

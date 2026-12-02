@@ -55,7 +55,7 @@ private _disassembleMap = createHashMap;
     // A primary bag that names no real vehicle can't be built, so it stays out of
     // the reverse map - but it is still kept in bagInfo, where only its base[]
     // matters (a support bag pointing back at it)
-    if (!_primary || {_assembleTo == ""} || {!isClass (configFile >> "CfgVehicles" >> _assembleTo)}) then {
+    if (!_primary || _assembleTo == "" || {!isClass (configFile >> "CfgVehicles" >> _assembleTo)}) then {
         _assembleTo = "";
     } else {
         _disassembleMap set [toLowerANSI _assembleTo, [_bag, _baseBags]];

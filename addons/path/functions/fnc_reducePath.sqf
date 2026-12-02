@@ -67,7 +67,7 @@ for "_i" from 1 to (_last - 1) do {
     // turn across north reads as 350 degrees rather than 10.
     private _turn = abs ((((_dir - _lastDir) + 540) % 360) - 180);
 
-    if (_lastKept distance _p >= _spacing || {_turn >= COMMIT_ANGLE}) then {
+    if (_lastKept distance _p >= _spacing || _turn >= COMMIT_ANGLE) then {
         _kept pushBack _p;
         _indices pushBack _i;
         _lastKept = _p;

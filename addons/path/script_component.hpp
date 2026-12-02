@@ -466,7 +466,7 @@
 // bare `_x == current` matches slot 0 and answers RIFLE for a man holding
 // nothing. It also catches the rifle-on-the-back case, which otherwise matched
 // the empty handgun slot and answered PISTOL.
-#define WEAPON_IN_HAND(unit,current) ([primaryWeapon unit, handgunWeapon unit, secondaryWeapon unit] findIf {_x != "" && {_x == current}})
+#define WEAPON_IN_HAND(unit,current) ([primaryWeapon unit, handgunWeapon unit, secondaryWeapon unit] findIf {_x != "" && _x == current})
 
 // ── Scripted infantry move ──────────────────────────────────────────────────
 // A man on a scripted path is a PUPPET: MOVE and ANIM are disabled, he is

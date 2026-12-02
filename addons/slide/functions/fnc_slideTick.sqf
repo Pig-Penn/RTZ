@@ -113,7 +113,7 @@ for "_i" from (count GVAR(active)) - 1 to 0 step -1 do {
     // and its square root buy nothing.
     private _finished = !alive _vehicle
         || {!local _vehicle}
-        || {_remaining <= 0}
+        || _remaining <= 0
         || {_offsetX * _offsetX + _offsetY * _offsetY <= ARRIVAL_DISTANCE_SQ};
 
     if (!_finished && {_time >= (_record select MANEUVER_CHECK_AT)}) then {

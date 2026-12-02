@@ -60,7 +60,7 @@ private _labels = GVAR(tagLabels);
 
 private _segs = [];
 if (GVAR(vtagShowName)) then { _segs pushBack _dName };
-if (GVAR(vtagShowSpeed) && { _speedKmh > 0 }) then {
+if (GVAR(vtagShowSpeed) && _speedKmh > 0) then {
     _segs pushBack format [LLSTRING(VtagFieldSpeed), _speedKmh];
 };
 // Static weapons (mortars, HMGs, AT launchers on tripods) have a single gunner
@@ -79,24 +79,24 @@ if (GVAR(vtagShowCrew) && { _crewCnt < _seatCnt || _seatCnt < 0 } && { !((object
         format [LLSTRING(VtagFieldCrewSeats), _crewCnt, _seatCnt]
     ] select (_seatCnt > 0));
 };
-if (GVAR(vtagShowFuel) && { _fuelPct < 100 }) then {
+if (GVAR(vtagShowFuel) && _fuelPct < 100) then {
     _segs pushBack format [LLSTRING(VtagFieldFuel), _fuelPct];
 };
-if (GVAR(vtagShowHull) && { _healthPct < 100 }) then {
+if (GVAR(vtagShowHull) && _healthPct < 100) then {
     _segs pushBack format [LLSTRING(VtagFieldHull), _healthPct];
 };
 // Only helicopters given a fly-height keybind order carry the var (-1 otherwise).
-if (GVAR(vtagShowFlyHeight) && { _flyHeight >= 0 }) then {
+if (GVAR(vtagShowFlyHeight) && _flyHeight >= 0) then {
     _segs pushBack format [LLSTRING(VtagFieldAlt), _flyHeight];
 };
-if (GVAR(vtagShowAmmo) && { _selAmmo >= 0 }) then {
+if (GVAR(vtagShowAmmo) && _selAmmo >= 0) then {
     _segs pushBack format [LLSTRING(VtagFieldAmmo), _selAmmo];
 };
 // Kept OUT of _segs: drawn as its own chunk in COL_TACTIC, and that colour is
 // what marks it as the tactic — it spends no line width on a "TAC " prefix. A
 // tactic mapped to "" (LAMBS' "None") drops the chunk entirely.
 private _tacText = "";
-if (GVAR(vtagShowTactic) && { _tactic != "" }) then {
+if (GVAR(vtagShowTactic) && _tactic != "") then {
     _tacText = _labels getOrDefault [_tactic, _tactic];
 };
 
@@ -175,7 +175,7 @@ if (GVAR(vtagShowAmmoBar) && { _ammoBars isNotEqualTo [] }) then {
         // break (docs/Gotchas.md §2).
         if (count _bars >= BAR_MAX_VEH) then { break };
         _x params ["_rounds", "_cap"];
-        if (_cap > 0 && { _rounds >= 0 }) then {
+        if (_cap > 0 && _rounds >= 0) then {
             _bars pushBack [_cursor + (_barW / 2), (_rounds / _cap) min 1];
             _cursor = _cursor + _barW + _gap;
         };
@@ -206,7 +206,7 @@ if (_glyphs isNotEqualTo []) then {
 // pass reads this one boolean instead of unpacking the whole entry to work it out
 // per vehicle per frame. _mainSep / _tacticSep are empty exactly when their own
 // chunk is.
-private _hasContent = _mainSep != "" || { _tacticSep != "" } || { _statusSep != "" }
+private _hasContent = _mainSep != "" || _tacticSep != "" || _statusSep != ""
     || { _bars isNotEqualTo [] } || { _glyphsOut isNotEqualTo [] };
 
 [

@@ -31,7 +31,7 @@
 
 params ["_curator", "_entity"];
 
-if (!GVAR(enable) || {GVAR(deleteRefund) <= 0}) exitWith {};
+if (!GVAR(enable) || GVAR(deleteRefund) <= 0) exitWith {};
 if (isNull _curator || {isNull _entity}) exitWith {};
 
 // A corpse or a wreck has already been spent — the points went up with it

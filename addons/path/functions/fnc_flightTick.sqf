@@ -201,7 +201,7 @@ _record set [FOLLOW_SPEED, _speed];
 // helicopter is unmistakably level. Scaling it by the fraction of cruise in hand
 // costs one multiply and is the difference between a model that leans into its
 // travel and one that is simply tilted.
-if (_pitch != 0 && {_cruise > 0}) then {
+if (_pitch != 0 && _cruise > 0) then {
     _dir = [_dir, _axis, _pitch * ((_speed / _cruise) min 1)] call CBA_fnc_vectRotate3D;
 };
 

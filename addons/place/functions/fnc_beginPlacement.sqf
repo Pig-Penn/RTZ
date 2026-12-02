@@ -145,7 +145,7 @@ private _ghosts = [];
     // the same reason, as EFUNC(common,placementPreview)'s.
     private _class = typeOf _unit;
     private _model = objNull;
-    if (_forEachIndex < _modelBudget && {_class != ""} && {isClass (configFile >> "CfgVehicles" >> _class)}) then {
+    if (_forEachIndex < _modelBudget && _class != "" && {isClass (configFile >> "CfgVehicles" >> _class)}) then {
         _model = _class createVehicleLocal [0, 0, 0];
         _model disableCollisionWith player;
         _model enableSimulation false;

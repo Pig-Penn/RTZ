@@ -103,7 +103,7 @@ private _fnc_bestWeapon = {
 
         if (
             _candidateSlot isEqualTo _slot
-            && {_score > _bestScore}
+            && _score > _bestScore
             && {_kinds isEqualTo [] || {_kind in _kinds}}
             && {[_magazines] call _fnc_canFeed}
         ) then {
@@ -202,7 +202,7 @@ if (_isBody) then {
 
     if (
         _vest isNotEqualTo ""
-        && {vest _unit isEqualTo "" || {_upgrade}}
+        && {vest _unit isEqualTo "" || _upgrade}
         && {([_vest, "Chest"] call _fnc_armor) > ([vest _unit, "Chest"] call _fnc_armor)}
     ) then {
         _plan pushBack ["vest", _vest];
@@ -212,7 +212,7 @@ if (_isBody) then {
 
     if (
         _headgear isNotEqualTo ""
-        && {headgear _unit isEqualTo "" || {_upgrade}}
+        && {headgear _unit isEqualTo "" || _upgrade}
         && {([_headgear, "Head"] call _fnc_armor) > ([headgear _unit, "Head"] call _fnc_armor)}
     ) then {
         _plan pushBack ["headgear", _headgear];

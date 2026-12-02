@@ -91,7 +91,7 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
     // soldier turning. Everything else only ever costs the half-second stagger.
     // This is the whole per-tick cost of the component, and it is bounded by what
     // is actually being executed rather than by what exists.
-    private _moves = (_scripted || {_anim isNotEqualTo ""}) && {_kind != KIND_LAND};
+    private _moves = (_scripted || _anim isNotEqualTo "") && _kind != KIND_LAND;
     private _due = _now >= _checkAt;
 
     // These guards must precede EVERY movement write, including the deferred
@@ -121,7 +121,7 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
 
         _finished =
             !canMove _hull
-            || {_now > _endTime}
+            || _now > _endTime
             || {_now - _movedAt > STUCK_TIME};
     };
 
@@ -134,7 +134,7 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
     // rather than a switch on purpose — a `continue` inside a switch case does
     // not reach the loop around it (Gotchas §2), and this body needs to stay
     // safe to add one to.
-    if (!_finished && {_kind == KIND_LAND}) then {
+    if (!_finished && _kind == KIND_LAND) then {
         if ((_hull distance2D (ASLToAGL (_points select -1))) <= _arrival) then {
             if (_patrol) then {
                 _hull setDriveOnPath (_record select FOLLOW_DRIVE);
@@ -172,20 +172,20 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
     // Aircraft and boats being flown by hand. Everything about the step lives in
     // FUNC(flightTick), including which leg it is on, because none of it is
     // shared with the chain below.
-    if (!_finished && {_scripted} && {_kind == KIND_AIR || {_kind == KIND_BOAT}}) then {
+    if (!_finished && _scripted && {_kind == KIND_AIR || _kind == KIND_BOAT}) then {
         _completed = [_record, _now] call FUNC(flightTick);
         _finished = _completed;
     };
 
     // Everything else: a puppeted man, and anything at all on the AI executor.
-    if (!_finished && {_kind == KIND_INFANTRY || {!_scripted}} && {_kind != KIND_LAND}) then {
+    if (!_finished && {_kind == KIND_INFANTRY || {!_scripted}} && _kind != KIND_LAND) then {
         // Broken off to fight, or deciding whether to. Only ever asked on the
         // stagger — the answer cannot change usefully faster than that — and only
         // for a man who is or is about to be a puppet, since one on his own
         // navigation is already reacting for himself.
         private _engaging = !isNull (_record select FOLLOW_TARGET);
 
-        if (_kind == KIND_INFANTRY && {_due} && {_scripted || {_anim isNotEqualTo ""} || {_engaging}}) then {
+        if (_kind == KIND_INFANTRY && _due && {_scripted || _anim isNotEqualTo "" || _engaging}) then {
             _engaging = [_record, _now] call FUNC(combatPause);
 
             // Stopping to shoot is not being stuck. Without this a firefight
@@ -204,7 +204,7 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
             private _skips = 0;
             while {
                 _skips < MAX_SKIP
-                && {_index < _count}
+                && _index < _count
                 && {(_hull distance2D (ASLToAGL (_points select _index))) <= _arrival}
             } do {
                 _index = _index + 1;
@@ -315,7 +315,7 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
                 } else {
                     // Cruise height is a property of the leg, so it is set when the
                     // leg changes and not on every tick that passes over it
-                    if (_kind == KIND_AIR && {_index != _wasIndex}) then {
+                    if (_kind == KIND_AIR && _index != _wasIndex) then {
                         _hull flyInHeight (_target select 2);
                     };
 

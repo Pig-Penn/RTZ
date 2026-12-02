@@ -93,7 +93,7 @@ private _nextHovered = -1;
     private _color = if ((_origin distance2D _posASL) > _maxDistance) then {
         COLOR_OUT_OF_RANGE
     } else {
-        _colors select (_active || {_hovered == _forEachIndex})
+        _colors select (_active || _hovered == _forEachIndex)
     };
 
     // Vanilla Zeus' own marker, shared with rtz_common's placement preview. The

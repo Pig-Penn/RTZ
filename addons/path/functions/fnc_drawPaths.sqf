@@ -89,7 +89,7 @@ private _pointBest = POINT_HIT_R2;
         };
     };
 
-    private _emphasised = _active || {GVAR(hovered) isEqualTo _unit};
+    private _emphasised = _active || GVAR(hovered) isEqualTo _unit;
     private _alpha = [ALPHA_IDLE, ALPHA_ACTIVE] select _emphasised;
     private _size = [HANDLE_SIZE, HANDLE_SIZE_HOVER] select _emphasised;
 

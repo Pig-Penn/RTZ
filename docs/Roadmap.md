@@ -53,8 +53,5 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
 - **Path planning:** rebuild and fix (see the known issues above).
 - **Behaviour display:** improve.
 - **Counter-battery:** improve.
-- **Lint hygiene:** `hemtt check --pedantic` reports 112 `L-S26` hints (braces
-  around a cheap comparison in `&&`/`||`), shadowed `_category` in the
-  `initKeybinds.inc.sqf` files, and one unnecessary `_this` in `mine/CfgContext.hpp`.
 - **`extras/`:** `casualty` may be revived one day. `unit_info` and `vehicle_info`
   are superseded by `hud` tags.

@@ -51,7 +51,7 @@ if (isNull _supply || {!alive _supply}) exitWith {false};
 // network hop ago, so it may have died, driven off, mounted up or never been an
 // object at all.
 if (!(_target isEqualType objNull)) exitWith {false};
-if (isNull _target || {!alive _target} || {_target isEqualTo _supply}) exitWith {false};
+if (isNull _target || {!alive _target} || _target isEqualTo _supply) exitWith {false};
 if (!(_target isKindOf "AllVehicles") || {_target isKindOf "CAManBase"}) exitWith {false};
 
 private _radius = GVAR(serviceRadius);

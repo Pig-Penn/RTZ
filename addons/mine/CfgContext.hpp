@@ -2,7 +2,7 @@ class zen_context_menu_actions {
     class GVAR(place) {
         displayName = CSTRING(ActionPlace);
         icon = "\a3\ui_f\data\igui\cfg\simpleTasks\types\destroy_ca.paa";
-        insertChildren = QUOTE(_this call FUNC(placeActions));
+        insertChildren = QUOTE(call FUNC(placeActions));
         priority = 43;
     };
 };

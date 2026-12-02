@@ -41,7 +41,7 @@ private _head = _path select PATH_HEAD;
 
 GVAR(mods) params ["_shift", "", "_alt"];
 
-if (_shift || {_alt}) exitWith {
+if (_shift || _alt) exitWith {
     // Screen Y grows DOWNWARD, so the previous position minus the current one
     // is how far the mouse moved up — and up on screen must raise the path.
     private _delta = (_lastMouse select 1) - (getMousePosition select 1);

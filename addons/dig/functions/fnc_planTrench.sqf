@@ -42,7 +42,7 @@ getTerrainInfo params ["", "", "_cellSize"];
 // A map whose heightmap is coarser than the trench is long cannot express one.
 // ACE refuses the same range and names Malden (12.5 m) as a real example, so this
 // is a legitimate "not on this terrain", not a defensive impossibility.
-if (_cellSize < CELL_MIN || {_cellSize > CELL_MAX}) exitWith {
+if (_cellSize < CELL_MIN || _cellSize > CELL_MAX) exitWith {
     [false, LLSTRING(ReasonWorld), []]
 };
 
@@ -117,7 +117,7 @@ for "_i" from 0 to _length do {
     // _i is on the boundary between cells _i-1 and _i. The end cells own none.
     private _vertex = [];
 
-    if (_i > 0 && {_i < _length}) then {
+    if (_i > 0 && _i < _length) then {
         private _at = if (_east) then {
             _origin2D vectorAdd [_i * _cellSize, 0]
         } else {

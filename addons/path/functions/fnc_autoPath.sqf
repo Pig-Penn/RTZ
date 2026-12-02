@@ -45,7 +45,7 @@ params ["_path", "_target"];
 
 _path params ["", "", "_points", "", "_kind", "_head"];
 
-if (_kind == KIND_AIR || {_kind == KIND_BOAT}) exitWith {false};
+if (_kind == KIND_AIR || _kind == KIND_BOAT) exitWith {false};
 
 private _now = CBA_missionTime;
 

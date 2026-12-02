@@ -34,7 +34,7 @@ private _path = _paths select _pathIndex;
 _path params ["", "_hull", "_points"];
 
 private _count = count _points;
-if (_count == 0 || {_index >= _count}) exitWith {false};
+if (_count == 0 || _index >= _count) exitWith {false};
 
 private _keep = _index max 0;
 _points resize _keep;

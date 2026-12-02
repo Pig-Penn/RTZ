@@ -52,7 +52,7 @@ private _granted = [false, false, false];
 
     (_claim param [_forEachIndex, []]) params [["_by", objNull], ["_expires", 0]];
 
-    if (isNull _by || {_by isEqualTo _supply} || {!alive _by} || {_now >= _expires}) then {
+    if (isNull _by || _by isEqualTo _supply || {!alive _by} || _now >= _expires) then {
         _granted set [_forEachIndex, true];
     };
 } forEach _capabilities;

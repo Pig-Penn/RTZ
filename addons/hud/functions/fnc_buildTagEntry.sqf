@@ -67,7 +67,7 @@ private _segs = [];
 private _tacText = "";
 private _ammoFill = -1;   // -1: no bar (see the ammo block below)
 if (GVAR(tagShowRole)) then { _segs pushBack _role };
-if (GVAR(tagShowHealth) && { _hp < 100 }) then {
+if (GVAR(tagShowHealth) && _hp < 100) then {
     _segs pushBack format [LLSTRING(TagFieldHealth), _hp];
 };
 private _suppPct = round (_supp * 100);
@@ -76,10 +76,10 @@ if (_isLocal) then {
         _segs pushBack format [LLSTRING(TagFieldMorale),
             round (linearConversion [-1, 1, _morale, 0, 100, true])];
     };
-    if (GVAR(tagShowSuppression) && { _suppPct > 0 }) then {
+    if (GVAR(tagShowSuppression) && _suppPct > 0) then {
         _segs pushBack format [LLSTRING(TagFieldSuppression), _suppPct];
     };
-    if (GVAR(tagShowAmmo) && { _ammo >= 0 } && { _ammo != _ammoCap }) then {
+    if (GVAR(tagShowAmmo) && _ammo >= 0 && _ammo != _ammoCap) then {
         // "<current>/<capacity>"; capacity can be unknown (-1: no mag loaded, or
         // a pre-capacity server build) — degrade to the bare count, which needs
         // no localizing. A full magazine (_ammo == _ammoCap) is dropped
@@ -92,15 +92,15 @@ if (_isLocal) then {
     // than showing an arbitrary one. Unlike the text field above it does NOT
     // vanish at full: a gauge that disappears reads as broken, not as full.
     // Clamped because a chambered round can put a magazine one over capacity.
-    if (GVAR(tagShowAmmoBar) && { _ammoCap > 0 } && { _ammo >= 0 }) then {
+    if (GVAR(tagShowAmmoBar) && _ammoCap > 0 && _ammo >= 0) then {
         _ammoFill = (_ammo / _ammoCap) min 1;
     };
-    if (GVAR(tagShowCommand) && { _cmd != "" }) then { _segs pushBack _cmd };
+    if (GVAR(tagShowCommand) && _cmd != "") then { _segs pushBack _cmd };
     // Group-wide fact — leader's tag only, so a squad doesn't repeat the same
     // line on every member. Kept OUT of _segs: it is drawn as its own chunk in
     // COL_TACTIC, and that colour is what marks it as the tactic — it spends no
     // line width on a "TAC " prefix.
-    if (_isLdr && { GVAR(tagShowTactic) } && { _tactic != "" }) then {
+    if (_isLdr && GVAR(tagShowTactic) && _tactic != "") then {
         // A tactic mapped to "" (LAMBS' "None") drops the chunk entirely.
         _tacText = _labels getOrDefault [_tactic, _tactic];
     };
@@ -129,7 +129,7 @@ private _urgent = _downed || { FLAG_FLEEING in _flags } || { _statusToken in TAS
 // dismounted, not down or fleeing); that receiver also rebuilds the members when
 // they change. Urgent words never collapse. Compared on resolved labels, the same
 // rule FUNC(tagEntryTail) uses for its status-equals-tactic collapse.
-if (!_isLdr && { !_urgent } && { _status != "" } && { GVAR(tagShareGroupStatus) }) then {
+if (!_isLdr && !_urgent && _status != "" && GVAR(tagShareGroupStatus)) then {
     private _ref = GVAR(tagGroupRefs) get _grpId;
     if (isNil "_ref") exitWith {};
     _ref params ["_ldrTask", "_ldrTactic"];
@@ -146,11 +146,11 @@ private _statusCol = [_col, COL_BAD] select _urgent;
 // everything from here to the end of the line is the same job in both builders
 // (FUNC(tagEntryTail)).
 private _tagSize = GVAR(tagSize);
-// _status comes back OUT as well as in: the tail drops it when it merely repeats
-// the tactic (FUNC(tagEntryTail)), and the entry has to ship the string the
+// _shownStatus is _status as the tail returns it: it drops the word when it merely
+// repeats the tactic (FUNC(tagEntryTail)), and the entry has to ship the string the
 // widths were measured against, not the one passed in.
 ([_segs, _tacText, _status, _tagSize] call FUNC(tagEntryTail))
-    params ["_mainSep", "_tacticSep", "_status", "_wMainSep", "_wTacticSep", "_wStatus"];
+    params ["_mainSep", "_tacticSep", "_shownStatus", "_wMainSep", "_wTacticSep", "_wStatus"];
 
 // Threat icon (between the text and the flag icon) — LAMBS danger cause beats a
 // live attack target, same rule the dialog uses for its right-side indicator.
@@ -190,7 +190,7 @@ private _halfFull = (_wMainSep + _wTacticSep + _wStatus) / 2;   // text half-wid
 // read like a flag's cannot swallow a flag that is genuinely extra information.
 private _flagsText = (((_flags select { _x != _statusToken })
     apply { _labels getOrDefault [_x, _x] }) select { _x != "" }) joinString " · ";
-private _hasFlag   = GVAR(tagShowFlagIcon) && { _flagsText != "" };
+private _hasFlag   = GVAR(tagShowFlagIcon) && _flagsText != "";
 
 // Right-side layout (UI-x, from the unit's centre): threat icon, then flag icon,
 // then the ammo bar, each butting flush against the text or its predecessor with
@@ -239,15 +239,15 @@ private _hwLayout = [_halfFull, _cursor - _gap] select (_cursor > _left);
 // off, a flagged unit with every text field off has nothing to draw and used to
 // cost an empty drawIcon3D every frame. _mainSep / _tacticSep are empty exactly
 // when their own chunk is (FUNC(tagEntryTail)), so they stand in for them here.
-private _hasContent = _mainSep != "" || { _tacticSep != "" } || { _status != "" }
-    || { _hasFlag } || { _threatIcon != "" } || { _ammoFill >= 0 };
+private _hasContent = _mainSep != "" || _tacticSep != "" || _shownStatus != ""
+    || _hasFlag || _threatIcon != "" || _ammoFill >= 0;
 
 [
     _mainSep,
     _col select [0, 3],
     _tacticSep,
     (COL_TACTIC) select [0, 3],
-    _status,
+    _shownStatus,
     _statusCol select [0, 3],
     _flagsText,
     _threatIcon,

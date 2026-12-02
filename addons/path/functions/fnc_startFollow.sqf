@@ -75,7 +75,7 @@ params ["_unit", "_hull", "_points", "_kind", "_patrol", ["_facing", []]];
 if (isNull _unit || {!local _unit}) exitWith {};
 if (_points isEqualTo []) exitWith {};
 private _resolvedKind = [_hull] call FUNC(pathKind);
-if (_resolvedKind == KIND_NONE || {_resolvedKind != _kind} || {!local _hull}) exitWith {};
+if (_resolvedKind == KIND_NONE || _resolvedKind != _kind || {!local _hull}) exitWith {};
 private _driver = if (_kind == KIND_INFANTRY) then {_hull} else {driver _hull};
 if (_driver isNotEqualTo _unit) exitWith {};
 
@@ -181,7 +181,7 @@ private _arrival = switch (_kind) do {
 private _flight = [];
 private _cruise = 0;
 
-if (_kind == KIND_AIR || {_kind == KIND_BOAT}) then {
+if (_kind == KIND_AIR || _kind == KIND_BOAT) then {
     private _isNaval = _kind == KIND_BOAT;
     private _isHeli = !_isPlane && {!_isNaval};
 

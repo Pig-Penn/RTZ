@@ -1,4 +1,4 @@
-private _category = ELSTRING(main,DisplayName);
+private _keybindCategory = ELSTRING(main,DisplayName);
 
 // Drive the selected AI-driven land vehicles straight to the cursor — forward or
 // backward, chosen per vehicle by which side of it the cursor falls on. Shift + R
@@ -10,5 +10,5 @@ private _category = ELSTRING(main,DisplayName);
 // pass the key through whenever it declines to act (see fnc_orderSlide) —
 // including when nothing drivable is selected, which the old handler used to
 // swallow.
-[_category, QGVAR(slideToCursor), [LSTRING(DriveToCursor), LSTRING(DriveToCursor_Description)],
+[_keybindCategory, QGVAR(slideToCursor), [LSTRING(DriveToCursor), LSTRING(DriveToCursor_Description)],
     { call FUNC(orderSlide) }, {}, [0x13, [true, false, false]]] call CBA_fnc_addKeybind; // Default: Shift + R

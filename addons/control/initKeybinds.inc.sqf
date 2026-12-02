@@ -1,4 +1,4 @@
-private _category = ELSTRING(main,DisplayName);
+private _keybindCategory = ELSTRING(main,DisplayName);
 
 // Keyboard twin of the RTZ_Control > Reset context action. The handler guards
 // itself with CHECK_CURATOR_INPUT and returns false whenever it declines to act
@@ -12,5 +12,5 @@ private _category = ELSTRING(main,DisplayName);
 // Shift is what keeps it clear of the radio mods: ACRE and TFAR commonly sit on
 // plain grave for push-to-talk, and a swallowed PTT inside the Zeus interface
 // would be an unpleasant surprise mid-operation.
-[_category, QGVAR(resetSelected), [LSTRING(ResetSelected), LSTRING(ResetSelected_Description)],
+[_keybindCategory, QGVAR(resetSelected), [LSTRING(ResetSelected), LSTRING(ResetSelected_Description)],
     {call FUNC(resetSelected)}, {}, [0x29, [true, false, false]]] call CBA_fnc_addKeybind; // Default: Shift + `

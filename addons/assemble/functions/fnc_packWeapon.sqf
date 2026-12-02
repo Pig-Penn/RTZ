@@ -51,11 +51,11 @@ if (_tokens isEqualTo []) then {
 
 if (_tokens findIf {
     _x params ["_unit", "_token"];
-    !isNull _unit && {_token >= 0} && {([_unit] call EFUNC(common,errandToken)) != _token}
+    !isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) != _token}
 } != -1) exitWith {
     private _release = _tokens select {
         _x params ["_unit", "_token"];
-        !isNull _unit && {_token >= 0} && {([_unit] call EFUNC(common,errandToken)) == _token}
+        !isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) == _token}
     } apply {_x select 0};
     [_release] call EFUNC(common,clearErrand);
     SETPVAR(_weapon,GVAR(packing),nil);
@@ -102,13 +102,13 @@ private _fnc_directPack = {
 
     if (_tokens findIf {
         _x params ["_unit", "_token"];
-        !isNull _unit && {_token >= 0} && {([_unit] call EFUNC(common,errandToken)) != _token}
+        !isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) != _token}
     } != -1) exitWith {
         private _eh = _ctx param [3, -1];
         if (_eh >= 0) then {_gunner removeEventHandler ["WeaponDisassembled", _eh]};
         private _release = _tokens select {
             _x params ["_unit", "_token"];
-            !isNull _unit && {_token >= 0} && {([_unit] call EFUNC(common,errandToken)) == _token}
+            !isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) == _token}
         } apply {_x select 0};
         [_release] call EFUNC(common,clearErrand);
         _gunner setVariable [QGVAR(packCtx), nil];
@@ -140,7 +140,7 @@ private _fnc_directPack = {
     deleteVehicle _weapon;
 
     // A gunner who died inside the animation window gets no bag, drop it instead
-    if (alive _gunner && {_weaponBag != ""}) then {
+    if (alive _gunner && _weaponBag != "") then {
         _gunner addBackpackGlobal _weaponBag;
     } else {
         [_weaponBag, _position] call FUNC(dropBag);

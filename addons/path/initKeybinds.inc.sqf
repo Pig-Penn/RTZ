@@ -1,4 +1,4 @@
-private _category = ELSTRING(main,DisplayName);
+private _keybindCategory = ELSTRING(main,DisplayName);
 
 // One key both enters planning mode and executes what was drawn, which is the
 // gesture Wargame trains its users into and the reason the mode feels quick:
@@ -14,5 +14,5 @@ private _category = ELSTRING(main,DisplayName);
 // around it, so a default here would silently shadow whatever the curator
 // already uses. Wargame owns Tab because it owns the whole interface; RTZ is a
 // guest in ZEN's.
-[_category, QGVAR(togglePlanning), [LSTRING(TogglePlanning), LSTRING(TogglePlanning_Description)],
+[_keybindCategory, QGVAR(togglePlanning), [LSTRING(TogglePlanning), LSTRING(TogglePlanning_Description)],
     {call FUNC(togglePlanning)}, {}, [0, [false, false, false]]] call CBA_fnc_addKeybind; // Default: Unbound

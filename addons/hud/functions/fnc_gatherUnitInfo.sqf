@@ -114,7 +114,7 @@ if (_isLocal) then {
     // Current target — prefer the LAMBS-tracked target, fall back to the engine's.
     private _tgt = _dc param [3, objNull];
     if (!(_tgt isEqualType objNull) || { isNull _tgt }) then { _tgt = getAttackTarget _unit };
-    if (!isNull _tgt && { _tgt isNotEqualTo _unit }) then {
+    if (!isNull _tgt && _tgt isNotEqualTo _unit) then {
         // Same mission-long per-class cache as _role above — this used to be a
         // raw config read per targeting unit per tick.
         _tgtType = (_tgt call EFUNC(common,classInfo)) select 0;

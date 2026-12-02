@@ -72,5 +72,5 @@ private _loaded = _unit ammo _weapon;
 (magazinesAmmoFull _unit findIf {
     _x params ["_magazine", "_rounds", "_isLoaded"];
 
-    !_isLoaded && {_rounds > _loaded} && {_magazine in _compatible}
+    !_isLoaded && _rounds > _loaded && {_magazine in _compatible}
 }) > -1

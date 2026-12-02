@@ -76,7 +76,7 @@ private _pointBest = _pick2;
         };
     };
 
-    private _emphasised = _active || {GVAR(hovered) isEqualTo _unit};
+    private _emphasised = _active || GVAR(hovered) isEqualTo _unit;
     private _alpha = [ALPHA_IDLE, ALPHA_ACTIVE] select _emphasised;
     private _scale = [1, 1.35] select _emphasised;
     private _drawColor = [_color select 0, _color select 1, _color select 2, _alpha];

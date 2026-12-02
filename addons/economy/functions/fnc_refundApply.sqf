@@ -24,7 +24,7 @@
 params ["_curator", "_classes"];
 
 if (isNull _curator) exitWith {};
-if (!GVAR(enable) || {GVAR(deleteRefund) <= 0}) exitWith {};
+if (!GVAR(enable) || GVAR(deleteRefund) <= 0) exitWith {};
 
 private _refund = 0;
 {

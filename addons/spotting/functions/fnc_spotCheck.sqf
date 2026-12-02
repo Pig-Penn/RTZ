@@ -158,16 +158,12 @@ private _curators = allCurators select { !isNull _x };
 // count is real even with no curator resolved.
 private _dbg = GETMVAR(RTZ_debug,false);
 
-// One shared empty map / empty array for every "missing" fallback in this stage. SQF
-// evaluates getVariable / getOrDefault arguments EAGERLY, so spelling `createHashMap` or
-// `[]` inline allocated and immediately discarded one per call — on the array cases below
-// that is once per member and once per chevron, every tick, which is exactly the kind of
-// per-entity-per-tick allocation the rest of this component is written to avoid.
-// Safe to share because every use only ever READS the result (a getOrDefault, a count, a
-// values, an isNotEqualTo, or a verbatim ride along a network payload), so no caller can
-// write into either sentinel. Treat both as strictly read-only.
+// One shared empty map for every "missing" fallback in this stage. SQF evaluates
+// getVariable / getOrDefault arguments EAGERLY, so spelling `createHashMap` inline
+// allocated and immediately discarded one per call. Safe to share because every use only
+// ever READS the result, so treat it as strictly read-only. (The per-member empty-array
+// sentinel moved to FUNC(spotScore) with the scoring frames.)
 private _emptyMap = createHashMap;
-private _emptyArr = [];
 
 // ── Remote knowledge, merged once per tick ─────────────────────────────────
 // side → (entityNetId → [knowsAbout, repNetId, leaderNetId]), the best answer across

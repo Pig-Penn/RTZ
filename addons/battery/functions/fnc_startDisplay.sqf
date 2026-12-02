@@ -44,7 +44,7 @@ private _mapCtrl = _display displayCtrl IDC_RSCDISPLAYCURATOR_MAINMAP;
 
 if (isNull _mapCtrl) exitWith {};
 
-if (GVAR(enabled) && {GVAR(visible)}) then {
+if (GVAR(enabled) && GVAR(visible)) then {
     if (GVAR(mapEH) == -1) then {
         GVAR(mapEH) = _mapCtrl ctrlAddEventHandler ["Draw", {_this call FUNC(drawMap)}];
     };

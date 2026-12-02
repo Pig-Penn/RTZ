@@ -48,7 +48,7 @@
 
 params ["_unit", "_target", "_kind", "_class"];
 
-if (!alive _unit || {isNull _target} || {_class isEqualTo ""}) exitWith {};
+if (!alive _unit || {isNull _target} || _class isEqualTo "") exitWith {};
 
 private _isBody = _target isKindOf "CAManBase";
 

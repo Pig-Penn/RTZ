@@ -47,7 +47,7 @@ if (!_isLocal) exitWith { _tip + "\n" + LLSTRING(TipNotLocal) };
 _tip = _tip + "\n" + format [LLSTRING(TipState), [_state, "—"] select (_state == "")];
 _tip = _tip + "\n" + format [LLSTRING(TipTask),  [_task,  "—"] select (_task  == "")];
 
-if (_isLdr && { _tactic != "" }) then {
+if (_isLdr && _tactic != "") then {
     _tip = _tip + "   " + format [LLSTRING(TipTactic), _tactic];
 };
 

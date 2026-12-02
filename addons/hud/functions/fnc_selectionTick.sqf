@@ -59,7 +59,7 @@ if (isNull (findDisplay IDD_RSCDISPLAYCURATOR)) exitWith {
 };
 
 private _sel = EGVAR(core,selUnits);
-if (!GVAR(selRowsDirty) && {_sel isEqualTo _lastSel}) exitWith {};
+if (!GVAR(selRowsDirty) && _sel isEqualTo _lastSel) exitWith {};
 
 GVAR(selRowsDirty) = false;
 // Copied: the poll replaces this global wholesale rather than mutating it, but a

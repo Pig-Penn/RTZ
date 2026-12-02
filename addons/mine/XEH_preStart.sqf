@@ -23,7 +23,7 @@ private _cfgAmmo = configFile >> "CfgAmmo";
     {
         private _trigger = getText (_cfgAmmo >> getText (_cfgMagazines >> _x >> "ammo") >> "mineTrigger");
 
-        if (_trigger isNotEqualTo "" && {_trigger isNotEqualTo "RemoteTrigger"}) then {
+        if (_trigger isNotEqualTo "" && _trigger isNotEqualTo "RemoteTrigger") then {
             _muzzles set [toLowerANSI _x, _muzzle];
         };
     } forEach getArray (_cfgPut >> _muzzle >> "magazines");

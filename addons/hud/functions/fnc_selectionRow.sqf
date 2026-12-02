@@ -66,11 +66,11 @@ private _status = switch (true) do {
 
 private _dStr      = _dangerLabels param [(_dangerType + 2) max 0, ""];
 private _dangerSeg = _dStr;
-if (_dangerSeg != "" && { _dangerDist >= 0 }) then {
+if (_dangerSeg != "" && _dangerDist >= 0) then {
     _dangerSeg = _dangerSeg + " " + format [LLSTRING(LabelRange), _dangerDist];
 };
 private _extraSeg = _dangerSeg;
-if (_extraSeg == "" && { _tgtType != "" }) then {
+if (_extraSeg == "" && _tgtType != "") then {
     _extraSeg = format [LLSTRING(LabelTarget), _tgtType];
 };
 
@@ -94,8 +94,8 @@ private _color = switch (true) do {
         || { FLAG_MOVE_OFF in _flags }
         || { FLAG_FORCED in _flags }): { COL_WARN };
     case (_moralePct <= 25
-        || { _suppPct >= 60 }
-        || { _hp <= 65 }):             { COL_WARN };
+        || _suppPct >= 60
+        || _hp <= 65):             { COL_WARN };
     default                            { COL_NORMAL };
 };
 

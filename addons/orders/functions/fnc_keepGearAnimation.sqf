@@ -91,7 +91,7 @@ GVAR(gearPfh) = [{
         [QGVAR(gearAnimStart), [_actor], _actor] call CBA_fnc_targetEvent;
     };
 
-    if (!alive _actor || {_started && {!_open}} || {CBA_missionTime > _deadline}) exitWith {
+    if (!alive _actor || {_started && {!_open}} || CBA_missionTime > _deadline) exitWith {
         [_pfhId] call CBA_fnc_removePerFrameHandler;
 
         // Only if a session was actually opened. A grace that expires without the

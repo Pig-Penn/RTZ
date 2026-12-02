@@ -43,7 +43,7 @@ if (isServer) then {
             {_x call FUNC(initCurator)} forEach allCurators;
         };
 
-        if (isServer && {GVAR(enable)} && {GVAR(income) > 0}) then {
+        if (isServer && GVAR(enable) && GVAR(income) > 0) then {
             (_this select 0) params ["_nextIncomeRun"];
 
             if (CBA_missionTime >= _nextIncomeRun) then {

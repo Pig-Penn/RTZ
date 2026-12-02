@@ -190,7 +190,7 @@ if (!isServer) exitWith {};
     // behind it. Consumed here, before the scan, so an event arriving mid-scan is not
     // swallowed — the worst case is one redundant pass.
     private _dirty = GVAR(rcDirty);
-    if (!_dirty && {CBA_missionTime < _nextRun}) exitWith {};
+    if (!_dirty && CBA_missionTime < _nextRun) exitWith {};
     GVAR(rcDirty) = false;
     (_this select 0) set [1, CBA_missionTime + ((GETGVAR(rcCheckInterval,30)) max RC_CHECK_TICK)];
 

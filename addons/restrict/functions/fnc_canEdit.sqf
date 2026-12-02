@@ -41,7 +41,7 @@
 
 params [["_scope", -1, [0]]];
 
-if (_scope < 0 || {_scope >= SCOPE_COUNT}) exitWith {true};
+if (_scope < 0 || _scope >= SCOPE_COUNT) exitWith {true};
 
 if (!GVAR(enabled)) exitWith {true};
 

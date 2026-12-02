@@ -131,7 +131,7 @@ if (_current isEqualTo "") then {
     // rules and the cooldown in front of it. Wargame does the same split.
     _record set [FOLLOW_HIT_EH, _unit addEventHandler ["Hit", {
         params ["_unit", "", "", "_instigator"];
-        if (isNull _instigator || {_instigator isEqualTo _unit}) exitWith {};
+        if (isNull _instigator || _instigator isEqualTo _unit) exitWith {};
         if (_unit distance _instigator > ENGAGE_HIT_RANGE) exitWith {};
         _unit setVariable [QGVAR(threat), _instigator];
     }]];

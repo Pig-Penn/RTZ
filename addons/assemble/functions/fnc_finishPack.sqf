@@ -31,7 +31,7 @@ params ["_gunner", "_assistant", ["_weapon", objNull], ["_tokens", []]];
 private _release = [];
 {
     _x params ["_unit", "_token"];
-    if (!isNull _unit && {_token >= 0} && {([_unit] call EFUNC(common,errandToken)) == _token}) then {
+    if (!isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) == _token}) then {
         _release pushBack _unit;
     };
 } forEach _tokens;
@@ -51,5 +51,5 @@ private _group = group _gunner;
 private _staticList = _group getVariable ["lambs_main_staticWeaponList", []];
 
 if (_staticList isNotEqualTo []) then {
-    _group setVariable ["lambs_main_staticWeaponList", _staticList select {!isNull _x && {_x != _weapon}}, true];
+    _group setVariable ["lambs_main_staticWeaponList", _staticList select {!isNull _x && _x != _weapon}, true];
 };

@@ -1,4 +1,4 @@
-private _category = ELSTRING(main,DisplayName);
+private _keybindCategory = ELSTRING(main,DisplayName);
 
 // One key both opens the placement session and commits it, which is the gesture
 // that makes the mode quick to use — tap, arrange, tap — and the same one
@@ -20,5 +20,5 @@ private _category = ELSTRING(main,DisplayName);
 // it declines to act — Zeus closed, search box focused, nothing selected — so
 // the key passes through instead of being swallowed, matching rtz_orders,
 // rtz_path and rtz_slide.
-[_category, QGVAR(togglePlacement), [LSTRING(TogglePlacement), LSTRING(TogglePlacement_Description)],
+[_keybindCategory, QGVAR(togglePlacement), [LSTRING(TogglePlacement), LSTRING(TogglePlacement_Description)],
     {call FUNC(togglePlacement)}, {}, [0x14, [true, false, false]]] call CBA_fnc_addKeybind; // Default: Shift + T

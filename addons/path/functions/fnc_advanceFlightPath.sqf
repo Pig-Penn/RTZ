@@ -34,7 +34,7 @@ private _skips = 0;
 private _along = 0;
 
 while {
-    _index < count _points && {_skips < _maxSkip} && {
+    _index < count _points && _skips < _maxSkip && {
         private _offset = (_points select _index) vectorDiff _last;
         _along = _cursor;
         if (_lengthSqr > 0) then {

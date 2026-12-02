@@ -28,7 +28,7 @@ private _hadTarget = !isNull (_record select FOLLOW_TARGET);
 // setPuppet removes them here, but only changes AI/animation while still local.
 [_record, ""] call FUNC(setPuppet);
 
-if ((_kind == KIND_AIR || {_kind == KIND_BOAT}) && {!isNull _hull} && {local _hull}) then {
+if ((_kind == KIND_AIR || _kind == KIND_BOAT) && {!isNull _hull} && {local _hull}) then {
     if ((_record select FOLLOW_FLIGHT) isEqualTo []) then {
         // This cap was applied at start, even if the deferred launch never ran.
         _hull limitSpeed SPEED_UNLIMITED;
@@ -45,7 +45,7 @@ if ((_kind == KIND_AIR || {_kind == KIND_BOAT}) && {!isNull _hull} && {local _hu
             };
             _hull flyInHeight _alt;
 
-            if (_completed && {_isHeli} && {!_patrol}) then {
+            if (_completed && _isHeli && {!_patrol}) then {
                 if (_alt <= FLIGHT_LAND_ALT) then {
                     _hull land "LAND";
                 } else {

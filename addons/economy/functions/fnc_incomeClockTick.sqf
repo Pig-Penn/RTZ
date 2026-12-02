@@ -62,8 +62,8 @@ if (isNull _logic) exitWith {};
 if (
     !GVAR(incomeClock)
     || {!GVAR(enable)}
-    || {GVAR(income) <= 0}
-    || {GVAR(nextIncome) < 0}
+    || GVAR(income) <= 0
+    || GVAR(nextIncome) < 0
     || {([] call BIS_fnc_missionTimeLeft) >= 0}
 ) exitWith {
     // Once, on the tick that releases: drop the tint and stop renewing the lease.

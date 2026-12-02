@@ -27,7 +27,7 @@
 
 GVAR(officerCache) params ["_frame", "_objects", "_officers"];
 
-if (_frame isEqualTo diag_frameNo && {_objects isEqualTo _this}) exitWith {_officers};
+if (_frame isEqualTo diag_frameNo && _objects isEqualTo _this) exitWith {_officers};
 
 _officers = ([_this] call EFUNC(common,collectUnits)) select {
     alive _x && {[_x] call FUNC(isOfficer)}

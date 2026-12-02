@@ -64,7 +64,7 @@ if (_tokens isEqualTo []) then {
 private _fnc_tokensCurrent = {
     _this findIf {
         _x params ["_unit", "_token"];
-        !isNull _unit && {_token >= 0} && {([_unit] call EFUNC(common,errandToken)) != _token}
+        !isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) != _token}
     } == -1
 };
 
@@ -73,7 +73,7 @@ private _fnc_tokensCurrent = {
 if !(_tokens call _fnc_tokensCurrent) exitWith {
     private _release = _tokens select {
         _x params ["_unit", "_token"];
-        !isNull _unit && {_token >= 0} && {([_unit] call EFUNC(common,errandToken)) == _token}
+        !isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) == _token}
     } apply {_x select 0};
     [_release] call EFUNC(common,clearErrand);
     SETPVAR(_gunner,GVAR(assembling),nil);
@@ -125,13 +125,13 @@ private _fnc_directBuild = {
 
     if (_tokens findIf {
         _x params ["_unit", "_token"];
-        !isNull _unit && {_token >= 0} && {([_unit] call EFUNC(common,errandToken)) != _token}
+        !isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) != _token}
     } != -1) exitWith {
         private _eh = _ctx param [4, -1];
         if (_eh >= 0) then {_gunner removeEventHandler ["WeaponAssembled", _eh]};
         private _release = _tokens select {
             _x params ["_unit", "_token"];
-            !isNull _unit && {_token >= 0} && {([_unit] call EFUNC(common,errandToken)) == _token}
+            !isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) == _token}
         } apply {_x select 0};
         [_release] call EFUNC(common,clearErrand);
         _gunner setVariable [QGVAR(buildCtx), nil];

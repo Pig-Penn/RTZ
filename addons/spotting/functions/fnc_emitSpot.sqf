@@ -77,7 +77,7 @@ if (_draw) then {
         [QGVAR(spotLost), [_prev select 0], _prev select 1] call CBA_fnc_targetEvent;
     };
 
-    if (_force || { _isNew } || { _newRecipient } || { (_prev select 2) isNotEqualTo _sig }) then {
+    if (_force || _isNew || _newRecipient || { (_prev select 2) isNotEqualTo _sig }) then {
         [QGVAR(spotDetected), _payload, _player] call CBA_fnc_targetEvent;
     };
 

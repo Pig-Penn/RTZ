@@ -92,7 +92,7 @@ if (!isNull _weapon) then {
 private _release = [];
 {
     _x params ["_unit", "_token"];
-    if (!isNull _unit && {_token >= 0} && {([_unit] call EFUNC(common,errandToken)) == _token}) then {
+    if (!isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) == _token}) then {
         _release pushBack _unit;
     };
 } forEach _tokens;
