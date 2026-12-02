@@ -45,14 +45,21 @@ for "_i" from (count GVAR(holds)) - 1 to 0 step -1 do {
             && {group _unit isEqualTo _group}
             && {([_unit] call EFUNC(common,errandToken)) == _token};
 
-        // Still ours but off his slot: LAMBS or a plain doMove has him. The stance
-        // and watch this component set would otherwise stay locked on him for the
-        // rest of the mission, so those are handed back — but no doFollow, which
-        // would cut across whatever is moving him.
         if (_ours && {(_unit distance2D _slot) >= LEAVE_DISTANCE}) then {
+            _ours = false;
+        };
+
+        // Leaving the hold for any reason hands back the stance and watch this
+        // component set. setUnitPos is a hard lock that no errand's setUnitPosWeak
+        // or clearErrand can override, and a doWatch survives doFollow, so without
+        // this a man taken by another errand stays locked in his cover stance,
+        // staring at the old watch point, for the rest of the mission. Neither
+        // command cuts movement, and there is no doFollow here, so a newer order
+        // keeps him. A newer cover hold on the same man replaces this entry in
+        // FUNC(settleCover) before it can be dropped, so it is never undone here.
+        if (!_ours && {alive _unit} && {local _unit} && {!isPlayer _unit}) then {
             _unit doWatch objNull;
             _unit setUnitPos "AUTO";
-            _ours = false;
         };
 
         _ours
