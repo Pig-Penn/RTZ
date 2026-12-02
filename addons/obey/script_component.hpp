@@ -35,3 +35,9 @@
 #define COLOR_OBEY_ON [0.3, 0.8, 1, 1]
 #define COLOR_OBEY_OFF [1, 1, 1, 1]
 #define HINT_DURATION 3
+
+// Seconds between FUNC(sweep) passes, which bring men who join a Tight Control
+// squad under it and release men who leave. Runs only while this machine owns a
+// Tight Control unit. Joining a squad is a rare, slow event, so a few seconds'
+// lag is invisible and the pass costs a handful of variable reads.
+#define OBEY_SWEEP_INTERVAL 5

@@ -327,11 +327,15 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] A squad already in COMBAT drops to AWARE when toggled on
 - [ ] Toggle off restores the prior AI (a man with `COVER` disabled by the mission
       maker keeps it disabled)
-- [ ] Shift+G and the context entry agree; the label reads On/Off by any-off-wins
+- [ ] Shift+G and the context entry agree; the label reads Enable/Release by any-off-wins
       on a mixed selection; a vehicle selection toggles its crew's whole squad
 - [ ] Ownership transfer (curator disconnects, Take Ownership, remote-control
       rebuild): the units stay under Tight Control on the new owner
-- [ ] Reset on a Tight Control squad: normal AI comes back, the menu says "On" again
+- [ ] Reset on a Tight Control squad: normal AI comes back, the menu offers "Enable" again
+- [ ] A man joined (ZEN/editor join) to a Tight Control squad is brought under it
+      within ~5 s; a man moved out of one gets his AI back within ~5 s
+- [ ] After releasing every Tight Control squad, `rtz_obey_sweepPFH` reads -1 on
+      each machine that owned some (the sweep stopped itself)
 - [ ] Dismount lock + Tight Control, released in either order: LAMBS stays off
       until both are released, then comes back
 - [ ] Surrender then stand down a Tight Control man: he is under Tight Control again

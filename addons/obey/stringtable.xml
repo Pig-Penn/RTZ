@@ -2,10 +2,10 @@
 <Project name="RTZ">
     <Package name="Obey">
         <Key ID="STR_RTZ_Obey_ActionOff">
-            <English>Tight Control: Off</English>
+            <English>Release Tight Control</English>
         </Key>
         <Key ID="STR_RTZ_Obey_ActionOn">
-            <English>Tight Control: On</English>
+            <English>Enable Tight Control</English>
         </Key>
         <Key ID="STR_RTZ_Obey_Enabled">
             <English>Enable Tight Control</English>

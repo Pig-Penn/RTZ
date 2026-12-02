@@ -31,14 +31,26 @@ if (_units isEqualTo []) exitWith { false };
 
 private _newOn = (_units findIf { !(_x getVariable [QGVAR(on), false]) }) != -1;
 
+// The squad-level marker FUNC(sweep) reads to bring in men who join later.
+// Public, so the owner of every member sees it. FUNC(apply) never reads it, and
+// the sweep only uses it to ADD men, so it does not matter whether it or the
+// event reaches a remote owner first.
+private _grps = [];
+{ _grps pushBackUnique group _x } forEach _units;
+{
+    if (_newOn) then {
+        _x setVariable [QGVAR(groupOn), true, true];
+    } else {
+        _x setVariable [QGVAR(groupOn), nil, true];
+    };
+} forEach _grps;
+
 [QGVAR(apply), [_units, _newOn], _units] call CBA_fnc_targetEvent;
 
 // One icon per entity: a crew's icons would all stack on the vehicle.
 private _color = [COLOR_OBEY_OFF, COLOR_OBEY_ON] select _newOn;
 private _drawn = [];
-private _grps = [];
 {
-    _grps pushBackUnique group _x;
     private _veh = vehicle _x;
     if !(_veh in _drawn) then {
         _drawn pushBack _veh;

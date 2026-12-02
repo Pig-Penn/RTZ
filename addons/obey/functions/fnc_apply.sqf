@@ -21,7 +21,14 @@
  * there; a soft read, no dependency) and only clears the flag when the other holds no claim, so a flag set by
  * the mission maker is never claimed and never cleared. The group-level
  * lambs_danger_disableGroupAI (flanking, assaults, group tactics) is claimed the
- * same way and released when the last Tight Control member leaves.
+ * same way. It is released only by a squad-level release (the toggle, Reset),
+ * never because one leaver walked away: deciding "last member out" from here
+ * would read other machines' members, whose markers may not have arrived yet.
+ *
+ * Every unit turned on here is registered with this machine's FUNC(sweep), which
+ * picks up men who join a Tight Control squad later and releases men who leave it.
+ * FUNC(apply) may be handed units by a sweep on this machine, so it never relies
+ * on anything a remote machine has to deliver first.
  *
  * A group in COMBAT is set back to AWARE on entry: with AUTOCOMBAT off nothing
  * else would lift it, and COMBAT is the slow bounding pace the mode exists to
@@ -32,6 +39,7 @@
  * 0: Units (non-local entries skipped) <ARRAY>
  * 1: Tight Control on <BOOL>
  * 2: Force re-apply to a unit already on (locality change, stand-down) <BOOL> (default: false)
+ * 3: Release the group-level LAMBS claim too (squad release; false for one leaver) <BOOL> (default: true)
  *
  * Return Value:
  * None
@@ -42,7 +50,7 @@
  * Public: No
  */
 
-params ["_units", "_on", ["_force", false]];
+params ["_units", "_on", ["_force", false], ["_releaseGroup", true]];
 
 private _features = OBEY_FEATURES;
 
@@ -87,6 +95,12 @@ private _features = OBEY_FEATURES;
         };
 
         SETPVAR(_unit,GVAR(on),true);
+
+        // Keyed by netId (HashMaps take no objects); the group is the one he was
+        // put under Tight Control in, which is how the sweep spots a leaver.
+        GVAR(units) set [netId _unit, [_unit, _grp]];
+        if (!isNull _grp) then { GVAR(groups) pushBackUnique _grp };
+        call FUNC(startSweep);
     } else {
         if (!_isOn) then { continue };
 
@@ -105,10 +119,12 @@ private _features = OBEY_FEATURES;
         SETPVAR(_unit,GVAR(on),nil);
         SETPVAR(_unit,GVAR(prior),nil);
 
+        GVAR(units) deleteAt (netId _unit);
+
         if (
-            !isNull _grp
+            _releaseGroup
+            && { !isNull _grp }
             && { _grp getVariable [QGVAR(lambsGroupTag), false] }
-            && { (units _grp) findIf { _x getVariable [QGVAR(on), false] } == -1 }
         ) then {
             SETPVAR(_grp,GVAR(lambsGroupTag),nil);
             SETPVAR(_grp,lambs_danger_disableGroupAI,nil);
