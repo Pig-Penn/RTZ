@@ -188,7 +188,8 @@ private _curSide = side player;
     // time; dropped onto the text's centre line by ICON_BASELINE like the unit
     // tags' icon chain.
     private _glyphs = _entry select 12;
-    if (_glyphs isNotEqualTo []) then {
+    // Same zero guard as the lift above: CTX_ASPECT may be 0 (script_macros_core.hpp).
+    if (_glyphs isNotEqualTo [] && {abs _perMetreUp > 1e-6}) then {
         private _drop = _camUp vectorMultiply ((_size * ICON_BASELINE) / _perMetreUp);
         private _px   = _size * ICON_DRAW;
         {

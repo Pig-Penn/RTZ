@@ -254,7 +254,10 @@ GVAR(remoteKeys)  = createHashMap;
 
         // Disconnected players and ex-curators can't receive targetEvents — drop
         // them here so a vanished watcher can never null-error the send below.
-        if (isNull _player || {isNull (getAssignedCuratorLogic _player)}) then {
+        // isPlayer, not isNull: a departed curator's body can stay in its slot as
+        // a server-local non-player that keeps its curator logic, and on a listen
+        // server its feed would then land on the host (docs/Gotchas.md §5).
+        if (!isPlayer _player || {isNull (getAssignedCuratorLogic _player)}) then {
             _stale pushBack _pk;
             continue;
         };
@@ -324,7 +327,7 @@ GVAR(remoteKeys)  = createHashMap;
                             if (_veh in _seen) then { continue };
                             _seen pushBack _veh;
                             _srcHulls pushBack [_x, _veh, _detailed, netId _x];
-                        } forEach _hulls;
+                        } forEach (_hulls select [0, SEL_MAX_HULLS]);
                     };
                     _srcHulls
                 };
