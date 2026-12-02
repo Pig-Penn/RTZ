@@ -100,7 +100,7 @@
     "moduleordnancehowitzer_f", "moduleordnancemortar_f", "moduleordnancerocket_f", \
     "zen_modules_modulemakeinvincible", \
     "zen_modules_moduleambientflyby", \
-    "moduleFlareGreen_F", "moduleFlareGreen_Illumination_F", "moduleFlareRed_F", "moduleFlareRed_Illumination_F", "moduleFlareYellow_F", "moduleFlareYellow_Illumination_F", "moduleFlareWhite_F", "moduleFlareWhite_Illumination_F" \
+    "moduleflaregreen_f", "moduleflaregreen_illumination_f", "moduleflarered_f", "moduleflarered_illumination_f", "moduleflareyellow_f", "moduleflareyellow_illumination_f", "moduleflarewhite_f", "moduleflarewhite_illumination_f" \
 ]
 
 // Cost category indices, order matches the base cost array in fnc_registerCosts

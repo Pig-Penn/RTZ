@@ -35,6 +35,9 @@ params ["", "_classes"];
 // Read once rather than per class: this walks every CfgVehicles class.
 private _hide = GVAR(cleanModuleTree);
 private _costFree = !GVAR(enable);
+// Built once here: the macro is an array literal, which would otherwise be rebuilt
+// for every class tested.
+private _hiddenModules = HIDDEN_MODULES;
 
 // if/then/else rather than exitWith: exitWith inside an apply block yields no
 // value at all, leaving a nil element the engine then ignores. Same family as
@@ -46,7 +49,7 @@ private _costFree = !GVAR(enable);
 _classes apply {
     private _class = _x;
 
-    if (_hide && {(toLowerANSI _class) in HIDDEN_MODULES}) then {
+    if (_hide && {(toLowerANSI _class) in _hiddenModules}) then {
         [false, 0]
     } else {
         [true, if (_costFree) then {0} else {(_class call FUNC(getCost)) / POINTS_MAX}]

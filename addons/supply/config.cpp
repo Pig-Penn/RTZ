@@ -12,7 +12,7 @@ class CfgPatches {
         // engine's own postInit. requiredAddons is what guarantees it runs first.
         // (This named rtz_hud, which is not in the list below and does not own
         // the engine — see script_component.hpp.)
-        requiredAddons[] = {"rtz_main", "rtz_common", "rtz_core", "zen_context_menu"};
+        requiredAddons[] = {"rtz_main", "rtz_common", "rtz_core", "zen_common", "zen_context_menu"};
         author = "Maxim";
         authors[] = {"Maxim"};
         url = "";

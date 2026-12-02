@@ -21,6 +21,14 @@ if (isServer) then {
 };
 
 ["CBA_settingsInitialized", {
+    // Once on clients too. CuratorObjectRegistered fills the create trees as the
+    // interface opens, and may fire before ZEN's display-loaded event below, so a
+    // client relying on that alone could open Zeus the first time with no RTZ cost
+    // table. Idempotent, and the display hook still catches modules made later.
+    if (!isServer) then {
+        {_x call FUNC(initCurator)} forEach allCurators;
+    };
+
     // Curator modules can be created mid-mission (e.g. ZEN's Add Zeus module),
     // so the income tick doubles as lazy detection of new modules. The PFH
     // fires every TICK_INTERVAL regardless, and the income payout itself
