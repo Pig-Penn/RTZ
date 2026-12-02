@@ -34,6 +34,9 @@ params ["_objects", "_hoveredEntity"];
 private _groups = [_objects, _hoveredEntity] call FUNC(collectLootGroups);
 if (_groups isEqualTo []) exitWith {};
 
-[QGVAR(loot), [_groups]] call CBA_fnc_serverEvent;
+// To every machine that owns one of the groups, not the server: a curator's spawned
+// units are local to that curator's client, and FUNC(lootSquads) keeps only local
+// units, so a server-only receiver silently dropped every remote curator's squads.
+[QGVAR(loot), [_groups], _groups] call CBA_fnc_targetEvent;
 
 [LLSTRING(Looting), count _groups] call EFUNC(common,showCountMessage);

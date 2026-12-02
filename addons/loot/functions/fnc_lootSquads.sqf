@@ -7,7 +7,8 @@
  * the moment each one arrives.
  *
  * doMove, the engine take actions and the inventory commands must all run where the
- * units are local - the server, for the Zeus AI this targets - so non-local units are
+ * units are local - usually the ordering curator's client, which spawned them - so
+ * this runs on every machine the order is targeted at and non-local units are
  * dropped here. The walk itself is the shared EFUNC(common,approach) engine:
  * unscheduled, with a distance-scaled timeout, so nothing pathfinds forever into an
  * unreachable target and the errand always resolves through FUNC(clearErrand).
@@ -68,7 +69,7 @@ private _batches = [];
     private _group = _x;
 
     if (!isNull _group) then {
-        // Dismounted, live, server-local AI
+        // Dismounted, live AI local to this machine
         private _units = (units _group) select {
             alive _x && {!isPlayer _x} && {local _x} && {isNull objectParent _x}
             && {lifeState _x isNotEqualTo "INCAPACITATED"}
