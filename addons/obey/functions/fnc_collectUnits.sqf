@@ -3,8 +3,9 @@
  * Author: Maxim
  * Resolves a Zeus selection to the AI men Tight Control acts on. The order is
  * per SQUAD: a selected man or vehicle contributes every member of its group(s),
- * and a group picked in the tree contributes itself. Vehicle crews are included —
- * a driver who will not peel off to chase is as much the point as a rifleman.
+ * and a group picked in the tree contributes itself. Vehicle crews are included,
+ * so a driver does not peel off to chase (whether gunners still get targets with
+ * TARGET off is on the docs/Testing.md checklist).
  *
  * Dropped: players, the dead, and captives. A surrendered man is held by
  * rtz_captive's own disableAI set, and releasing Tight Control on him would

@@ -318,6 +318,10 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
       where it stands and does not leave formation to chase (`disableAI "TARGET"`
       with `AUTOTARGET` left on). If it stops firing, drop `TARGET` from
       `OBEY_FEATURES` in `obey/script_component.hpp`
+- [ ] A crewed vehicle under Tight Control still engages (commander-to-gunner
+      target assignment may run through `TARGET`), and an RTZ Attack order on a
+      Tight Control squad still closes and engages. If either fails, skip `TARGET`
+      for mounted men or drop it
 - [ ] Under fire: no going prone, no cover hunting, no switch to COMBAT pace, no
       LAMBS flanking/assault; a Zeus waypoint is obeyed at once
 - [ ] A squad already in COMBAT drops to AWARE when toggled on

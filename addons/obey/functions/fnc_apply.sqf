@@ -18,7 +18,7 @@
  *
  * LAMBS: lambs_danger_disableAI is shared with rtz_control's dismount lock. Each
  * side tags its own claim (QGVAR(lambsTag) here, rtz_control_dismountLambsTag
- * there) and only clears the flag when the other holds no claim, so a flag set by
+ * there; a soft read, no dependency) and only clears the flag when the other holds no claim, so a flag set by
  * the mission maker is never claimed and never cleared. The group-level
  * lambs_danger_disableGroupAI (flanking, assaults, group tactics) is claimed the
  * same way and released when the last Tight Control member leaves.
@@ -67,7 +67,7 @@ private _features = OBEY_FEATURES;
 
         if (
             !(_unit getVariable ["lambs_danger_disableAI", false])
-            || { _unit getVariable ["rtz_control_dismountLambsTag", false] }
+            || { _unit getVariable [QEGVAR(control,dismountLambsTag), false] }
         ) then {
             SETPVAR(_unit,lambs_danger_disableAI,true);
             SETPVAR(_unit,GVAR(lambsTag),true);
@@ -79,7 +79,10 @@ private _features = OBEY_FEATURES;
                 SETPVAR(_grp,GVAR(lambsGroupTag),true);
             };
             if (local _grp && { behaviour _unit == "COMBAT" }) then {
-                _grp setBehaviour "AWARE";
+                // Strong: plain setBehaviour sets the group's mode but leaves each
+                // man's own COMBAT in place, and with AUTOCOMBAT off nothing else
+                // would lift it.
+                _grp setBehaviourStrong "AWARE";
             };
         };
 
@@ -94,7 +97,7 @@ private _features = OBEY_FEATURES;
 
         if (_unit getVariable [QGVAR(lambsTag), false]) then {
             SETPVAR(_unit,GVAR(lambsTag),nil);
-            if !(_unit getVariable ["rtz_control_dismountLambsTag", false]) then {
+            if !(_unit getVariable [QEGVAR(control,dismountLambsTag), false]) then {
                 SETPVAR(_unit,lambs_danger_disableAI,nil);
             };
         };

@@ -73,6 +73,8 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
 
 - A unit that **joins** a Tight Control squad later is not put under it, and one that
   leaves keeps it; re-toggle the squad. Group `UnitJoined`/`UnitLeft` handlers would fix it.
+- A squad whose men are split across two owners can leave `lambs_danger_disableGroupAI`
+  set on release: each machine still sees the other's men as on when it checks.
 - No **fleeing** suppression: `allowFleeing` has no getter, so the prior value could
   not be restored on release.
 - No tag icon showing which squads are under it, and no Hold Ground / Defensive
