@@ -69,9 +69,9 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
 - **Pack with the lead transferred** (`assemble/fnc_packWeapon`): the same missing
   `local` guard that `buildWeapon` now has.
 
-### Tight Control gaps (`obey`, v1)
+### Discipline gaps (`discipline`, v1)
 
-- A man who joins a Tight Control squad from **another machine** than the one owning
+- A man who joins a Disciplined squad from **another machine** than the one owning
   the squad's men is only picked up if his own machine already swept that squad;
   re-toggle the squad.
 - No **fleeing** suppression: `allowFleeing` has no getter, so the prior value could

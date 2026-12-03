@@ -12,11 +12,11 @@
  * None
  *
  * Example:
- * call rtz_obey_fnc_startSweep
+ * call rtz_discipline_fnc_startSweep
  *
  * Public: No
  */
 
 if (GVAR(sweepPFH) != -1) exitWith {};
 
-GVAR(sweepPFH) = [LINKFUNC(sweep), OBEY_SWEEP_INTERVAL] call CBA_fnc_addPerFrameHandler;
+GVAR(sweepPFH) = [LINKFUNC(sweep), DISCIPLINE_SWEEP_INTERVAL] call CBA_fnc_addPerFrameHandler;

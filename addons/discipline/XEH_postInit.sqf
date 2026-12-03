@@ -8,7 +8,7 @@
 [QGVAR(apply), LINKFUNC(apply)] call CBA_fnc_addEventHandler;
 
 // disableAI is stored per machine and does not travel with the unit, so whoever
-// gains a Tight Control unit re-applies it (same reasoning, and the same class
+// gains a Disciplined unit re-applies it (same reasoning, and the same class
 // handler, as rtz_captive's surrender). A class handler because a per-unit
 // "Local" handler exists only on the machine that just LOST the unit. Fires on
 // ownership transitions only, never on a clock.

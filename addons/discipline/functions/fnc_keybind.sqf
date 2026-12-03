@@ -1,7 +1,7 @@
 #include "script_component.hpp"
 /*
  * Author: Maxim
- * Keybind handler: toggles Tight Control on the curator's current selection.
+ * Keybind handler: toggles Discipline on the curator's current selection.
  *
  * Arguments:
  * None
@@ -10,7 +10,7 @@
  * Press was handled (consumed) <BOOL>
  *
  * Example:
- * call rtz_obey_fnc_keybind
+ * call rtz_discipline_fnc_keybind
  *
  * Public: No
  */

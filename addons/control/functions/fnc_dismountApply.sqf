@@ -52,8 +52,8 @@ if (_allow) exitWith {
     // Release: untag only the occupants this system tagged.
     {
         if (_x getVariable [QGVAR(dismountLambsTag), false]) then {
-            // rtz_obey's Tight Control may hold its own claim on the same flag.
-            if !(_x getVariable [QEGVAR(obey,lambsTag), false]) then {
+            // Discipline (rtz_discipline) may hold its own claim on the same flag.
+            if !(_x getVariable [QEGVAR(discipline,lambsTag), false]) then {
                 SETPVAR(_x,lambs_danger_disableAI,false);
             };
             SETPVAR(_x,GVAR(dismountLambsTag),false);
@@ -61,13 +61,13 @@ if (_allow) exitWith {
     } forEach (crew _veh);
 };
 
-// A flag rtz_obey's Tight Control set is claimed as well, so releasing Tight
-// Control first does not clear it under a still-locked vehicle. Soft read: the
-// variable is simply absent when rtz_obey is not loaded.
+// A flag Discipline (rtz_discipline) set is claimed as well, so releasing
+// Discipline first does not clear it under a still-locked vehicle. Soft read: the
+// variable is simply absent when rtz_discipline is not loaded.
 {
     if (
         !(_x getVariable ["lambs_danger_disableAI", false])
-        || { _x getVariable [QEGVAR(obey,lambsTag), false] }
+        || { _x getVariable [QEGVAR(discipline,lambsTag), false] }
     ) then {
         SETPVAR(_x,lambs_danger_disableAI,true);
         SETPVAR(_x,GVAR(dismountLambsTag),true);
@@ -93,7 +93,7 @@ _veh addEventHandler ["GetIn", {
     if (_veh getVariable [QGVAR(dismountAllowed), true]) exitWith {};
     if (
         _unit getVariable ["lambs_danger_disableAI", false]
-        && { !(_unit getVariable [QEGVAR(obey,lambsTag), false]) }
+        && { !(_unit getVariable [QEGVAR(discipline,lambsTag), false]) }
     ) exitWith {};
     SETPVAR(_unit,lambs_danger_disableAI,true);
     SETPVAR(_unit,GVAR(dismountLambsTag),true);
@@ -102,7 +102,7 @@ _veh addEventHandler ["GetIn", {
 _veh addEventHandler ["GetOut", {
     params ["", "", "_unit"];
     if !(_unit getVariable [QGVAR(dismountLambsTag), false]) exitWith {};
-    if !(_unit getVariable [QEGVAR(obey,lambsTag), false]) then {
+    if !(_unit getVariable [QEGVAR(discipline,lambsTag), false]) then {
         SETPVAR(_unit,lambs_danger_disableAI,false);
     };
     SETPVAR(_unit,GVAR(dismountLambsTag),false);

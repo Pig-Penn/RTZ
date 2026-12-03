@@ -2,9 +2,9 @@
 /*
  * Author: Maxim
  * Context-menu statement (and the keybind's body): flips the resolved squads
- * into or out of Tight Control, driving the whole set to one state.
+ * into or out of Discipline, driving the whole set to one state.
  *
- * Any-off-wins: while one unit in the set is not under Tight Control, the click
+ * Any-off-wins: while one unit in the set is not Disciplined, the click
  * puts all of them in; only a set that is fully on is released.
  * FUNC(actionModifier) applies the same rule, so the label predicts the click.
  *
@@ -19,7 +19,7 @@
  * Something was toggled <BOOL>
  *
  * Example:
- * [_objects + [_hoveredEntity], _groups] call rtz_obey_fnc_toggle
+ * [_objects + [_hoveredEntity], _groups] call rtz_discipline_fnc_toggle
  *
  * Public: No
  */
@@ -48,13 +48,13 @@ private _grps = [];
 [QGVAR(apply), [_units, _newOn], _units] call CBA_fnc_targetEvent;
 
 // One icon per entity: a crew's icons would all stack on the vehicle.
-private _color = [COLOR_OBEY_OFF, COLOR_OBEY_ON] select _newOn;
+private _color = [COLOR_DISCIPLINE_OFF, COLOR_DISCIPLINE_ON] select _newOn;
 private _drawn = [];
 {
     private _veh = vehicle _x;
     if !(_veh in _drawn) then {
         _drawn pushBack _veh;
-        [[["ICON", [_veh, ICON_OBEY, _color]]], HINT_DURATION, _veh] call zen_common_fnc_drawHint;
+        [[["ICON", [_veh, ICON_DISCIPLINE, _color]]], HINT_DURATION, _veh] call zen_common_fnc_drawHint;
     };
 } forEach _units;
 

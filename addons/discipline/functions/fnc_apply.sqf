@@ -1,14 +1,14 @@
 #include "script_component.hpp"
 /*
  * Author: Maxim
- * Handler body for QGVAR(apply). Puts the units LOCAL to this machine into Tight
- * Control, or takes them out; every other entry in the batch is skipped, since
+ * Handler body for QGVAR(apply). Puts the units LOCAL to this machine under
+ * Discipline, or takes them out; every other entry in the batch is skipped, since
  * CBA delivers the one event to each owning machine.
  *
- * Tight Control is the RTS behaviour model: the squad goes where it is ordered,
+ * Discipline is the RTS behaviour model: the squad goes where it is ordered,
  * fights from where it stands, and takes no initiative of its own. Nothing
  * replaces movement — Zeus waypoints still move the group — the mode only takes
- * away the AI's reasons to ignore them: the engine subsystems in OBEY_FEATURES and
+ * away the AI's reasons to ignore them: the engine subsystems in DISCIPLINE_FEATURES and
  * LAMBS' unit and group brains. Event-driven only; there is no watcher or tick.
  *
  * Entering captures each feature's prior state (public, so it survives an
@@ -26,7 +26,7 @@
  * would read other machines' members, whose markers may not have arrived yet.
  *
  * Every unit turned on here is registered with this machine's FUNC(sweep), which
- * picks up men who join a Tight Control squad later and releases men who leave it.
+ * picks up men who join a Disciplined squad later and releases men who leave it.
  * FUNC(apply) may be handed units by a sweep on this machine, so it never relies
  * on anything a remote machine has to deliver first.
  *
@@ -37,7 +37,7 @@
  *
  * Arguments:
  * 0: Units (non-local entries skipped) <ARRAY>
- * 1: Tight Control on <BOOL>
+ * 1: Discipline on <BOOL>
  * 2: Force re-apply to a unit already on (locality change, stand-down) <BOOL> (default: false)
  * 3: Release the group-level LAMBS claim too (squad release; false for one leaver) <BOOL> (default: true)
  *
@@ -45,14 +45,14 @@
  * None
  *
  * Example:
- * [[_unit], true] call rtz_obey_fnc_apply
+ * [[_unit], true] call rtz_discipline_fnc_apply
  *
  * Public: No
  */
 
 params ["_units", "_on", ["_force", false], ["_releaseGroup", true]];
 
-private _features = OBEY_FEATURES;
+private _features = DISCIPLINE_FEATURES;
 
 {
     private _unit = _x;
@@ -97,7 +97,7 @@ private _features = OBEY_FEATURES;
         SETPVAR(_unit,GVAR(on),true);
 
         // Keyed by netId (HashMaps take no objects); the group is the one he was
-        // put under Tight Control in, which is how the sweep spots a leaver.
+        // Disciplined in, which is how the sweep spots a leaver.
         GVAR(units) set [netId _unit, [_unit, _grp]];
         if (!isNull _grp) then { GVAR(groups) pushBackUnique _grp };
         call FUNC(startSweep);

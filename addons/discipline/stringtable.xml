@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="RTZ">
+    <Package name="Discipline">
+        <Key ID="STR_RTZ_Discipline_ActionOff">
+            <English>Release Discipline</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_ActionOn">
+            <English>Enable Discipline</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_Enabled">
+            <English>Enable Discipline</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_Enabled_Description">
+            <English>Adds the Discipline toggle for AI squads: they move where ordered, fight from where they stand, and stop taking cover, going prone, switching to combat pace or flanking on their own (vanilla and LAMBS).</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_Keybind">
+            <English>Toggle Discipline</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_Keybind_Description">
+            <English>Puts the selected AI squads under Discipline (RTS-style obedience), or releases them.</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_MsgOff">
+            <English>Discipline off</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_MsgOn">
+            <English>Discipline on</English>
+        </Key>
+    </Package>
+</Project>

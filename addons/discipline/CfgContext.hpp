@@ -8,7 +8,7 @@ class zen_context_menu_actions {
         // dismount toggle).
         class GVAR(toggle) {
             displayName = CSTRING(ActionOn);
-            icon = ICON_OBEY;
+            icon = ICON_DISCIPLINE;
             statement = QUOTE([ARR_2(_objects + [_hoveredEntity],_groups)] call FUNC(toggle));
             condition = QUOTE(GVAR(enabled) && {([ARR_2(_objects + [_hoveredEntity],_groups)] call FUNC(collectUnits)) isNotEqualTo []});
             modifierFunction = QUOTE([ARR_3(_this select 0,_objects + [_hoveredEntity],_groups)] call FUNC(actionModifier));

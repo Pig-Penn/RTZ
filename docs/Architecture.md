@@ -32,7 +32,7 @@ rationale for individual features lives in the header comments of their
 | `loot` | AI sweep bodies, holders, crates and vehicles to improve their loadout. |
 | `mine` | Mine placement and mine overlay. |
 | `missile` | "Incoming Threats": markers for guided missiles and curator-ordered grenades, shown to the owning curators. |
-| `obey` | Tight Control: per-squad RTS-style obedience — switches off AI initiative (auto-combat, cover, suppression, danger FSM, target chasing, LAMBS brains) so squads go where ordered and fight from where they stand. |
+| `discipline` | Discipline: per-squad RTS-style obedience — switches off AI initiative (auto-combat, cover, suppression, danger FSM, target chasing, LAMBS brains) so squads go where ordered and fight from where they stand. |
 | `officer` | Officer auras / area buffs with cooldowns. |
 | `orders` | One-shot keybind orders: camera-to-cursor, stance, fly height, combat mode, inventory. |
 | `path` | Modal path-drawing session; puppet / drive-on-path / flight executors. Off by default. See [design/path-planning.md](design/path-planning.md). |

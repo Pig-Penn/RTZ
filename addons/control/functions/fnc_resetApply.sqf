@@ -67,13 +67,13 @@ params ["_grps"];
         // taskGarrison poll, so those loops bail on their next tick.
         [_grp] call CBA_fnc_clearWaypoints;
 
-        // Reset means "give me normal AI back", so it also releases rtz_obey's
-        // Tight Control, restoring each man's captured AI features before
+        // Reset means "give me normal AI back", so it also releases Discipline
+        // (rtz_discipline), restoring each man's captured AI features before
         // taskReset rebuilds the group (which would otherwise carry the unit
         // markers across with the AI still switched off). Raised by name: no
-        // dependency, and a no-op when rtz_obey is not loaded. Members owned by
+        // dependency, and a no-op when rtz_discipline is not loaded. Members owned by
         // another machine are skipped by the handler.
-        [QEGVAR(obey,apply), [units _grp, false]] call CBA_fnc_localEvent;
+        [QEGVAR(discipline,apply), [units _grp, false]] call CBA_fnc_localEvent;
 
         // Hard reset: no flags — LAMBS' module / ZEN default. Returns the new
         // group the units were carried across into; needed below to find them,

@@ -310,17 +310,17 @@ AI they spawned themselves. Statically checked only; none of this has run in-gam
 - [ ] A spotted squad leader deleted by Zeus mid-tick: no script error; the group
       re-anchors on the next tick
 
-### Tight Control (`obey`)
+### Discipline (`discipline`)
 
 Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 
-- [ ] **First check:** a squad under Tight Control with an enemy in view fires from
+- [ ] **First check:** a Disciplined squad with an enemy in view fires from
       where it stands and does not leave formation to chase (`disableAI "TARGET"`
       with `AUTOTARGET` left on). If it stops firing, drop `TARGET` from
-      `OBEY_FEATURES` in `obey/script_component.hpp`
-- [ ] A crewed vehicle under Tight Control still engages (commander-to-gunner
+      `DISCIPLINE_FEATURES` in `discipline/script_component.hpp`
+- [ ] A Disciplined vehicle crew still engages (commander-to-gunner
       target assignment may run through `TARGET`), and an RTZ Attack order on a
-      Tight Control squad still closes and engages. If either fails, skip `TARGET`
+      Disciplined squad still closes and engages. If either fails, skip `TARGET`
       for mounted men or drop it
 - [ ] Under fire: no going prone, no cover hunting, no switch to COMBAT pace, no
       LAMBS flanking/assault; a Zeus waypoint is obeyed at once
@@ -330,15 +330,15 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] Shift+G and the context entry agree; the label reads Enable/Release by any-off-wins
       on a mixed selection; a vehicle selection toggles its crew's whole squad
 - [ ] Ownership transfer (curator disconnects, Take Ownership, remote-control
-      rebuild): the units stay under Tight Control on the new owner
-- [ ] Reset on a Tight Control squad: normal AI comes back, the menu offers "Enable" again
-- [ ] A man joined (ZEN/editor join) to a Tight Control squad is brought under it
+      rebuild): the units stay Disciplined on the new owner
+- [ ] Reset on a Disciplined squad: normal AI comes back, the menu offers "Enable" again
+- [ ] A man joined (ZEN/editor join) to a Disciplined squad is Disciplined
       within ~5 s; a man moved out of one gets his AI back within ~5 s
-- [ ] After releasing every Tight Control squad, `rtz_obey_sweepPFH` reads -1 on
+- [ ] After releasing every Disciplined squad, `rtz_discipline_sweepPFH` reads -1 on
       each machine that owned some (the sweep stopped itself)
-- [ ] Dismount lock + Tight Control, released in either order: LAMBS stays off
+- [ ] Dismount lock + Discipline, released in either order: LAMBS stays off
       until both are released, then comes back
-- [ ] Surrender then stand down a Tight Control man: he is under Tight Control again
+- [ ] Surrender then stand down a Disciplined man: he is Disciplined again
 
 ### Bug-sweep fixes (2026-12-02)
 
