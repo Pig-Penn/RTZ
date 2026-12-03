@@ -59,7 +59,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/tests/test-cover-s
 
 Test cases live in `.hemtt/missions/test.Altis/rtz_cover_slots.sqf`; the runner reads
 `SLOT_POS` and `SLOT_DIR` from `addons/cover/script_component.hpp` and otherwise works
-like the path geometry runner above. Not yet run under SQF-VM. In engine:
+like the path geometry runner above. SQF-VM v2026.04.03 leaves an array of arrays
+unsorted (Arma orders it element by element), so the runner routes each `sort true`
+in the function through an insertion sort with Arma's order; nothing else is
+replaced. Last validated with SQF-VM v2026.04.03-ed9f5f5. In engine:
 
 ```sqf
 rtz_cover_fnc_assignSlots call compile preprocessFileLineNumbers "rtz_cover_slots.sqf"
