@@ -18,6 +18,7 @@
  *   11 flyHeight (commanded AI fly-in height, m; -1 unset)
  *   12 selAmmo (rounds in the crew's currently selected weapon; -1 unset/unknown)
  *   13 ammoBars ([[rounds, capacity], ...], one per armed turret; [] unknown)
+ *   14 disciplined (any crewman under Discipline)
  *
  * A sideNum and a magazine count used to ride along at indices 1 and 11. Both
  * were read only by the bottom-right stat cards, which are gone; the magazine
@@ -132,5 +133,10 @@ if (local _veh) then {
     // display reports it.
     _veh getVariable [QEGVAR(orders,flyHeight), -1],
     _selAmmo,
-    _ammoBars
+    _ammoBars,
+    // Discipline (rtz_discipline) is a squad order, so any Disciplined crewman
+    // marks the hull — a crew is one squad in the normal case. Public unit
+    // variable, valid on any machine; soft read, absent (false) when that
+    // component is not loaded. findIf stops at the first hit.
+    (crew _veh) findIf { _x getVariable [QEGVAR(discipline,on), false] } != -1
 ]

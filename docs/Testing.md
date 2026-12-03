@@ -342,6 +342,8 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] Unit tags: a Disciplined man's tag shows the blue shield icon first on the
       right, hovering reads "Disciplined", it appears/disappears within a stream
       tick of toggling, and it also shows on a remote curator's units
+- [ ] Vehicle tags: a vehicle with a Disciplined crew shows the same shield left of
+      its text, nearest the text and ahead of any repair/refuel glyph
 
 ### Bug-sweep fixes (2026-12-02)
 

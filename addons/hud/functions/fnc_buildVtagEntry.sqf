@@ -51,7 +51,8 @@ params ["_pkt"];
 _pkt params [
     "_vNet", "_dName", "_speedKmh", "_fuelPct", "_healthPct",
     "_crewCnt", "_ecNet", "_flags", "_task", "_tactic",
-    ["_seatCnt", -1], ["_flyHeight", -1], ["_selAmmo", -1], ["_ammoBars", []]
+    ["_seatCnt", -1], ["_flyHeight", -1], ["_selAmmo", -1], ["_ammoBars", []],
+    ["_disciplined", false]
 ];
 
 // Display-label remap (FUNC(loadTagLabels)) — LAMBS strings and RTZ tokens to
@@ -110,6 +111,12 @@ if (GVAR(vtagShowTactic) && _tactic != "") then {
 // Taken out of _flags here, so the status word and its colour below only ever
 // see what is left (Flee, or the LAMBS task).
 private _glyphs = [];
+// The Disciplined glyph goes in FIRST, so it sits nearest the text and keeps its
+// place while the warning glyphs come and go — the same reason it leads the unit
+// tags' icon chain. Not under vtagStatusIcons: it replaces no status word.
+if (GVAR(vtagShowDiscipline) && _disciplined) then {
+    _glyphs pushBack [ICON_DISCIPLINED, COL_DISCIPLINED_RGB];
+};
 if (GVAR(vtagStatusIcons)) then {
     if (FLAG_DAMAGED in _flags)  then { _glyphs pushBack [ICON_REPAIR, COL_BAD] };
     if (FLAG_LOW_FUEL in _flags) then { _glyphs pushBack [ICON_REFUEL, COL_WARN] };
@@ -182,7 +189,7 @@ if (GVAR(vtagShowAmmoBar) && { _ammoBars isNotEqualTo [] }) then {
     } forEach _ammoBars;
 };
 
-// Warning glyphs, walked LEFTWARD from the text's left edge with the same gaps
+// Disciplined and warning glyphs, walked LEFTWARD from the text's left edge with the same gaps
 // the gauges use on the right. With no text at all they are centred on the anchor
 // instead, so a bare hull still shows its wrench where its tag would be.
 private _wText = _wMainSep + _wTacticSep + _wStatus;

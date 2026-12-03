@@ -439,6 +439,12 @@
         <Key ID="STR_RTZ_HUD_VtagShowCrew_Description">
             <English>Include aboard/total seat counts.</English>
         </Key>
+        <Key ID="STR_RTZ_HUD_VtagShowDiscipline">
+            <English>Show Disciplined Icon</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_VtagShowDiscipline_Description">
+            <English>Show an icon beside the tag of each vehicle whose crew is under Discipline.</English>
+        </Key>
         <Key ID="STR_RTZ_HUD_VtagShowFlyHeight">
             <English>Show Fly Height</English>
         </Key>

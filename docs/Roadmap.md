@@ -76,8 +76,7 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
   re-toggle the squad.
 - No **fleeing** suppression: `allowFleeing` has no getter, so the prior value could
   not be restored on release.
-- No Hold Ground / Defensive stances, and no Disciplined icon on the **vehicle** tags
-  (a mounted crew shows none). Candidates once the player feedback is in.
+- No Hold Ground / Defensive stances. A candidate once the player feedback is in.
 
 ## Planned work
 

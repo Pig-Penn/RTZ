@@ -115,6 +115,10 @@ private _catOverlays = [ELSTRING(main,DisplayName), ELSTRING(core,CategoryOverla
     [QGVAR(vtagShowAmmoBar),   LSTRING(VtagShowAmmoBar),   LSTRING(VtagShowAmmoBar_Description),   false],
     [QGVAR(vtagShowStatus),    LSTRING(VtagShowStatus),    LSTRING(VtagShowStatus_Description),     true],
     [QGVAR(vtagStatusIcons),   LSTRING(VtagStatusIcons),   LSTRING(VtagStatusIcons_Description),    true],
+    // Its own vtag* setting rather than the unit tags' tagShowDiscipline: the
+    // settings watcher dirties each tag cache by its own prefix, so a shared one
+    // would leave the vehicle cache stale when it changed.
+    [QGVAR(vtagShowDiscipline), LSTRING(VtagShowDiscipline), LSTRING(VtagShowDiscipline_Description), true],
     [QGVAR(vtagShowTactic),    LSTRING(VtagShowTactic),    LSTRING(VtagShowTactic_Description),     true]
 ];
 

@@ -184,7 +184,7 @@ private _curSide = side player;
         ] call FUNC(drawTagBar);
     } forEach _bars;
 
-    // Warning glyphs (repair / refuel), left of the text — placed at cache-build
+    // Disciplined and warning glyphs (repair / refuel), left of the text — placed at cache-build
     // time; dropped onto the text's centre line by ICON_BASELINE like the unit
     // tags' icon chain.
     private _glyphs = _entry select 12;
