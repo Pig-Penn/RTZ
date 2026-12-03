@@ -339,6 +339,9 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] Dismount lock + Discipline, released in either order: LAMBS stays off
       until both are released, then comes back
 - [ ] Surrender then stand down a Disciplined man: he is Disciplined again
+- [ ] Unit tags: a Disciplined man's tag shows the blue shield icon first on the
+      right, hovering reads "Disciplined", it appears/disappears within a stream
+      tick of toggling, and it also shows on a remote curator's units
 
 ### Bug-sweep fixes (2026-12-02)
 

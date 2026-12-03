@@ -27,6 +27,9 @@
  *     cause if any, else its current attack target (danger always wins, the same
  *     rule the dialog uses) — hovering reveals the full detail.
  *
+ * A Disciplined icon (GVAR(tagShowDiscipline)) leads the right-side chain while
+ * the unit is under Discipline (rtz_discipline); hovering names it.
+ *
  * A vertical ammunition gauge (GVAR(tagShowAmmoBar)) closes the right-side chain
  * past both icons: the loaded primary magazine as a fill, amber then red as it
  * runs down (FUNC(drawTagBar), shared with the vehicle tags). It has no hover —
@@ -267,7 +270,8 @@ private _showFlags = GVAR(tagShowFlagIcon);
     // gated on "does anything actually need it" to keep the common tag from
     // paying for one. Now it is a multiply, so there is nothing left to gate and
     // nothing left to skip — the gate cost more than the work does.
-    private _hasIcon = _threatIcon != "" || {_showFlags && (_flagsText != "")};
+    private _discCenterUI = _entry select 23;
+    private _hasIcon = _discCenterUI >= 0 || {_threatIcon != ""} || {_showFlags && (_flagsText != "")};
     private _perMetreUp = _perMetre * _aspect;
 
     private _dposASL = _posASL;
@@ -308,7 +312,19 @@ private _showFlags = GVAR(tagShowFlagIcon);
     // the text / its neighbour. Non-hover draws centre the icon on that point;
     // hover expands the detail away from the text.
 
-    // Threat icon (danger/target) — flush to the right edge of the line.
+    // Disciplined icon — flush to the right edge of the line, ahead of the threat
+    // icon. Its tint is fixed, so only the fade band builds a colour.
+    if (_discCenterUI >= 0) then {
+        private _iconPos = ASLToAGL (_rowASL vectorAdd (_camRight vectorMultiply (_discCenterUI / _perMetre)));
+        private _colDisc = if (_near) then { COL_DISCIPLINED_NEAR } else { COL_DISCIPLINED_RGB + [_alpha] };
+        if ([_scrX + _discCenterUI, _rowY] distance2D _mouse < ICON_HOVER_RADIUS) then {
+            drawIcon3D [ICON_DISCIPLINED, _colDisc, _iconPos, _iconDraw, _iconDraw, 0, LLSTRING(TagDisciplined), 2, _size, "RobotoCondensedBold", "right", false, 0, 0];
+        } else {
+            drawIcon3D [ICON_DISCIPLINED, _colDisc, _iconPos, _iconDraw, _iconDraw, 0, "", 2, _size, "RobotoCondensedBold", "center", false, 0, 0];
+        };
+    };
+
+    // Threat icon (danger/target) — flush past the Disciplined icon, else to the line.
     if (_threatIcon != "") then {
         private _iconPos = ASLToAGL (_rowASL vectorAdd (_camRight vectorMultiply (_threatCenterUI / _perMetre)));
         if ([_scrX + _threatCenterUI, _rowY] distance2D _mouse < ICON_HOVER_RADIUS) then {

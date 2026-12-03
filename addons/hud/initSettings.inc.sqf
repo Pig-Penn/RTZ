@@ -46,7 +46,10 @@ private _catOverlays = [ELSTRING(main,DisplayName), ELSTRING(core,CategoryOverla
     [QGVAR(tagShareGroupStatus), LSTRING(TagShareGroupStatus), LSTRING(TagShareGroupStatus_Description), true],
     [QGVAR(tagShowCommand),     LSTRING(TagShowCommand),     LSTRING(TagShowCommand_Description),      false],
     [QGVAR(tagShowFlagIcon),    LSTRING(TagShowFlagIcon),    LSTRING(TagShowFlagIcon_Description),     false],
-    [QGVAR(tagShowThreatIcon),  LSTRING(TagShowThreatIcon),  LSTRING(TagShowThreatIcon_Description),   false]
+    [QGVAR(tagShowThreatIcon),  LSTRING(TagShowThreatIcon),  LSTRING(TagShowThreatIcon_Description),   false],
+    // On by default: Discipline changes how a squad answers orders, and a curator
+    // has to be able to see which squads are under it without opening a menu.
+    [QGVAR(tagShowDiscipline),  LSTRING(TagShowDiscipline),  LSTRING(TagShowDiscipline_Description),   true]
 ];
 
 [

@@ -241,6 +241,9 @@
         <Key ID="STR_RTZ_HUD_StatusFleeing">
             <English>Flee</English>
         </Key>
+        <Key ID="STR_RTZ_HUD_TagDisciplined">
+            <English>Disciplined</English>
+        </Key>
         <Key ID="STR_RTZ_HUD_TagFieldAmmo">
             <English>%1/%2</English>
         </Key>
@@ -288,6 +291,12 @@
         </Key>
         <Key ID="STR_RTZ_HUD_TagShowCommand_Description">
             <English>Include the unit's current AI command (e.g. MOVE, ATTACK TARGET).</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_TagShowDiscipline">
+            <English>Show Disciplined Icon</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_TagShowDiscipline_Description">
+            <English>Show an icon on the tag of each unit under Discipline. Hover over it to name it.</English>
         </Key>
         <Key ID="STR_RTZ_HUD_TagShowFlagIcon">
             <English>Show Flag Icon</English>

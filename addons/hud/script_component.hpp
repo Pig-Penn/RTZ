@@ -128,6 +128,14 @@
 // is driving toward read as one system.
 #define COL_TACTIC COLOR_DEST
 
+// Disciplined icon on the unit tags: rtz_discipline's own glyph and tint, so the
+// tag reads as the same thing the curator toggled. Copied rather than included,
+// because hud does not depend on rtz_discipline. RGB and the near-alpha RGBA are
+// both literals so the draw pass builds no array in the common case.
+#define ICON_DISCIPLINED "\a3\ui_f\data\igui\cfg\simpleTasks\types\defend_ca.paa"
+#define COL_DISCIPLINED_RGB [0.3, 0.8, 1]
+#define COL_DISCIPLINED_NEAR [0.3, 0.8, 1, TAG_ALPHA_NEAR]
+
 // BIS simpletask icon family shared by the selection dialog rows
 // (FUNC(buildSelectionRows)) and the unit head tags (FUNC(drawUnitTags)) —
 // direct texture paths; CfgMarkers lookups can silently return "".

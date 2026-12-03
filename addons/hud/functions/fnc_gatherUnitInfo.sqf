@@ -31,6 +31,7 @@
  *   15 dangerType  16 dangerDist(m)  17 dangerTimeout(s)
  *   18 targetType  19 targetVisibility  20 knownEnemies  21 groupMemory
  *   22 isLocal  23 healthPct  24 grpNetId  25 primaryAmmo  26 primaryAmmoCap
+ *   27 disciplined
  *
  * grpNetId is the bucketing key client-side; grpId (2) is display-only —
  * two groups can share a groupId string (copy-pasted compositions).
@@ -149,10 +150,15 @@ if (_isLocal) then {
 if !(isNull objectParent _unit) then { _flags pushBack FLAG_MOUNTED };
 private _hp = (round ((1 - damage _unit) * 100)) max 0;
 
+// Discipline (rtz_discipline) — a public unit variable, so valid on any machine.
+// Soft read: absent, and so false, when that component is not loaded; hud does
+// not depend on it.
+private _disciplined = _unit getVariable [QEGVAR(discipline,on), false];
+
 [
     _netId, _isLdr, groupId _grp, _role, _sideNum, name _unit,
     behaviour _unit, _state, _cmd, _morale, _supp, _flags, _downed,
     _task, _tactic, _dangerType, _dangerDist, _dangerTimeout,
     _tgtType, _tgtVis, _known, _groupMem, _isLocal, _hp,
-    netId _grp, _ammo, _ammoCap
+    netId _grp, _ammo, _ammoCap, _disciplined
 ]
