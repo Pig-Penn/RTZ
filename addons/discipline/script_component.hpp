@@ -36,11 +36,13 @@
 #define COLOR_DISCIPLINE_OFF [1, 1, 1, 1]
 #define HINT_DURATION 3
 
-// Seconds between FUNC(sweep) passes, which bring men who join a Disciplined
-// squad under it and release men who leave. Runs only while this machine owns a
-// Disciplined unit. Joining a squad is a rare, slow event, so a few seconds'
-// lag is invisible and the pass costs a handful of variable reads.
-#define DISCIPLINE_SWEEP_INTERVAL 5
+// FUNC(sweep) runs every DISCIPLINE_SWEEP_INTERVAL seconds while this machine
+// owns a Disciplined unit. Each pass keeps the stance posts (a Zeus move on a held
+// squad must register about as fast as rtz_cover's 1 Hz hold poll); every
+// DISCIPLINE_MEMBERSHIP_PASSES-th pass also brings in joiners and releases
+// leavers. Joining a squad is a rare, slow event, so that lag is invisible.
+#define DISCIPLINE_SWEEP_INTERVAL 1
+#define DISCIPLINE_MEMBERSHIP_PASSES 5
 
 // Stances, a squad-level refinement of Discipline. The order lives in the public
 // group variable QGVAR(stance) (nil = none); the applied value is mirrored on each
@@ -60,6 +62,11 @@
 #define ICON_HOLD "\a3\3DEN\Data\CfgWaypoints\Hold_ca.paa"
 #define ICON_DEFENSIVE "\a3\3DEN\Data\CfgWaypoints\Guard_ca.paa"
 
+// A man found this far from where the previous pass saw him was put there (Zeus
+// drag, rtz_place), not walked: no one covers it on foot in one pass. He is
+// re-posted where he stands rather than walked back.
+#define TELEPORT_JUMP 15
+
 // Metres from his post. HOLD_SLACK sits above a doMove's usual few-metre
 // shortfall, so a man walked back is not sent again on every pass.
 #define HOLD_SLACK 5
@@ -67,8 +74,8 @@
 #define DEFENSIVE_LEASH 40
 
 // GVAR(units) record: netId -> [unit, group, stance, postASL, errandToken,
-// waypointMark, returning]. postASL is [] when the man holds no post: no stance,
-// or an RTZ errand took him (see FUNC(sweep)).
+// waypointMark, returning, lastPosASL]. postASL is [] when the man holds no post:
+// no stance, or another order took him (see FUNC(sweep)).
 #define REC_UNIT 0
 #define REC_GROUP 1
 #define REC_STANCE 2
@@ -76,6 +83,7 @@
 #define REC_TOKEN 4
 #define REC_MARK 5
 #define REC_RETURNING 6
+#define REC_LAST 7
 
 // A group's waypoints as a comparable snapshot; any change is a new Zeus order.
 // Completed waypoints stay in the list, so working through old orders changes

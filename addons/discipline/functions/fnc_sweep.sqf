@@ -1,8 +1,10 @@
 #include "script_component.hpp"
 /*
  * Author: Maxim
- * Keeps Discipline matched to squad membership on this machine, every
- * DISCIPLINE_SWEEP_INTERVAL seconds, and only while there is something to watch.
+ * Keeps Discipline matched to squad membership, and the stance posts held, on
+ * this machine, only while there is something to watch. Runs every
+ * DISCIPLINE_SWEEP_INTERVAL seconds; joiners are looked for on every
+ * DISCIPLINE_MEMBERSHIP_PASSES-th pass only.
  *
  * Discipline is a squad order, but disableAI is per man, so membership
  * changes would otherwise leak: a man who joins a Disciplined squad later
@@ -20,18 +22,25 @@
  *   public marker, so a release racing a toggle cannot misfire.
  *
  *   Joiners: local, eligible men in a squad this machine has turned men on in,
- *   while the squad's public QGVAR(groupOn) marker says it is still Disciplined. That marker only ever ADDS men, so a late-arriving marker costs at
- *   most one interval.
+ *   while the squad's public QGVAR(groupOn) marker says it is still
+ *   Disciplined. That marker only ever ADDS men, so a late-arriving marker costs
+ *   at most one membership pass.
  *
  *   Stances: a man whose applied stance differs from his squad's order is
  *   re-applied (the order's marker can reach a remote owner after the event, and
  *   this is also how a stance ended on another machine reaches this one). A held
- *   man is kept at his post:
+ *   man is kept at his post. Captives are skipped: rtz_captive's hold owns them,
+ *   and a re-apply could enable TARGET under it (stand-down re-applies anyway).
  *     - new waypoints on his squad end the stance for the whole squad (the group
- *       marker is cleared, so the other owners follow on their next pass);
- *     - an RTZ errand that took him (EFUNC(common,errandToken) moved on) drops his
- *       post without touching him, as rtz_cover's hold does: the errand owns him,
- *       and dragging him back would cancel it. He stays Disciplined;
+ *       marker is cleared, so the other owners follow on their next pass). Zeus
+ *       moves and rtz_attack both arrive as waypoints;
+ *     - an order that moves him without waypoints drops his post without touching
+ *       him, as rtz_cover's hold does: the order owns him, and dragging him back
+ *       would cancel it. He stays Disciplined. Those are an RTZ errand
+ *       (EFUNC(common,errandToken) moved on) and an rtz_path follow (a soft read
+ *       of that component's local rtz_path_active);
+ *     - a jump of TELEPORT_JUMP since the last pass (Zeus drag, rtz_place) means
+ *       the curator put him there: he is re-posted where he stands;
  *     - past his stance's limit he is walked back (doMove) and stopped again on
  *       arrival (unitReady). Defensive's limit is the leash in COMBAT and the slack
  *       once the fight is over, which is what "returns to its post" means;
@@ -58,6 +67,8 @@
 
 params ["", "_pfhId"];
 
+GVAR(sweepPass) = GVAR(sweepPass) + 1;
+
 // ── Leavers, and pruning ─────────────────────────────────────────────────────
 private _leavers = [];
 {
@@ -82,9 +93,11 @@ if (_leavers isNotEqualTo []) then {
 // ── Stances ──────────────────────────────────────────────────────────────────
 private _reconcile = [];
 private _ended = [];
+private _marks = [];     // [group, mark] pairs: one waypoint read per squad per pass
+private _paths = missionNamespace getVariable [QEGVAR(path,active), []];
 {
-    _y params ["_unit", "_grp", "_stance", "_post", "_token", "_mark", "_returning"];
-    if (group _unit isNotEqualTo _grp) then { continue };
+    _y params ["_unit", "_grp", "_stance", "_post", "_token", "_mark", "_returning", "_last"];
+    if (group _unit isNotEqualTo _grp || { captive _unit }) then { continue };
 
     if ((_grp getVariable [QGVAR(stance), STANCE_NONE]) != _stance) then {
         _reconcile pushBack _unit;
@@ -92,18 +105,41 @@ private _ended = [];
     };
     if (_stance == STANCE_NONE || { _post isEqualTo [] } || { _grp in _ended }) then { continue };
 
-    if (WAYPOINT_MARK(_grp) isNotEqualTo _mark) then {
+    private _markIdx = _marks findIf { (_x select 0) isEqualTo _grp };
+    private _markNow = if (_markIdx == -1) then {
+        private _m = WAYPOINT_MARK(_grp);
+        _marks pushBack [_grp, _m];
+        _m
+    } else {
+        (_marks select _markIdx) select 1
+    };
+    if (_markNow isNotEqualTo _mark) then {
         _ended pushBack _grp;
         continue;
     };
 
-    if (([_unit] call EFUNC(common,errandToken)) != _token) then {
+    if (
+        ([_unit] call EFUNC(common,errandToken)) != _token
+        || { (_paths findIf { (_x select 0) isEqualTo _unit }) != -1 }
+    ) then {
         _y set [REC_POST, []];
         continue;
     };
 
     if (!isNull objectParent _unit) then {
         if (!stopped _unit) then { doStop _unit };
+        continue;
+    };
+
+    private _pos = getPosASL _unit;
+    _y set [REC_LAST, _pos];
+
+    // 2D throughout, against ASL positions: an object-to-array `distance` would
+    // not read the array as ASL (rtz_cover's FUNC(settleCover) makes the same point).
+    if ((_pos distance2D _last) > TELEPORT_JUMP) then {
+        _y set [REC_POST, _pos];
+        _y set [REC_RETURNING, false];
+        doStop _unit;
         continue;
     };
 
@@ -121,9 +157,7 @@ private _ended = [];
         [DEFENSIVE_SLACK, DEFENSIVE_LEASH] select (behaviour _unit == "COMBAT")
     };
 
-    // 2D, against the ASL post: an object-to-array `distance` would not read the
-    // array as ASL (rtz_cover's FUNC(settleCover) makes the same point).
-    if ((_unit distance2D _post) > _limit) then {
+    if ((_pos distance2D _post) > _limit) then {
         _unit doMove (ASLToAGL _post);
         _y set [REC_RETURNING, true];
     } else {
@@ -137,7 +171,7 @@ if (_ended isNotEqualTo []) then {
     } forEach _ended;
     {
         _y params ["_unit", "_grp"];
-        if (_grp in _ended) then { _reconcile pushBackUnique _unit };
+        if (_grp in _ended && { !captive _unit }) then { _reconcile pushBackUnique _unit };
     } forEach GVAR(units);
 };
 
@@ -146,24 +180,31 @@ if (_reconcile isNotEqualTo []) then {
     [_reconcile, true] call FUNC(apply);
 };
 
-// ── Joiners ──────────────────────────────────────────────────────────────────
-GVAR(groups) = GVAR(groups) select {
-    !isNull _x && { _x getVariable [QGVAR(groupOn), false] } && { units _x isNotEqualTo [] }
+// ── Joiners (membership passes only) ─────────────────────────────────────────
+if (GVAR(sweepPass) % DISCIPLINE_MEMBERSHIP_PASSES == 0) then {
+    GVAR(groups) = GVAR(groups) select {
+        !isNull _x && { _x getVariable [QGVAR(groupOn), false] } && { units _x isNotEqualTo [] }
+    };
+    {
+        private _join = (units _x) select {
+            local _x
+            && { alive _x }
+            && { !isPlayer _x }
+            && { !captive _x }
+            && { !(_x getVariable [QGVAR(on), false]) }
+        };
+        if (_join isNotEqualTo []) then {
+            [_join, true] call FUNC(apply);
+        };
+    } forEach GVAR(groups);
 };
-{
-    private _join = (units _x) select {
-        local _x
-        && { alive _x }
-        && { !isPlayer _x }
-        && { !captive _x }
-        && { !(_x getVariable [QGVAR(on), false]) }
-    };
-    if (_join isNotEqualTo []) then {
-        [_join, true] call FUNC(apply);
-    };
-} forEach GVAR(groups);
 
-if (count GVAR(units) == 0 && { GVAR(groups) isEqualTo [] }) then {
-    [_pfhId] call CBA_fnc_removePerFrameHandler;
-    GVAR(sweepPFH) = -1;
+if (count GVAR(units) == 0) then {
+    // Squads with a live marker but no man on here yet keep it running, so a
+    // joiner is still caught; a marker gone stale empties the list next pass.
+    GVAR(groups) = GVAR(groups) select { !isNull _x && { _x getVariable [QGVAR(groupOn), false] } };
+    if (GVAR(groups) isEqualTo []) then {
+        [_pfhId] call CBA_fnc_removePerFrameHandler;
+        GVAR(sweepPFH) = -1;
+    };
 };

@@ -350,9 +350,14 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
       included, stops on the spot and stays there while it fires; the tag glyph
       becomes the Hold icon, hover "Disciplined: Hold Ground". On an undisciplined
       squad it turns Discipline on as well
-- [ ] Hold Ground, then push one man about 10 m away (Zeus drag): he walks back
-      within ~5 s and stops again; no endless re-ordering when he stops a little short
-- [ ] Hold Ground, then a Zeus move: the stance ends within ~5 s, the whole squad
+- [ ] Hold Ground, then drag one man 30 m with Zeus (or move him with Place):
+      he stays where he was dropped and holds there (re-posted, not walked back)
+- [ ] Hold Ground with a man nudged a few metres off his post by something other
+      than a teleport (e.g. a doFollow from another component): he walks back within
+      a second or two and stops; no endless re-ordering when he stops a little short
+- [ ] Hold Ground, then a path (rtz_path) on one man: he follows it and is not
+      pulled back
+- [ ] Hold Ground, then a Zeus move: the stance ends within ~1–2 s, the whole squad
       moves off together, tags go back to the shield, Discipline stays on
 - [ ] Clicking "End Hold Ground": the squad resumes its old waypoints, still
       Disciplined
@@ -369,6 +374,13 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
       the hold applies there, and the stance survives an ownership transfer
 - [ ] Release Discipline on a held squad: everyone rejoins formation; turning it
       back on starts with no stance
+- [ ] Context menu order under RTZ Control: Enable/Release Discipline, then Hold
+      Ground, then Defensive Stance, then the dismount lock (priorities 5 / 4.8 /
+      4.6 / 4; check ZEN sorts fractional priorities)
+- [ ] Take Cover first, then Hold Ground, then End Hold Ground: note whether the
+      doFollow on release pulls the men out of cover (known risk)
+- [ ] A surrendered man in a squad switched to Defensive keeps his hands up (no
+      TARGET back); stood down, he takes the squad's stance
 
 ### Bug-sweep fixes (2026-12-02)
 

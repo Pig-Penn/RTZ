@@ -225,8 +225,13 @@ if (GVAR(tagShowDiscipline) && _disciplined) then {
 };
 // A stance swaps the shield for its own glyph, so a holding squad reads apart
 // from one that is merely Disciplined. Index-safe: an unknown stance is a shield.
-private _discIcon = [ICON_DISCIPLINED, ICON_DISC_HOLD, ICON_DISC_DEFENSIVE] param [_discStance, ICON_DISCIPLINED];
-private _discHover = [LLSTRING(TagDisciplined), LLSTRING(TagDisciplinedHold), LLSTRING(TagDisciplinedDefensive)] param [_discStance, LLSTRING(TagDisciplined)];
+// Built only for a tag that shows the icon, so other rebuilds pay no localize.
+private _discIcon = "";
+private _discHover = "";
+if (_discCenterUI >= 0) then {
+    _discIcon = [ICON_DISCIPLINED, ICON_DISC_HOLD, ICON_DISC_DEFENSIVE] param [_discStance, ICON_DISCIPLINED];
+    _discHover = [LLSTRING(TagDisciplined), LLSTRING(TagDisciplinedHold), LLSTRING(TagDisciplinedDefensive)] param [_discStance, LLSTRING(TagDisciplined)];
+};
 private _threatCenterUI = 0;
 if (_threatIcon != "") then {
     _threatCenterUI = _cursor + (_iconW / 2);

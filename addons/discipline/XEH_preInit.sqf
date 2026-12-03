@@ -17,6 +17,7 @@ GVAR(units) = createHashMap;
 GVAR(groups) = [];
 // CBA per-frame handler id of the running sweep, -1 while stopped
 GVAR(sweepPFH) = -1;
+GVAR(sweepPass) = 0;
 
 #include "initSettings.inc.sqf"
 #include "initKeybinds.inc.sqf"

@@ -22,8 +22,8 @@
  * "Local" handler, joiners and captive's stand-down pick it up with no extra
  * argument. A held man gets doStop and a post — his position now — and FUNC(sweep)
  * keeps him there. Leaving a stance (or Discipline) hands him back to formation
- * with doFollow, unless an errand took him first (no post): then the errand owns
- * him. Hold is doStop, not disableAI "PATH": PATH off would flag every tag and make
+ * with doFollow, unless another order took him first (no post): then that order
+ * owns him. Hold is doStop, not disableAI "PATH": PATH off would flag every tag and make
  * rtz_path reject the squad.
  *
  * LAMBS: lambs_danger_disableAI is shared with rtz_control's dismount lock. Each
@@ -149,7 +149,7 @@ private _features = DISCIPLINE_FEATURES;
 
         // Keyed by netId (HashMaps take no objects); the group is the one he was
         // Disciplined in, which is how the sweep spots a leaver.
-        GVAR(units) set [_key, [_unit, _grp, _newStance, _post, [_unit] call EFUNC(common,errandToken), _mark, false]];
+        GVAR(units) set [_key, [_unit, _grp, _newStance, _post, [_unit] call EFUNC(common,errandToken), _mark, false, getPosASL _unit]];
         if (!isNull _grp) then { GVAR(groups) pushBackUnique _grp };
         call FUNC(startSweep);
     } else {
