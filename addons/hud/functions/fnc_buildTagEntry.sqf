@@ -36,6 +36,7 @@
  *   19-22 tactic / main / status / threat RGBA at TAG_ALPHA_NEAR
  *   23 disciplineCentreUI (-1: no Disciplined icon)
  *   24 disciplineIcon  25 disciplineHover (the stance picks both)
+ *   26 coverCentreUI (-1: no In Cover icon)
  *
  * The bare main line and the separator used to ride along as their own slots.
  * Nothing read them — FUNC(drawUnitTags) is the only consumer and draws the
@@ -60,7 +61,7 @@ _pkt params [
     "_task", "_tactic", ["_dangerType", -1], ["_dangerDist", -1], ["_dangerTimeout", -1],
     "_tgtType", ["_tgtVis", -1], "", "", "_isLocal", ["_hp", 100],
     ["_grpId", ""], ["_ammo", -1], ["_ammoCap", -1], ["_disciplined", false],
-    ["_discStance", 0]
+    ["_discStance", 0], ["_inCover", false]
 ];
 
 // Display-label remap (FUNC(loadTagLabels)) — LAMBS strings and RTZ tokens to
@@ -232,6 +233,13 @@ if (_discCenterUI >= 0) then {
     _discIcon = [ICON_DISCIPLINED, ICON_DISC_HOLD, ICON_DISC_DEFENSIVE] param [_discStance, ICON_DISCIPLINED];
     _discHover = [LLSTRING(TagDisciplined), LLSTRING(TagDisciplinedHold), LLSTRING(TagDisciplinedDefensive)] param [_discStance, LLSTRING(TagDisciplined)];
 };
+// In Cover icon next: also an order that holds until the squad is moved on, so it
+// sits beside the Disciplined icon and ahead of the threat icon for the same reason.
+private _coverCenterUI = -1;
+if (GVAR(tagShowCover) && _inCover) then {
+    _coverCenterUI = _cursor + (_iconW / 2);
+    _cursor = _cursor + _iconW + _gap;
+};
 private _threatCenterUI = 0;
 if (_threatIcon != "") then {
     _threatCenterUI = _cursor + (_iconW / 2);
@@ -261,7 +269,7 @@ private _hwLayout = [_halfFull, _cursor - _gap] select (_cursor > _left);
 // cost an empty drawIcon3D every frame. _mainSep / _tacticSep are empty exactly
 // when their own chunk is (FUNC(tagEntryTail)), so they stand in for them here.
 private _hasContent = _mainSep != "" || _tacticSep != "" || _shownStatus != ""
-    || _hasFlag || _threatIcon != "" || _ammoFill >= 0 || _discCenterUI >= 0;
+    || _hasFlag || _threatIcon != "" || _ammoFill >= 0 || _discCenterUI >= 0 || _coverCenterUI >= 0;
 
 [
     _mainSep,
@@ -293,5 +301,6 @@ private _hasContent = _mainSep != "" || _tacticSep != "" || _shownStatus != ""
     (_threatIconCol select [0, 3]) + [TAG_ALPHA_NEAR],
     _discCenterUI,
     _discIcon,
-    _discHover
+    _discHover,
+    _coverCenterUI
 ]

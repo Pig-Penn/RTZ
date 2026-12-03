@@ -23,6 +23,11 @@
 params ["_units"];
 
 {
+    // The In Cover tag icon (GVAR(slot)) ends with the hold, whoever is local.
+    if (!isNull _x && {!isNil {_x getVariable QGVAR(slot)}}) then {
+        _x setVariable [QGVAR(slot), nil, true];
+    };
+
     if (alive _x && {local _x} && {!isPlayer _x}) then {
         _x doWatch objNull;
         _x setUnitPos "AUTO";

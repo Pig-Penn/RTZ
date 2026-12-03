@@ -139,6 +139,15 @@
 #define COL_DISCIPLINED_RGB [0.3, 0.8, 1]
 #define COL_DISCIPLINED_NEAR [0.3, 0.8, 1, TAG_ALPHA_NEAR]
 
+// In Cover icon on the unit tags: rtz_cover's Take Cover glyph and slot colour, so
+// the tag reads as the order the curator gave. Copied for the same reason as the
+// Disciplined ones. COVER_REACH is rtz_cover's LEAVE_DISTANCE: past it, a man is
+// no longer held there.
+#define ICON_IN_COVER "\a3\3DEN\Data\Attributes\Stance\middle_ca.paa"
+#define COL_COVER_RGB [0.45, 0.85, 0.45]
+#define COL_COVER_NEAR [0.45, 0.85, 0.45, TAG_ALPHA_NEAR]
+#define COVER_REACH 3
+
 // BIS simpletask icon family shared by the selection dialog rows
 // (FUNC(buildSelectionRows)) and the unit head tags (FUNC(drawUnitTags)) —
 // direct texture paths; CfgMarkers lookups can silently return "".

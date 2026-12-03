@@ -32,6 +32,7 @@
  *   18 targetType  19 targetVisibility  20 knownEnemies  21 groupMemory
  *   22 isLocal  23 healthPct  24 grpNetId  25 primaryAmmo  26 primaryAmmoCap
  *   27 disciplined  28 disciplineStance (0 none, 1 Hold Ground, 2 Defensive)
+ *   29 inCover (holding a Take Cover slot, rtz_cover)
  *
  * grpNetId is the bucketing key client-side; grpId (2) is display-only —
  * two groups can share a groupId string (copy-pasted compositions).
@@ -156,10 +157,16 @@ private _hp = (round ((1 - damage _unit) * 100)) max 0;
 private _disciplined = _unit getVariable [QEGVAR(discipline,on), false];
 private _discStance = _unit getVariable [QEGVAR(discipline,stance), 0];
 
+// Take Cover (rtz_cover) — the held slot, a public unit variable; soft read as
+// above. Also tested for distance: a hold that is lost without being cleared (its
+// owner disconnected) must not leave the icon on a man who has since walked off.
+private _coverSlot = _unit getVariable [QEGVAR(cover,slot), []];
+private _inCover = _coverSlot isNotEqualTo [] && {isNull objectParent _unit} && {(_unit distance2D _coverSlot) < COVER_REACH};
+
 [
     _netId, _isLdr, groupId _grp, _role, _sideNum, name _unit,
     behaviour _unit, _state, _cmd, _morale, _supp, _flags, _downed,
     _task, _tactic, _dangerType, _dangerDist, _dangerTimeout,
     _tgtType, _tgtVis, _known, _groupMem, _isLocal, _hp,
-    netId _grp, _ammo, _ammoCap, _disciplined, _discStance
+    netId _grp, _ammo, _ammoCap, _disciplined, _discStance, _inCover
 ]

@@ -268,6 +268,9 @@
         <Key ID="STR_RTZ_HUD_TagHeight_Description">
             <English>How far above the unit the tag sits on screen, as a fraction of screen height. The gap stays the same at any distance, camera angle and zoom.</English>
         </Key>
+        <Key ID="STR_RTZ_HUD_TagInCover">
+            <English>In Cover</English>
+        </Key>
         <Key ID="STR_RTZ_HUD_TagMaxDistance">
             <English>Tag Draw Distance</English>
         </Key>
@@ -297,6 +300,12 @@
         </Key>
         <Key ID="STR_RTZ_HUD_TagShowCommand_Description">
             <English>Include the unit's current AI command (e.g. MOVE, ATTACK TARGET).</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_TagShowCover">
+            <English>Show In Cover Icon</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_TagShowCover_Description">
+            <English>Show an icon on the tag of each unit holding a Take Cover position. Hover over it to name it.</English>
         </Key>
         <Key ID="STR_RTZ_HUD_TagShowDiscipline">
             <English>Show Disciplined Icon</English>

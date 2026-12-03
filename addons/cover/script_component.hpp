@@ -118,7 +118,8 @@
 #define WATCH_RANGE     50   // m out along the facing the held man is told to watch
 #define WATCH_HEIGHT    1.5
 #define HOLD_POLL       1    // s between hold checks — see FUNC(holdTick)
-#define LEAVE_DISTANCE  3    // m from his slot past which a man is no longer held
+#define LEAVE_DISTANCE  3    // m from his slot past which a man is no longer held.
+                             // rtz_hud's COVER_REACH copies it for the tag icon
 
 // ── The rush (FUNC(rushStart), FUNC(rushTick), FUNC(rushEnd)) ────────────────
 // A soldier sent to cover is run there as a PUPPET — MOVE and ANIM off, carried by a
@@ -155,6 +156,12 @@
 #define RUSH_CHECKAT    5   // next progress check
 #define RUSH_LASTDIST   6   // distance to the slot at the last check
 #define RUSH_WALK       7   // the ordinary walk's approach arguments, for a stuck rush
+
+// GVAR(slot) — public unit variable: the slot (ASL) a held man is holding, nil when
+// he holds none. Set by FUNC(settleCover), cleared on every way out of the hold
+// (FUNC(holdTick), FUNC(releaseUnits)); rtz_hud reads it for the In Cover tag icon.
+// Public because the tag is gathered wherever the unit is local, and a curator may
+// be looking from another machine.
 
 // A hold record in GVAR(holds), one per group, on the machine its units are local to.
 #define HOLD_GROUP      0

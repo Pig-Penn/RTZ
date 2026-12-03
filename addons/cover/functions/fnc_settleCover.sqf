@@ -96,6 +96,10 @@ if (_index == -1) then {
     };
 };
 
+// Last, once the hold is recorded: the tag icon must never claim a hold that the
+// poll does not know about, or nothing would ever clear it.
+_unit setVariable [QGVAR(slot), _pos, true];
+
 if (GVAR(holdPFH) == -1) then {
     GVAR(holdPFH) = [LINKFUNC(holdTick), HOLD_POLL] call CBA_fnc_addPerFrameHandler;
 };

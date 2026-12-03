@@ -288,6 +288,10 @@ a second curator wherever ownership matters.
 - [ ] An RTZ errand (loot, mine, Reset) given to a held man takes him cleanly
 - [ ] Units owned by another machine (client-spawned seen by a second curator,
       headless client): the order runs where they are local
+- [ ] Unit tags: each held man shows the green In Cover icon after the Disciplined
+      icon and before the threat icon, hovering reads "In Cover"; it goes within a
+      stream tick of a Zeus move, an RTZ errand, death or being pushed 3 m off the
+      slot, and the Show In Cover Icon setting hides it
 - [ ] `RTZ_perf`: no measurable cost with the session closed and nothing held; the
       session's plan stays reasonable in dense town terrain
 

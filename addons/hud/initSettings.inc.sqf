@@ -49,7 +49,10 @@ private _catOverlays = [ELSTRING(main,DisplayName), ELSTRING(core,CategoryOverla
     [QGVAR(tagShowThreatIcon),  LSTRING(TagShowThreatIcon),  LSTRING(TagShowThreatIcon_Description),   false],
     // On by default: Discipline changes how a squad answers orders, and a curator
     // has to be able to see which squads are under it without opening a menu.
-    [QGVAR(tagShowDiscipline),  LSTRING(TagShowDiscipline),  LSTRING(TagShowDiscipline_Description),   true]
+    [QGVAR(tagShowDiscipline),  LSTRING(TagShowDiscipline),  LSTRING(TagShowDiscipline_Description),   true],
+    // On by default for the same reason: a held squad ignores the formation until
+    // it is moved on, and the curator has to see which men are holding.
+    [QGVAR(tagShowCover),       LSTRING(TagShowCover),       LSTRING(TagShowCover_Description),        true]
 ];
 
 [

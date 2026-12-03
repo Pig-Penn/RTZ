@@ -62,6 +62,14 @@ for "_i" from (count GVAR(holds)) - 1 to 0 step -1 do {
             _unit setUnitPos "AUTO";
         };
 
+        // The tag icon goes with the hold, from whichever machine notices — also a
+        // dead man, or one gone to another machine. Only while it still names THIS
+        // slot: a man who changed group and was ordered into cover there carries the
+        // newer hold's slot, which this stale record must not wipe.
+        if (!_ours && {!isNull _unit} && {(_unit getVariable [QGVAR(slot), []]) isEqualTo _slot}) then {
+            _unit setVariable [QGVAR(slot), nil, true];
+        };
+
         _ours
     };
 

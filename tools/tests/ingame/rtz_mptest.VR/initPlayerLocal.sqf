@@ -203,6 +203,9 @@ call compileScript ["rtz_test_lib.sqf"];
         && {(_unit distance2D (_slot select 0)) < 0.5}
         && {unitPos _unit == (_slot select 3)}
     };
+    private _tagged = _coverUnits select {(_x getVariable ["rtz_cover_slot", []]) isNotEqualTo []};
+    [count _tagged == count _coverUnits, "cover.iconSet",
+        format ["%1 of %2 held men carry rtz_cover_slot", count _tagged, count _coverUnits]] call RTZT_check;
     [(call _heldCount) == count _coverUnits && {count _onSlot == count _pairs}, "cover.held",
         format ["held=%1 onSlotWithStance=%2 of %3 rushingLeft=%4", call _heldCount, count _onSlot, count _pairs, count rtz_cover_rushing]] call RTZT_check;
 
@@ -224,6 +227,9 @@ call compileScript ["rtz_test_lib.sqf"];
     [{ (call _heldCount) == 0 }, 5] call RTZT_waitFor;
     [(call _heldCount) == 0 && {_coverUnits findIf { unitPos _x != "AUTO" } == -1}, "cover.released",
         format ["held=%1 stances=%2", call _heldCount, _coverUnits apply { unitPos _x }]] call RTZT_check;
+    private _stale = _coverUnits select {!isNil {_x getVariable "rtz_cover_slot"}};
+    [_stale isEqualTo [], "cover.iconCleared",
+        format ["%1 released men still carry rtz_cover_slot", count _stale]] call RTZT_check;
 
     { deleteVehicle _x } forEach _coverUnits;
 

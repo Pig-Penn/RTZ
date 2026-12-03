@@ -29,7 +29,8 @@
  *
  * A Disciplined icon (GVAR(tagShowDiscipline)) leads the right-side chain while
  * the unit is under Discipline (rtz_discipline), its glyph showing the stance;
- * hovering names it.
+ * hovering names it. An In Cover icon (GVAR(tagShowCover)) follows it while the
+ * unit holds a Take Cover slot (rtz_cover).
  *
  * A vertical ammunition gauge (GVAR(tagShowAmmoBar)) closes the right-side chain
  * past both icons: the loaded primary magazine as a fill, amber then red as it
@@ -272,7 +273,8 @@ private _showFlags = GVAR(tagShowFlagIcon);
     // paying for one. Now it is a multiply, so there is nothing left to gate and
     // nothing left to skip — the gate cost more than the work does.
     private _discCenterUI = _entry select 23;
-    private _hasIcon = _discCenterUI >= 0 || {_threatIcon != ""} || {_showFlags && (_flagsText != "")};
+    private _coverCenterUI = _entry select 26;
+    private _hasIcon = _discCenterUI >= 0 || {_coverCenterUI >= 0} || {_threatIcon != ""} || {_showFlags && (_flagsText != "")};
     private _perMetreUp = _perMetre * _aspect;
 
     private _dposASL = _posASL;
@@ -325,7 +327,20 @@ private _showFlags = GVAR(tagShowFlagIcon);
         };
     };
 
-    // Threat icon (danger/target) — flush past the Disciplined icon, else to the line.
+    // In Cover icon — past the Disciplined icon, ahead of the threat icon. Fixed
+    // tint, like the Disciplined icon.
+    if (_coverCenterUI >= 0) then {
+        private _iconPos = ASLToAGL (_rowASL vectorAdd (_camRight vectorMultiply (_coverCenterUI / _perMetre)));
+        private _colCover = if (_near) then { COL_COVER_NEAR } else { COL_COVER_RGB + [_alpha] };
+        if ([_scrX + _coverCenterUI, _rowY] distance2D _mouse < ICON_HOVER_RADIUS) then {
+            drawIcon3D [ICON_IN_COVER, _colCover, _iconPos, _iconDraw, _iconDraw, 0, LLSTRING(TagInCover), 2, _size, "RobotoCondensedBold", "right", false, 0, 0];
+        } else {
+            drawIcon3D [ICON_IN_COVER, _colCover, _iconPos, _iconDraw, _iconDraw, 0, "", 2, _size, "RobotoCondensedBold", "center", false, 0, 0];
+        };
+    };
+
+    // Threat icon (danger/target) — flush past the Disciplined and In Cover icons,
+    // else to the line.
     if (_threatIcon != "") then {
         private _iconPos = ASLToAGL (_rowASL vectorAdd (_camRight vectorMultiply (_threatCenterUI / _perMetre)));
         if ([_scrX + _threatCenterUI, _rowY] distance2D _mouse < ICON_HOVER_RADIUS) then {

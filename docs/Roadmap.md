@@ -90,8 +90,9 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
   (which shows AI intent). Built as a `core` stream plus renderer with the usual
   toggle, action modifier and `setDemand`. "Close enough" accuracy is fine.
 - **Cover system:** `rtz_cover` (Take Cover) is built but not yet run in game; see
-  the Take Cover checklist in Testing.md. Not done yet: Wargame's extras (an accuracy bonus in cover, an in-cover
-  icon, leaning animations) if wanted.
+  the Take Cover checklist in Testing.md. Not done yet: Wargame's extras (an accuracy bonus in cover, leaning
+  animations) if wanted. The In Cover tag icon is lost with the hold on an ownership
+  transfer; when the old owner disconnected it stays until the man walks 3 m off.
 - **Restore the default Zeus camera teleport**, if possible.
 - **Zubr LCAC:** working front ramp.
 - **Path planning:** rebuild and fix (see the known issues above).
