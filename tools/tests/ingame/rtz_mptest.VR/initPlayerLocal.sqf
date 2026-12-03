@@ -175,7 +175,7 @@ call compileScript ["rtz_test_lib.sqf"];
     sleep 2;
 
     private _sandbags = AGLToASL [1894, 2098.5, 0];
-    private _slots = [_sandbags, count _coverUnits, 1.5] call rtz_cover_fnc_findSlots;
+    private _slots = [_sandbags, count _coverUnits, 1.5, _coverUnits] call rtz_cover_fnc_findSlots;
     private _facings = _slots apply { round (_x select 2) };
     [count _slots == count _coverUnits && {_facings findIf { _x != 0 } == -1}, "cover.slots",
         format ["%1 slots, facings=%2, stances=%3", count _slots, _facings, _slots apply { _x select 3 }]] call RTZT_check;
@@ -205,6 +205,20 @@ call compileScript ["rtz_test_lib.sqf"];
     };
     [(call _heldCount) == count _coverUnits && {count _onSlot == count _pairs}, "cover.held",
         format ["held=%1 onSlotWithStance=%2 of %3 rushingLeft=%4", call _heldCount, count _onSlot, count _pairs, count rtz_cover_rushing]] call RTZT_check;
+
+    // Held men are looked through by the probe, so re-ordering the squad along its own
+    // wall still finds every slot; a squad that is NOT them must not be handed theirs.
+    private _again = [_sandbags, count _coverUnits, 1.5, _coverUnits] call rtz_cover_fnc_findSlots;
+    [count _again == count _coverUnits, "cover.reorder",
+        format ["%1 slots for %2 men already in cover", count _again, count _coverUnits]] call RTZT_check;
+    private _others = _coverUnits select [1, count _coverUnits - 1];
+    private _spare = [_sandbags, count _coverUnits, 1.5, [_coverUnits select 0]] call rtz_cover_fnc_findSlots;
+    private _stacked = _spare select {
+        private _at = _x select 0;
+        _others findIf {(_x distance2D _at) < 1} != -1
+    };
+    [_stacked isEqualTo [], "cover.occupied",
+        format ["%1 of %2 slots on a held man", count _stacked, count _spare]] call RTZT_check;
 
     _coverGroup addWaypoint [[1894, 2050, 0], 0];
     [{ (call _heldCount) == 0 }, 5] call RTZT_waitFor;

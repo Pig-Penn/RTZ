@@ -13,9 +13,13 @@
  *   local (his animation and AI are no longer this machine's to drive);
  * - a newer order superseded the cover order — approach drops a superseded errand
  *   silently, which would leave him a puppet under the new order;
- * - he stopped making progress (RUSH_STUCK_GAIN over RUSH_STUCK_TIME): something the
- *   line test missed is in the way. He is handed back to his own navigation with a
- *   fresh doMove, and approach keeps waiting for him.
+ * - he stopped making progress (RUSH_STUCK_GAIN over RUSH_STUCK_TIME, plus
+ *   RUSH_RISE_TIME on the first check for a man who started prone): something the
+ *   line test missed is in the way. The cover order is re-issued as the ordinary walk
+ *   — a doMove held to ARRIVE_DISTANCE, with its own timeout — which supersedes the
+ *   sprint's errand. A bare doMove under the sprint's errand would still be held to
+ *   the sprint's RUSH_ARRIVE, which a doMove near a wall often stops short of, and
+ *   the man would time out and be sent back to his squad.
  *
  * Arguments:
  * 0: PFH arguments (unused) <ARRAY>
@@ -37,7 +41,7 @@ private _now = CBA_missionTime;
 // Walked backwards: FUNC(rushEnd) deletes from this array.
 for "_i" from (count GVAR(rushing)) - 1 to 0 step -1 do {
     private _record = GVAR(rushing) select _i;
-    _record params ["_unit", "_pos", "_token", "", "", "_checkAt", "_lastDist"];
+    _record params ["_unit", "_pos", "_token", "", "", "_checkAt", "_lastDist", "_walk"];
 
     if (isNull _unit
         || {!alive _unit}
@@ -55,7 +59,7 @@ for "_i" from (count GVAR(rushing)) - 1 to 0 step -1 do {
     if (_now >= _checkAt) then {
         if (_lastDist - _dist < RUSH_STUCK_GAIN) then {
             [_unit, false] call FUNC(rushEnd);
-            _unit doMove ASLToAGL _pos;
+            _walk call EFUNC(common,approach);
             continue;
         };
 

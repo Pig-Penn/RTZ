@@ -39,6 +39,8 @@
 #define SEARCH_REACH   3     // m — how far a probe looks for something to hide behind
 #define PROBE_HEIGHT   0.5   // m above the ground the probe ray runs at: below this a
                              // kerb counts as cover, above it a waist-high wall doesn't
+#define PROBE_HITS     4     // surfaces read per probe ray, so men standing in it (looked
+                             // through) cannot hide the wall behind them
 #define MIN_HIT        0.4   // m — a hit closer than this means the probe point is
                              // against or inside the object, not behind it
 #define SLOT_BACK      0.9   // m — how far behind the obstacle's face the man stands
@@ -64,6 +66,8 @@
                              // ray casts; the budget is what bounds a plan in open
                              // ground, where every candidate fails and the search would
                              // otherwise walk all 150 of them
+#define OCCUPIED_RADIUS 1    // m — a friendly soldier this close to a slot already holds
+                             // it, and it is not offered (FUNC(findSlots))
 #define SPACINGS       [1.5, 2.5, 4]    // m between slots; Alt cycles. Wargame's 1.5 first
 
 // The eight probe directions for the first slot. Later slots probe only the first
@@ -134,9 +138,11 @@
                              // the slot stays a shuffle rather than a teleport
 #define RUSH_TURN       20   // degrees per frame the hull may turn toward the slot
 #define RUSH_STUCK_TIME 1.5  // s between progress checks
+#define RUSH_RISE_TIME  1.5  // s added to the first progress check for a man who starts
+                             // prone: getting up covers almost no ground
 #define RUSH_STUCK_GAIN 0.75 // m he must have closed since the last check, or he is
                              // treated as stuck (a fence the line test missed, a
-                             // vehicle parked across it) and handed to a doMove
+                             // vehicle parked across it) and re-sent as the walk
 #define RUSH_PACES      ["Meva", "Mrun"]  // sprint, then run
 #define RUSH_HOLDINGS   ["Sras", "Slow"]
 
@@ -148,6 +154,7 @@
 #define RUSH_AI         4   // [MOVE, ANIM] as found, restored on the way out
 #define RUSH_CHECKAT    5   // next progress check
 #define RUSH_LASTDIST   6   // distance to the slot at the last check
+#define RUSH_WALK       7   // the ordinary walk's approach arguments, for a stuck rush
 
 // A hold record in GVAR(holds), one per group, on the machine its units are local to.
 #define HOLD_GROUP      0

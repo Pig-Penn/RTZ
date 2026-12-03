@@ -21,23 +21,30 @@
  * 0: Soldier <OBJECT>
  * 1: Slot position, ASL <ARRAY>
  * 2: Sprint animation, from FUNC(canRush) <STRING>
+ * 3: The ordinary walk's EFUNC(common,approach) arguments, re-issued if the sprint
+ *    sticks <ARRAY>
  *
  * Return Value:
  * None
  *
  * Example:
- * [_unit, _posASL, _run] call rtz_cover_fnc_rushStart
+ * [_unit, _posASL, _run, _walk] call rtz_cover_fnc_rushStart
  *
  * Public: No
  */
 
-params ["_unit", "_pos", "_run"];
+params ["_unit", "_pos", "_run", "_walk"];
 
 if (!local _unit || {!alive _unit}) exitWith {};
 
 // Already rushing (a second cover order before the first arrived): take the old
 // record down first, so its handler and its AI snapshot are not orphaned.
 [_unit, false] call FUNC(rushEnd);
+
+// Read before the sprint is played. A man getting up from prone covers almost no
+// ground for the first second or so, and the first progress check would otherwise
+// read that as stuck and throw the sprint away before it began.
+private _rise = [0, RUSH_RISE_TIME] select (stance _unit == "PRONE");
 
 private _ai = [_unit checkAIFeature "MOVE", _unit checkAIFeature "ANIM"];
 _unit disableAI "MOVE";
@@ -62,7 +69,7 @@ _unit playMoveNow _run;
 
 GVAR(rushing) pushBack [
     _unit, _pos, [_unit] call EFUNC(common,errandToken), _animEH, _ai,
-    CBA_missionTime + RUSH_STUCK_TIME, _unit distance2D _pos
+    CBA_missionTime + RUSH_STUCK_TIME + _rise, _unit distance2D _pos, _walk
 ];
 
 if (GVAR(rushPFH) == -1) then {

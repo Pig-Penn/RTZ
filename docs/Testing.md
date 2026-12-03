@@ -47,6 +47,24 @@ In-engine alternative, from the debug console of the test mission:
 rtz_path_fnc_advanceFlightPath call compile preprocessFileLineNumbers "rtz_path_geometry.sqf"
 ```
 
+### Cover slot pairing (SQF-VM, no game needed)
+
+Covers `addons/cover/functions/fnc_assignSlots.sqf`: left-to-right pairing, an
+offset line, a line facing east, more men than slots, more slots than men, empty
+inputs and tied positions. Pure geometry, 8 cases.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/tests/test-cover-slots.ps1 -SqfVm C:/path/to/sqfvm.exe
+```
+
+Test cases live in `.hemtt/missions/test.Altis/rtz_cover_slots.sqf`; the runner reads
+`SLOT_POS` and `SLOT_DIR` from `addons/cover/script_component.hpp` and otherwise works
+like the path geometry runner above. Not yet run under SQF-VM. In engine:
+
+```sqf
+rtz_cover_fnc_assignSlots call compile preprocessFileLineNumbers "rtz_cover_slots.sqf"
+```
+
 ### Job lifecycle (in-engine integration)
 
 `.hemtt/missions/test.Altis/rtz_job_lifecycle.sqf`. Run **on the server** in the
@@ -235,6 +253,11 @@ a second curator wherever ownership matters.
 - [ ] Slots appear along walls, sandbags, rocks, wrecks and a dug trench, one per
       soldier up to the cap, and face the cover; none appear on bushes, on other
       soldiers, in water, or on a different storey from the cursor
+- [ ] Re-using Take Cover on a squad that already holds a wall offers it the same
+      wall: men standing in front of or at the cover do not hide it or change the stances
+- [ ] A second squad sent to a wall the first holds fills the gaps and is not put
+      on top of anyone; an unspotted ENEMY at a slot does not make it disappear
+- [ ] Every selected soldier killed while the session is open closes it
 - [ ] A bare hillside (10-30°) offers no slots, while a ditch, crest or dug trench
       on that same hill still does (`TERRAIN_LIP`)
 - [ ] Holding Alt cycles spacing once, not continuously
@@ -251,9 +274,10 @@ a second curator wherever ownership matters.
 - [ ] A soldier with a wall between him and his slot, or more than 75 m away, walks
       (doMove) instead of sprinting into it
 - [ ] A sprint blocked by something the line test missed (fence, parked vehicle)
-      falls back to a doMove within about 1.5 s. Known risk: approach then waits on
-      the sprint's tighter 1.2 m radius, so a doMove that stops short may time out
-      and send him back to his squad
+      falls back to the ordinary walk within about 1.5 s and still reaches the slot
+      (2.5 m arrival radius, fresh timeout)
+- [ ] A prone soldier ordered into cover gets up and sprints, rather than dropping to
+      a walk at the first stuck check
 - [ ] A normal Zeus move on the squad (and a Shift-appended waypoint) releases
       everyone back to formation and AUTO stance within about a second
 - [ ] A squad that completes an existing waypoint while in cover is NOT released

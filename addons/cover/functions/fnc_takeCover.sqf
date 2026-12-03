@@ -42,17 +42,24 @@ if (!local _unit || {!IS_COVER_UNIT(_unit)}) exitWith {};
 
 private _mark = [group _unit] call FUNC(waypointMark);
 
-// Decided before the walk is ordered: a sprint is held to the tighter arrival radius.
-private _run = [_unit, _pos] call FUNC(canRush);
-
-[
-    [_unit], ASLToAGL _pos, [ARRIVE_DISTANCE, RUSH_ARRIVE] select (_run isNotEqualTo ""), GVAR(timeout),
+// The ordinary walk. A sprint is the same errand held to the tighter RUSH_ARRIVE, and
+// keeps this one to fall back on if it sticks (FUNC(rushTick)).
+private _walk = [
+    [_unit], ASLToAGL _pos, ARRIVE_DISTANCE, GVAR(timeout),
     LINKFUNC(settleCover), LINKFUNC(failCover),
     [_unit, _pos, _dir, _stance, _mark],
     true, _curator, [LLSTRING(MsgTimeout), ""] select (isNull _curator)
-] call EFUNC(common,approach);
+];
+
+private _run = [_unit, _pos] call FUNC(canRush);
+
+if (_run isEqualTo "") exitWith {
+    _walk call EFUNC(common,approach);
+};
+
+private _sprint = +_walk;
+_sprint set [2, RUSH_ARRIVE];
+_sprint call EFUNC(common,approach);
 
 // After approach, which stamps the errand token the rush snapshots.
-if (_run isNotEqualTo "") then {
-    [_unit, _pos, _run] call FUNC(rushStart);
-};
+[_unit, _pos, _run, _walk] call FUNC(rushStart);

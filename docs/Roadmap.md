@@ -51,9 +51,10 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
 - **`switchMove ""` effect locality**: ACE3 broadcasts it as local-effect. Affects
   `captive/fnc_surrenderApply`, `path/fnc_setPuppet`, `cover/fnc_rushEnd` and
   `repair/fnc_finishRepair`. Check from a second client.
-- **Cover sprint from prone** (`cover/fnc_rushTick`): the first stuck check, at 1.5 s,
-  may fire during the prone-to-run transition. The stuck fallback then keeps the 1.2 m
-  arrival radius.
+- **Cover sprint from prone** (`cover/fnc_rushStart`): a man who starts prone now
+  gets `RUSH_RISE_TIME` (1.5 s) extra before the first stuck check, and a stuck
+  sprint is re-sent as the ordinary walk with the 2.5 m radius. Both unverified in
+  game: confirm the extra time is enough to get up.
 - **Loot from containers** (`loot/fnc_forceTake`): whether `add*CargoGlobal [_class, -1]`
   removes an item, or is a no-op that duplicates it.
 - **Tag master settings** (`hud`): turning unit/vehicle tags on mid-mission after they
@@ -62,9 +63,7 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
   player-manned static (`assemble/fnc_collectDisassembleSets`, `fnc_findAssembleSets`).
   The selection poll's diff baseline omits `player` (`core/fnc_selectionPoll`). Dig's
   refusal reason is localised on the server, so the toast shows in the host's
-  language. A cover hold is not carried over when ownership transfers. Cover's aim
-  preview still runs with every selected soldier dead, and `fnc_beginAiming` has a dead
-  branch. `assemble/fnc_buildBagMaps` scans CfgVehicles at every mission start; move it to
+  language. A cover hold is not carried over when ownership transfers. `assemble/fnc_buildBagMaps` scans CfgVehicles at every mission start; move it to
   preStart with a uiNamespace cache, as `mine` does.
 - **Pack with the lead transferred** (`assemble/fnc_packWeapon`): the same missing
   `local` guard that `buildWeapon` now has.
@@ -91,8 +90,7 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
   (which shows AI intent). Built as a `core` stream plus renderer with the usual
   toggle, action modifier and `setDemand`. "Close enough" accuracy is fine.
 - **Cover system:** `rtz_cover` (Take Cover) is built but not yet run in game; see
-  the Take Cover checklist in Testing.md. Not done yet: an SQF-VM test for
-  `fnc_assignSlots`, and Wargame's extras (an accuracy bonus in cover, an in-cover
+  the Take Cover checklist in Testing.md. Not done yet: Wargame's extras (an accuracy bonus in cover, an in-cover
   icon, leaning animations) if wanted.
 - **Restore the default Zeus camera teleport**, if possible.
 - **Zubr LCAC:** working front ramp.

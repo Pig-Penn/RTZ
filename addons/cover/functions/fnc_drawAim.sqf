@@ -43,12 +43,22 @@ if (_now >= _planAt && {call zen_common_fnc_isCursorOnMouseArea}) then {
 
     if (_lastCentre isNotEqualTo [] && {(_centre distance _lastCentre) < REPLAN_MOVE}) exitWith {};
 
-    // Units that died while the session was open are not planned for.
-    _units = _units select {alive _x};
+    // Units that died, mounted or were taken over while the session was open are not
+    // planned for — the same test FUNC(orderCover) applies at the click.
+    _units = _units select {IS_COVER_UNIT(_x)};
     GVAR(aiming) set [AIM_UNITS, _units];
 
+    // Nobody left to send: close the session rather than go on previewing slots for
+    // no one (findSlots still returns its first slot when asked for zero). Safe from
+    // inside a renderer — EFUNC(core,unregisterRenderer) swaps in a new array and the
+    // frame loop finishes the old one. _plan is cleared so this frame draws nothing.
+    if (_units isEqualTo []) exitWith {
+        call FUNC(endAiming);
+        _plan = [];
+    };
+
     private _spacing = SPACINGS select _spacingIndex;
-    private _slots = [_centre, count _units, _spacing] call FUNC(findSlots);
+    private _slots = [_centre, count _units, _spacing, _units] call FUNC(findSlots);
 
     private _label = if (_slots isEqualTo []) then {
         LLSTRING(HintNoCover)

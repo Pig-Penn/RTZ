@@ -12,7 +12,11 @@
  * What counts as cover is whatever stops a FIRE-geometry ray at PROBE_HEIGHT, with
  * terrain included — so a trench (rtz_dig's included), ditch or crest qualifies on
  * the same test as a wall, with no special case. Bushes have no fire geometry and are
- * not cover. Men are skipped: a squad must not take cover behind each other.
+ * not cover. Men are looked THROUGH, on every ray: a squad must not take cover behind
+ * each other, and a man already crouched at a wall must not hide that wall from the
+ * probe, read as a blocked eye line, or stand in for the floor. Re-ordering a squad
+ * along the wall it already holds is the common case; reading only the first hit
+ * threw the whole heading away whenever a soldier was nearest.
  *
  * A spot is kept only if it also leaves a line of fire. Its stance is the lowest eye
  * line the obstacle stays below: blocked at 0.5 m but clear at 0.9 m is crouched,
@@ -20,7 +24,8 @@
  * is tried as a corner instead — a sidestep of LEAN_OFFSET either way that clears it
  * — and refused if neither does: a man facing a blank wall can hide but not fight.
  *
- * Up to seven short rays per heading, and nothing else. The caller bounds how many
+ * Up to seven short rays per heading, each reading up to PROBE_HITS surfaces, and
+ * nothing else. The caller bounds how many
  * of these run per plan (PROBE_BUDGET).
  *
  * Arguments:
@@ -39,6 +44,23 @@
 
 params ["_centre", "_headings"];
 
+// The first surface on a ray that is not a man, or [] when there is none. Terrain
+// comes back as objNull, and is solid like anything else. lineIntersectsSurfaces
+// returns one hit per object by default, so PROBE_HITS hits are PROBE_HITS objects.
+private _fnc_solid = {
+    params ["_from", "_to", "_lod"];
+
+    private _hits = lineIntersectsSurfaces [_from, _to, objNull, objNull, true, PROBE_HITS, _lod, "NONE"];
+    private _index = _hits findIf {
+        private _obj = _x select 2;
+        isNull _obj || {!(_obj isKindOf "CAManBase")}
+    };
+
+    // Not `[[], _hits select _index] select ...`: both elements are evaluated, and
+    // select -1 is an error.
+    if (_index == -1) then {[]} else {_hits select _index}
+};
+
 private _base = _centre vectorAdd [0, 0, PROBE_HEIGHT];
 private _best = [];
 
@@ -46,17 +68,11 @@ private _best = [];
     private _dir = _x;
     private _step = [sin _dir, cos _dir, 0];
 
-    private _hits = lineIntersectsSurfaces [
-        _base, _base vectorAdd (_step vectorMultiply SEARCH_REACH),
-        objNull, objNull, true, 1, "FIRE", "NONE"
-    ];
+    private _hit = [_base, _base vectorAdd (_step vectorMultiply SEARCH_REACH), "FIRE"] call _fnc_solid;
 
-    if (_hits isEqualTo []) then {continue};
+    if (_hit isEqualTo []) then {continue};
 
-    (_hits select 0) params ["_hitPos", "", "_hitObj"];
-
-    // Terrain comes back as objNull, and is cover like anything else.
-    if (!isNull _hitObj && {_hitObj isKindOf "CAManBase"}) then {continue};
+    _hit params ["_hitPos", "", "_hitObj"];
 
     private _hitDist = _base distance2D _hitPos;
 
@@ -86,21 +102,21 @@ private _best = [];
 
     // The floor under the spot: terrain, a roof, a bridge deck. None within
     // GROUND_SPAN means a drop or another storey, and the spot is refused.
-    private _floor = lineIntersectsSurfaces [
+    private _floor = [
         _spot vectorAdd [0, 0, GROUND_SPAN - PROBE_HEIGHT],
         _spot vectorAdd [0, 0, -GROUND_SPAN - PROBE_HEIGHT],
-        objNull, objNull, true, 1, "GEOM", "NONE"
-    ];
+        "GEOM"
+    ] call _fnc_solid;
 
     if (_floor isEqualTo []) then {continue};
 
-    private _ground = (_floor select 0) select 0;
+    private _ground = _floor select 0;
     private _reach = _step vectorMultiply ((SLOT_BACK min _hitDist) + LOS_BEYOND);
 
     // Which eye lines the obstacle blocks, lowest first.
     private _blocked = LOS_HEIGHTS apply {
         private _eye = _ground vectorAdd [0, 0, _x];
-        (lineIntersectsSurfaces [_eye, _eye vectorAdd _reach, objNull, objNull, true, 1, "FIRE", "NONE"]) isNotEqualTo []
+        ([_eye, _eye vectorAdd _reach, "FIRE"] call _fnc_solid) isNotEqualTo []
     };
 
     _blocked params ["_lowBlocked", "_midBlocked", "_highBlocked"];
@@ -122,7 +138,7 @@ private _best = [];
                 private _side = [sin (_dir + _x), cos (_dir + _x), 0] vectorMultiply LEAN_OFFSET;
                 private _eye = _ground vectorAdd _side vectorAdd [0, 0, LEAN_HEIGHT];
 
-                if ((lineIntersectsSurfaces [_eye, _eye vectorAdd _reach, objNull, objNull, true, 1, "FIRE", "NONE"]) isEqualTo []) then {
+                if (([_eye, _eye vectorAdd _reach, "FIRE"] call _fnc_solid) isEqualTo []) then {
                     _ground = _ground vectorAdd _side;
                     _stance = "UP";
                     break;

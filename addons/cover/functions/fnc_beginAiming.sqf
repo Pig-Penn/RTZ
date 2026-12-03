@@ -32,6 +32,10 @@ if (isNull _display) exitWith {false};
 // Another modal picker already owns the mouse — see EFUNC(common,pickerActive).
 if (call EFUNC(common,pickerActive)) exitWith {false};
 
+// Normally unreachable: an open session holds zen_common_selectPositionActive, so the
+// test above refuses. Kept as a guard for a ZEN picker that cleared that flag on its
+// own way out while this session was open; opening over a live session would orphan
+// its display handlers.
 if (GVAR(aiming) isNotEqualTo []) then {
     call FUNC(endAiming);
 };
