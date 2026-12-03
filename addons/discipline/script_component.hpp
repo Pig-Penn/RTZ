@@ -41,3 +41,44 @@
 // Disciplined unit. Joining a squad is a rare, slow event, so a few seconds'
 // lag is invisible and the pass costs a handful of variable reads.
 #define DISCIPLINE_SWEEP_INTERVAL 5
+
+// Stances, a squad-level refinement of Discipline. The order lives in the public
+// group variable QGVAR(stance) (nil = none); the applied value is mirrored on each
+// man as QGVAR(stance) for the HUD.
+//   HOLD      — the squad stops where it stands and is walked back to its post if
+//               anything moves it. Discipline's full feature set stays off.
+//   DEFENSIVE — the AI's own judgment comes back (DISCIPLINE_FEATURES restored to
+//               their prior state: cover, prone, target chasing, combat pace), but
+//               the squad is held around its post and called back to it: at once
+//               past DEFENSIVE_LEASH, and past DEFENSIVE_SLACK once out of COMBAT.
+//               LAMBS stays off, so there is no flanking or assaulting.
+// Either one ends when the squad is given new waypoints (a Zeus move).
+#define STANCE_NONE 0
+#define STANCE_HOLD 1
+#define STANCE_DEFENSIVE 2
+
+#define ICON_HOLD "\a3\3DEN\Data\CfgWaypoints\Hold_ca.paa"
+#define ICON_DEFENSIVE "\a3\3DEN\Data\CfgWaypoints\Guard_ca.paa"
+
+// Metres from his post. HOLD_SLACK sits above a doMove's usual few-metre
+// shortfall, so a man walked back is not sent again on every pass.
+#define HOLD_SLACK 5
+#define DEFENSIVE_SLACK 5
+#define DEFENSIVE_LEASH 40
+
+// GVAR(units) record: netId -> [unit, group, stance, postASL, errandToken,
+// waypointMark, returning]. postASL is [] when the man holds no post: no stance,
+// or an RTZ errand took him (see FUNC(sweep)).
+#define REC_UNIT 0
+#define REC_GROUP 1
+#define REC_STANCE 2
+#define REC_POST 3
+#define REC_TOKEN 4
+#define REC_MARK 5
+#define REC_RETURNING 6
+
+// A group's waypoints as a comparable snapshot; any change is a new Zeus order.
+// Completed waypoints stay in the list, so working through old orders changes
+// nothing. Same rule as rtz_cover's FUNC(waypointMark), inlined: discipline does
+// not depend on cover.
+#define WAYPOINT_MARK(grp) ((waypoints (grp)) apply {waypointPosition _x})

@@ -9,12 +9,22 @@
  * fights from where it stands, and takes no initiative of its own. Nothing
  * replaces movement — Zeus waypoints still move the group — the mode only takes
  * away the AI's reasons to ignore them: the engine subsystems in DISCIPLINE_FEATURES and
- * LAMBS' unit and group brains. Event-driven only; there is no watcher or tick.
+ * LAMBS' unit and group brains.
  *
  * Entering captures each feature's prior state (public, so it survives an
  * ownership change and rtz_control's remote-control rebuild, which re-applies AI
  * features and copies variables) and leaving restores exactly that, rather than
- * a blanket enableAI that would undo a mission maker's own settings.
+ * a blanket enableAI that would undo a mission maker's own settings. A stance
+ * change only moves features between "off" and "prior", so the same rule holds.
+ *
+ * Stances (script_component.hpp): the stance comes from the event when the
+ * curator's order sends one, else from the group's public QGVAR(stance), so the
+ * "Local" handler, joiners and captive's stand-down pick it up with no extra
+ * argument. A held man gets doStop and a post — his position now — and FUNC(sweep)
+ * keeps him there. Leaving a stance (or Discipline) hands him back to formation
+ * with doFollow, unless an errand took him first (no post): then the errand owns
+ * him. Hold is doStop, not disableAI "PATH": PATH off would flag every tag and make
+ * rtz_path reject the squad.
  *
  * LAMBS: lambs_danger_disableAI is shared with rtz_control's dismount lock. Each
  * side tags its own claim (QGVAR(lambsTag) here, rtz_control_dismountLambsTag
@@ -24,22 +34,24 @@
  * same way. It is released only by a squad-level release (the toggle, Reset),
  * never because one leaver walked away: deciding "last member out" from here
  * would read other machines' members, whose markers may not have arrived yet.
+ * A squad-level release also clears the group's order markers, or this machine's
+ * sweep would bring the squad straight back in as joiners.
  *
  * Every unit turned on here is registered with this machine's FUNC(sweep), which
  * picks up men who join a Disciplined squad later and releases men who leave it.
  * FUNC(apply) may be handed units by a sweep on this machine, so it never relies
  * on anything a remote machine has to deliver first.
  *
- * A group in COMBAT is set back to AWARE on entry: with AUTOCOMBAT off nothing
- * else would lift it, and COMBAT is the slow bounding pace the mode exists to
- * remove. Behaviour is not touched on exit; AUTOCOMBAT coming back hands it to
- * the engine again.
+ * A group in COMBAT is set back to AWARE on entry (not in Defensive, which hands
+ * the pace back to the AI): with AUTOCOMBAT off nothing else would lift it, and
+ * COMBAT is the slow bounding pace the mode exists to remove.
  *
  * Arguments:
  * 0: Units (non-local entries skipped) <ARRAY>
  * 1: Discipline on <BOOL>
  * 2: Force re-apply to a unit already on (locality change, stand-down) <BOOL> (default: false)
- * 3: Release the group-level LAMBS claim too (squad release; false for one leaver) <BOOL> (default: true)
+ * 3: Release the group-level claim and markers too (squad release; false for one leaver) <BOOL> (default: true)
+ * 4: Stance, STANCE_*; -1 reads the group's QGVAR(stance) <NUMBER> (default: -1)
  *
  * Return Value:
  * None
@@ -50,7 +62,7 @@
  * Public: No
  */
 
-params ["_units", "_on", ["_force", false], ["_releaseGroup", true]];
+params ["_units", "_on", ["_force", false], ["_releaseGroup", true], ["_stance", -1]];
 
 private _features = DISCIPLINE_FEATURES;
 
@@ -60,9 +72,21 @@ private _features = DISCIPLINE_FEATURES;
 
     private _isOn = _unit getVariable [QGVAR(on), false];
     private _grp = group _unit;
+    private _key = netId _unit;
+    private _record = GVAR(units) getOrDefault [_key, []];
+    private _oldStance = _record param [REC_STANCE, STANCE_NONE];
+    private _hadPost = (_record param [REC_POST, []]) isNotEqualTo [];
 
     if (_on) then {
-        if (_isOn && { !_force }) then { continue };
+        private _newStance = if (_stance < 0) then {
+            _grp getVariable [QGVAR(stance), STANCE_NONE]
+        } else {
+            _stance
+        };
+
+        // Already in this exact state. A missing record (on, but not registered
+        // here) is re-applied like a forced one.
+        if (_isOn && { !_force } && { _record isNotEqualTo [] } && { _oldStance == _newStance }) then { continue };
 
         // Captured once, on the real transition. A forced re-apply runs on a new
         // owner whose engine flags are its own defaults, not the unit's history.
@@ -71,7 +95,15 @@ private _features = DISCIPLINE_FEATURES;
             SETPVAR(_unit,GVAR(prior),_prior);
         };
 
-        { _unit disableAI _x } forEach _features;
+        private _prior = _unit getVariable [QGVAR(prior), []];
+        private _off = [_features, []] select (_newStance == STANCE_DEFENSIVE);
+        {
+            if (_x in _off) then {
+                _unit disableAI _x;
+            } else {
+                if (_prior param [_forEachIndex, true]) then { _unit enableAI _x };
+            };
+        } forEach _features;
 
         if (
             !(_unit getVariable ["lambs_danger_disableAI", false])
@@ -86,7 +118,7 @@ private _features = DISCIPLINE_FEATURES;
                 SETPVAR(_grp,lambs_danger_disableGroupAI,true);
                 SETPVAR(_grp,GVAR(lambsGroupTag),true);
             };
-            if (local _grp && { behaviour _unit == "COMBAT" }) then {
+            if (_newStance != STANCE_DEFENSIVE && { local _grp } && { behaviour _unit == "COMBAT" }) then {
                 // Strong: plain setBehaviour sets the group's mode but leaves each
                 // man's own COMBAT in place, and with AUTOCOMBAT off nothing else
                 // would lift it.
@@ -94,11 +126,30 @@ private _features = DISCIPLINE_FEATURES;
             };
         };
 
+        // The hold. Re-taken on every change, so a Hold -> Defensive switch posts
+        // the squad where it stands now.
+        private _post = [];
+        private _mark = [];
+        if (_newStance != STANCE_NONE) then {
+            _post = getPosASL _unit;
+            _mark = WAYPOINT_MARK(_grp);
+            doStop _unit;
+        } else {
+            if (_hadPost) then { _unit doFollow (leader _unit) };
+        };
+
         SETPVAR(_unit,GVAR(on),true);
+        if ((_unit getVariable [QGVAR(stance), STANCE_NONE]) != _newStance) then {
+            if (_newStance == STANCE_NONE) then {
+                SETPVAR(_unit,GVAR(stance),nil);
+            } else {
+                SETPVAR(_unit,GVAR(stance),_newStance);
+            };
+        };
 
         // Keyed by netId (HashMaps take no objects); the group is the one he was
         // Disciplined in, which is how the sweep spots a leaver.
-        GVAR(units) set [netId _unit, [_unit, _grp]];
+        GVAR(units) set [_key, [_unit, _grp, _newStance, _post, [_unit] call EFUNC(common,errandToken), _mark, false]];
         if (!isNull _grp) then { GVAR(groups) pushBackUnique _grp };
         call FUNC(startSweep);
     } else {
@@ -116,18 +167,23 @@ private _features = DISCIPLINE_FEATURES;
             };
         };
 
+        // A leaver follows his NEW leader, which is what he would do anyway.
+        if (_hadPost) then { _unit doFollow (leader _unit) };
+
         SETPVAR(_unit,GVAR(on),nil);
         SETPVAR(_unit,GVAR(prior),nil);
+        if (!isNil { _unit getVariable QGVAR(stance) }) then { SETPVAR(_unit,GVAR(stance),nil) };
 
-        GVAR(units) deleteAt (netId _unit);
+        GVAR(units) deleteAt _key;
 
-        if (
-            _releaseGroup
-            && { !isNull _grp }
-            && { _grp getVariable [QGVAR(lambsGroupTag), false] }
-        ) then {
-            SETPVAR(_grp,GVAR(lambsGroupTag),nil);
-            SETPVAR(_grp,lambs_danger_disableGroupAI,nil);
+        if (_releaseGroup && { !isNull _grp }) then {
+            if (_grp getVariable [QGVAR(lambsGroupTag), false]) then {
+                SETPVAR(_grp,GVAR(lambsGroupTag),nil);
+                SETPVAR(_grp,lambs_danger_disableGroupAI,nil);
+            };
+            // Idempotent, so every owning machine may do it.
+            if (_grp getVariable [QGVAR(groupOn), false]) then { SETPVAR(_grp,GVAR(groupOn),nil) };
+            if (!isNil { _grp getVariable QGVAR(stance) }) then { SETPVAR(_grp,GVAR(stance),nil) };
         };
     };
 } forEach _units;

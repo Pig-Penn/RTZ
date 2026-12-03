@@ -8,6 +8,9 @@
  * puts all of them in; only a set that is fully on is released.
  * FUNC(actionModifier) applies the same rule, so the label predicts the click.
  *
+ * Release also clears the squad's stance (Hold Ground, Defensive), so turning it
+ * back on starts with none.
+ *
  * One event targeted at the whole unit list: CBA delivers it once per owning
  * machine, and FUNC(apply) keeps only the units local there.
  *
@@ -42,6 +45,7 @@ private _grps = [];
         _x setVariable [QGVAR(groupOn), true, true];
     } else {
         _x setVariable [QGVAR(groupOn), nil, true];
+        _x setVariable [QGVAR(stance), nil, true];
     };
 } forEach _grps;
 

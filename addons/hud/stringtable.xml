@@ -244,6 +244,12 @@
         <Key ID="STR_RTZ_HUD_TagDisciplined">
             <English>Disciplined</English>
         </Key>
+        <Key ID="STR_RTZ_HUD_TagDisciplinedDefensive">
+            <English>Disciplined: Defensive</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_TagDisciplinedHold">
+            <English>Disciplined: Hold Ground</English>
+        </Key>
         <Key ID="STR_RTZ_HUD_TagFieldAmmo">
             <English>%1/%2</English>
         </Key>

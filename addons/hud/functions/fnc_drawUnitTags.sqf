@@ -28,7 +28,8 @@
  *     rule the dialog uses) — hovering reveals the full detail.
  *
  * A Disciplined icon (GVAR(tagShowDiscipline)) leads the right-side chain while
- * the unit is under Discipline (rtz_discipline); hovering names it.
+ * the unit is under Discipline (rtz_discipline), its glyph showing the stance;
+ * hovering names it.
  *
  * A vertical ammunition gauge (GVAR(tagShowAmmoBar)) closes the right-side chain
  * past both icons: the loaded primary magazine as a fill, amber then red as it
@@ -318,9 +319,9 @@ private _showFlags = GVAR(tagShowFlagIcon);
         private _iconPos = ASLToAGL (_rowASL vectorAdd (_camRight vectorMultiply (_discCenterUI / _perMetre)));
         private _colDisc = if (_near) then { COL_DISCIPLINED_NEAR } else { COL_DISCIPLINED_RGB + [_alpha] };
         if ([_scrX + _discCenterUI, _rowY] distance2D _mouse < ICON_HOVER_RADIUS) then {
-            drawIcon3D [ICON_DISCIPLINED, _colDisc, _iconPos, _iconDraw, _iconDraw, 0, LLSTRING(TagDisciplined), 2, _size, "RobotoCondensedBold", "right", false, 0, 0];
+            drawIcon3D [_entry select 24, _colDisc, _iconPos, _iconDraw, _iconDraw, 0, _entry select 25, 2, _size, "RobotoCondensedBold", "right", false, 0, 0];
         } else {
-            drawIcon3D [ICON_DISCIPLINED, _colDisc, _iconPos, _iconDraw, _iconDraw, 0, "", 2, _size, "RobotoCondensedBold", "center", false, 0, 0];
+            drawIcon3D [_entry select 24, _colDisc, _iconPos, _iconDraw, _iconDraw, 0, "", 2, _size, "RobotoCondensedBold", "center", false, 0, 0];
         };
     };
 

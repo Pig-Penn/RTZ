@@ -52,7 +52,7 @@ _pkt params [
     "_vNet", "_dName", "_speedKmh", "_fuelPct", "_healthPct",
     "_crewCnt", "_ecNet", "_flags", "_task", "_tactic",
     ["_seatCnt", -1], ["_flyHeight", -1], ["_selAmmo", -1], ["_ammoBars", []],
-    ["_disciplined", false]
+    ["_disciplined", false], ["_discStance", 0]
 ];
 
 // Display-label remap (FUNC(loadTagLabels)) — LAMBS strings and RTZ tokens to
@@ -115,7 +115,10 @@ private _glyphs = [];
 // place while the warning glyphs come and go — the same reason it leads the unit
 // tags' icon chain. Not under vtagStatusIcons: it replaces no status word.
 if (GVAR(vtagShowDiscipline) && _disciplined) then {
-    _glyphs pushBack [ICON_DISCIPLINED, COL_DISCIPLINED_RGB];
+    _glyphs pushBack [
+        [ICON_DISCIPLINED, ICON_DISC_HOLD, ICON_DISC_DEFENSIVE] param [_discStance, ICON_DISCIPLINED],
+        COL_DISCIPLINED_RGB
+    ];
 };
 if (GVAR(vtagStatusIcons)) then {
     if (FLAG_DAMAGED in _flags)  then { _glyphs pushBack [ICON_REPAIR, COL_BAD] };

@@ -23,6 +23,22 @@
  *   while the squad's public QGVAR(groupOn) marker says it is still Disciplined. That marker only ever ADDS men, so a late-arriving marker costs at
  *   most one interval.
  *
+ *   Stances: a man whose applied stance differs from his squad's order is
+ *   re-applied (the order's marker can reach a remote owner after the event, and
+ *   this is also how a stance ended on another machine reaches this one). A held
+ *   man is kept at his post:
+ *     - new waypoints on his squad end the stance for the whole squad (the group
+ *       marker is cleared, so the other owners follow on their next pass);
+ *     - an RTZ errand that took him (EFUNC(common,errandToken) moved on) drops his
+ *       post without touching him, as rtz_cover's hold does: the errand owns him,
+ *       and dragging him back would cancel it. He stays Disciplined;
+ *     - past his stance's limit he is walked back (doMove) and stopped again on
+ *       arrival (unitReady). Defensive's limit is the leash in COMBAT and the slack
+ *       once the fight is over, which is what "returns to its post" means;
+ *     - otherwise doStop is re-asserted if something lifted it (errand clean-up,
+ *       rtz_cover and rtz_path all doFollow). Men in vehicles only get that, since
+ *       a crewman cannot be walked anywhere.
+ *
  * Also prunes the dead, the deleted, the transferred (the new owner's "Local"
  * handler re-applies there) and the released. Removes itself when both records
  * are empty.
@@ -61,6 +77,73 @@ private _leavers = [];
 // FUNC(apply) drops each from GVAR(units) as it releases him.
 if (_leavers isNotEqualTo []) then {
     [_leavers, false, false, false] call FUNC(apply);
+};
+
+// ── Stances ──────────────────────────────────────────────────────────────────
+private _reconcile = [];
+private _ended = [];
+{
+    _y params ["_unit", "_grp", "_stance", "_post", "_token", "_mark", "_returning"];
+    if (group _unit isNotEqualTo _grp) then { continue };
+
+    if ((_grp getVariable [QGVAR(stance), STANCE_NONE]) != _stance) then {
+        _reconcile pushBack _unit;
+        continue;
+    };
+    if (_stance == STANCE_NONE || { _post isEqualTo [] } || { _grp in _ended }) then { continue };
+
+    if (WAYPOINT_MARK(_grp) isNotEqualTo _mark) then {
+        _ended pushBack _grp;
+        continue;
+    };
+
+    if (([_unit] call EFUNC(common,errandToken)) != _token) then {
+        _y set [REC_POST, []];
+        continue;
+    };
+
+    if (!isNull objectParent _unit) then {
+        if (!stopped _unit) then { doStop _unit };
+        continue;
+    };
+
+    if (_returning) then {
+        if (unitReady _unit) then {
+            doStop _unit;
+            _y set [REC_RETURNING, false];
+        };
+        continue;
+    };
+
+    private _limit = if (_stance == STANCE_HOLD) then {
+        HOLD_SLACK
+    } else {
+        [DEFENSIVE_SLACK, DEFENSIVE_LEASH] select (behaviour _unit == "COMBAT")
+    };
+
+    // 2D, against the ASL post: an object-to-array `distance` would not read the
+    // array as ASL (rtz_cover's FUNC(settleCover) makes the same point).
+    if ((_unit distance2D _post) > _limit) then {
+        _unit doMove (ASLToAGL _post);
+        _y set [REC_RETURNING, true];
+    } else {
+        if (!stopped _unit) then { doStop _unit };
+    };
+} forEach GVAR(units);
+
+if (_ended isNotEqualTo []) then {
+    {
+        _x setVariable [QGVAR(stance), nil, true];
+    } forEach _ended;
+    {
+        _y params ["_unit", "_grp"];
+        if (_grp in _ended) then { _reconcile pushBackUnique _unit };
+    } forEach GVAR(units);
+};
+
+// Reads each squad's (now current) marker.
+if (_reconcile isNotEqualTo []) then {
+    [_reconcile, true] call FUNC(apply);
 };
 
 // ── Joiners ──────────────────────────────────────────────────────────────────

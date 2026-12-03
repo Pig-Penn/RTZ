@@ -344,6 +344,31 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
       tick of toggling, and it also shows on a remote curator's units
 - [ ] Vehicle tags: a vehicle with a Disciplined crew shows the same shield left of
       its text, nearest the text and ahead of any repair/refuel glyph
+- [ ] Reset on a Disciplined squad, then wait 10 s: it does NOT come back under
+      Discipline (Reset now clears the squad markers the sweep reads)
+- [ ] **Hold Ground** (context menu under the toggle): the squad, leader
+      included, stops on the spot and stays there while it fires; the tag glyph
+      becomes the Hold icon, hover "Disciplined: Hold Ground". On an undisciplined
+      squad it turns Discipline on as well
+- [ ] Hold Ground, then push one man about 10 m away (Zeus drag): he walks back
+      within ~5 s and stops again; no endless re-ordering when he stops a little short
+- [ ] Hold Ground, then a Zeus move: the stance ends within ~5 s, the whole squad
+      moves off together, tags go back to the shield, Discipline stays on
+- [ ] Clicking "End Hold Ground": the squad resumes its old waypoints, still
+      Disciplined
+- [ ] **Defensive**: the men take cover, go prone, switch to COMBAT and engage on
+      their own, but nobody gets more than ~40 m from his post; after the fight
+      (group back out of COMBAT) everyone walks back within ~5 m of his post. Note
+      whether a doStopped man with TARGET on moves to engage at all
+- [ ] Hold Ground -> Defensive -> Hold Ground: each switch re-posts the squad where
+      it stands, and the AI features follow the stance (no prone in Hold)
+- [ ] A held squad: an RTZ errand (loot, mine, repair) takes one man cleanly and he
+      is not dragged back to his post; the rest keep holding
+- [ ] A held vehicle crew: the vehicle stays put; a Zeus move ends the hold
+- [ ] Hold Ground on a squad owned by another machine (remote curator's units):
+      the hold applies there, and the stance survives an ownership transfer
+- [ ] Release Discipline on a held squad: everyone rejoins formation; turning it
+      back on starts with no stance
 
 ### Bug-sweep fixes (2026-12-02)
 

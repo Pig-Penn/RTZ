@@ -76,7 +76,11 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
   re-toggle the squad.
 - No **fleeing** suppression: `allowFleeing` has no getter, so the prior value could
   not be restored on release.
-- No Hold Ground / Defensive stances. A candidate once the player feedback is in.
+- A man an RTZ errand takes out of a **stance** stays Disciplined but holds no
+  post afterwards (the errand token says when an errand starts, not when it ends);
+  re-give the stance.
+- A stance whose order reaches a remote owner after the curator already gave the
+  squad new waypoints is not ended by that move (its waypoint mark is taken late).
 
 ## Planned work
 

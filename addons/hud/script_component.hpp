@@ -133,6 +133,9 @@
 // because hud does not depend on rtz_discipline. RGB and the near-alpha RGBA are
 // both literals so the draw pass builds no array in the common case.
 #define ICON_DISCIPLINED "\a3\ui_f\data\igui\cfg\simpleTasks\types\defend_ca.paa"
+// Its stances' glyphs, likewise copied from rtz_discipline.
+#define ICON_DISC_HOLD "\a3\3DEN\Data\CfgWaypoints\Hold_ca.paa"
+#define ICON_DISC_DEFENSIVE "\a3\3DEN\Data\CfgWaypoints\Guard_ca.paa"
 #define COL_DISCIPLINED_RGB [0.3, 0.8, 1]
 #define COL_DISCIPLINED_NEAR [0.3, 0.8, 1, TAG_ALPHA_NEAR]
 

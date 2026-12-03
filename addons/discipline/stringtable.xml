@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="RTZ">
     <Package name="Discipline">
+        <Key ID="STR_RTZ_Discipline_ActionDefensive">
+            <English>Defensive Stance</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_ActionDefensiveOff">
+            <English>End Defensive Stance</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_ActionHold">
+            <English>Hold Ground</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_ActionHoldOff">
+            <English>End Hold Ground</English>
+        </Key>
         <Key ID="STR_RTZ_Discipline_ActionOff">
             <English>Release Discipline</English>
         </Key>
@@ -11,19 +23,40 @@
             <English>Enable Discipline</English>
         </Key>
         <Key ID="STR_RTZ_Discipline_Enabled_Description">
-            <English>Adds the Discipline toggle for AI squads: they move where ordered, fight from where they stand, and stop taking cover, going prone, switching to combat pace or flanking on their own (vanilla and LAMBS).</English>
+            <English>Adds the Discipline toggle for AI squads: they move where ordered, fight from where they stand, and stop taking cover, going prone, switching to combat pace or flanking on their own (vanilla and LAMBS). Adds the Hold Ground and Defensive stances too.</English>
         </Key>
         <Key ID="STR_RTZ_Discipline_Keybind">
             <English>Toggle Discipline</English>
         </Key>
+        <Key ID="STR_RTZ_Discipline_KeybindDefensive">
+            <English>Toggle Defensive Stance</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_KeybindDefensive_Description">
+            <English>Puts the selected AI squads in the Defensive stance (Discipline on): they fight with their own judgment but stay around their post and return to it after the fight. Press again to end it. A Zeus move also ends it.</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_KeybindHold">
+            <English>Toggle Hold Ground</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_KeybindHold_Description">
+            <English>Puts the selected AI squads in the Hold Ground stance (Discipline on): they stop where they stand and fire from there. Press again to end it. A Zeus move also ends it.</English>
+        </Key>
         <Key ID="STR_RTZ_Discipline_Keybind_Description">
             <English>Puts the selected AI squads under Discipline (RTS-style obedience), or releases them.</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_MsgDefensive">
+            <English>Defensive stance</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_MsgHold">
+            <English>Holding ground</English>
         </Key>
         <Key ID="STR_RTZ_Discipline_MsgOff">
             <English>Discipline off</English>
         </Key>
         <Key ID="STR_RTZ_Discipline_MsgOn">
             <English>Discipline on</English>
+        </Key>
+        <Key ID="STR_RTZ_Discipline_MsgStanceOff">
+            <English>Stance ended</English>
         </Key>
     </Package>
 </Project>

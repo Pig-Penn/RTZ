@@ -31,7 +31,7 @@
  *   15 dangerType  16 dangerDist(m)  17 dangerTimeout(s)
  *   18 targetType  19 targetVisibility  20 knownEnemies  21 groupMemory
  *   22 isLocal  23 healthPct  24 grpNetId  25 primaryAmmo  26 primaryAmmoCap
- *   27 disciplined
+ *   27 disciplined  28 disciplineStance (0 none, 1 Hold Ground, 2 Defensive)
  *
  * grpNetId is the bucketing key client-side; grpId (2) is display-only —
  * two groups can share a groupId string (copy-pasted compositions).
@@ -154,11 +154,12 @@ private _hp = (round ((1 - damage _unit) * 100)) max 0;
 // Soft read: absent, and so false, when that component is not loaded; hud does
 // not depend on it.
 private _disciplined = _unit getVariable [QEGVAR(discipline,on), false];
+private _discStance = _unit getVariable [QEGVAR(discipline,stance), 0];
 
 [
     _netId, _isLdr, groupId _grp, _role, _sideNum, name _unit,
     behaviour _unit, _state, _cmd, _morale, _supp, _flags, _downed,
     _task, _tactic, _dangerType, _dangerDist, _dangerTimeout,
     _tgtType, _tgtVis, _known, _groupMem, _isLocal, _hp,
-    netId _grp, _ammo, _ammoCap, _disciplined
+    netId _grp, _ammo, _ammoCap, _disciplined, _discStance
 ]

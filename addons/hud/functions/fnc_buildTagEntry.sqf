@@ -35,6 +35,7 @@
  *   17 ammoFill (0..1; -1 for no bar)  18 ammoCentreUI
  *   19-22 tactic / main / status / threat RGBA at TAG_ALPHA_NEAR
  *   23 disciplineCentreUI (-1: no Disciplined icon)
+ *   24 disciplineIcon  25 disciplineHover (the stance picks both)
  *
  * The bare main line and the separator used to ride along as their own slots.
  * Nothing read them — FUNC(drawUnitTags) is the only consumer and draws the
@@ -58,7 +59,8 @@ _pkt params [
     "", "", "_cmd", "_morale", "_supp", "_flags", "_downed",
     "_task", "_tactic", ["_dangerType", -1], ["_dangerDist", -1], ["_dangerTimeout", -1],
     "_tgtType", ["_tgtVis", -1], "", "", "_isLocal", ["_hp", 100],
-    ["_grpId", ""], ["_ammo", -1], ["_ammoCap", -1], ["_disciplined", false]
+    ["_grpId", ""], ["_ammo", -1], ["_ammoCap", -1], ["_disciplined", false],
+    ["_discStance", 0]
 ];
 
 // Display-label remap (FUNC(loadTagLabels)) — LAMBS strings and RTZ tokens to
@@ -221,6 +223,10 @@ if (GVAR(tagShowDiscipline) && _disciplined) then {
     _discCenterUI = _cursor + (_iconW / 2);
     _cursor = _cursor + _iconW + _gap;
 };
+// A stance swaps the shield for its own glyph, so a holding squad reads apart
+// from one that is merely Disciplined. Index-safe: an unknown stance is a shield.
+private _discIcon = [ICON_DISCIPLINED, ICON_DISC_HOLD, ICON_DISC_DEFENSIVE] param [_discStance, ICON_DISCIPLINED];
+private _discHover = [LLSTRING(TagDisciplined), LLSTRING(TagDisciplinedHold), LLSTRING(TagDisciplinedDefensive)] param [_discStance, LLSTRING(TagDisciplined)];
 private _threatCenterUI = 0;
 if (_threatIcon != "") then {
     _threatCenterUI = _cursor + (_iconW / 2);
@@ -280,5 +286,7 @@ private _hasContent = _mainSep != "" || _tacticSep != "" || _shownStatus != ""
     (_col select [0, 3]) + [TAG_ALPHA_NEAR],
     (_statusCol select [0, 3]) + [TAG_ALPHA_NEAR],
     (_threatIconCol select [0, 3]) + [TAG_ALPHA_NEAR],
-    _discCenterUI
+    _discCenterUI,
+    _discIcon,
+    _discHover
 ]

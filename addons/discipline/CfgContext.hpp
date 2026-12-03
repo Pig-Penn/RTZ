@@ -14,5 +14,25 @@ class zen_context_menu_actions {
             modifierFunction = QUOTE([ARR_3(_this select 0,_objects + [_hoveredEntity],_groups)] call FUNC(actionModifier));
             priority = 5;
         };
+
+        // Stances, directly under the toggle. Each turns Discipline on where it
+        // is off, and its second click ends the stance but keeps Discipline (see
+        // FUNC(stanceToggle)). Same one-set contract as the toggle above.
+        class GVAR(holdGround) {
+            displayName = CSTRING(ActionHold);
+            icon = ICON_HOLD;
+            statement = QUOTE([ARR_3(_objects + [_hoveredEntity],_groups,STANCE_HOLD)] call FUNC(stanceToggle));
+            condition = QUOTE(GVAR(enabled) && {([ARR_2(_objects + [_hoveredEntity],_groups)] call FUNC(collectUnits)) isNotEqualTo []});
+            modifierFunction = QUOTE([ARR_4(_this select 0,_objects + [_hoveredEntity],_groups,STANCE_HOLD)] call FUNC(stanceModifier));
+            priority = 4.8;
+        };
+        class GVAR(defensive) {
+            displayName = CSTRING(ActionDefensive);
+            icon = ICON_DEFENSIVE;
+            statement = QUOTE([ARR_3(_objects + [_hoveredEntity],_groups,STANCE_DEFENSIVE)] call FUNC(stanceToggle));
+            condition = QUOTE(GVAR(enabled) && {([ARR_2(_objects + [_hoveredEntity],_groups)] call FUNC(collectUnits)) isNotEqualTo []});
+            modifierFunction = QUOTE([ARR_4(_this select 0,_objects + [_hoveredEntity],_groups,STANCE_DEFENSIVE)] call FUNC(stanceModifier));
+            priority = 4.6;
+        };
     };
 };
