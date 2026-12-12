@@ -66,6 +66,25 @@ if (isNull _weapon) exitWith {
     [_gunner, _assistant, objNull] call FUNC(finishPack);
 };
 
+// Weapon or gunner moved to another machine during the assistant's walk (rtz_control's
+// transfer moves the whole group, a headless client rebalances). EFUNC(common,approach)
+// reaches this hook as its onFail then, and has already told the curator when it was
+// the assistant who moved. moveOut and the Disassemble action do nothing on a remote
+// unit, and the direct pack would strip the static from under its new owner's gunner,
+// so stop here - the same guard FUNC(buildWeapon) makes - and release the claim so
+// the weapon can be ordered again from its new owner. Ahead of the dead-gunner
+// branch below: a corpse on another machine cannot be ejected here, so that branch's
+// deleteVehicle could fail against it and still scatter a full set of bags.
+if (!local _weapon || {alive _gunner && {!local _gunner}}) exitWith {
+    [_gunner, _assistant, objNull, _tokens] call FUNC(finishPack);
+    SETPVAR(_weapon,GVAR(packing),nil);
+    // One toast: approach has already raised its own when a LIVE assistant moved too
+    // (a dead one fails silently there)
+    if !(alive _assistant && {!local _assistant}) then {
+        [_curator, LSTRING(WeaponNotLocal)] call EFUNC(common,notifyCurator);
+    };
+};
+
 // Gunner gone, nobody can animate a pack. Drop the weapon and scatter the bags
 if (isNull _gunner || {!alive _gunner}) exitWith {
     private _position = getPosATL _weapon;
@@ -77,22 +96,6 @@ if (isNull _gunner || {!alive _gunner}) exitWith {
     [_baseBag, _position vectorAdd [sin _direction, cos _direction, 0]] call FUNC(dropBag);
     [_gunner, _assistant, _weapon] call FUNC(finishPack);
     [_curator, LSTRING(Packed)] call EFUNC(common,notifyCurator);
-};
-
-// Weapon or gunner moved to another machine during the assistant's walk (rtz_control's
-// transfer moves the whole group, a headless client rebalances). EFUNC(common,approach)
-// reaches this hook as its onFail then, and has already told the curator when it was
-// the assistant who moved. moveOut and the Disassemble action do nothing on a remote
-// unit, and the direct pack would strip the static from under its new owner's gunner,
-// so stop here - the same guard FUNC(buildWeapon) makes - and release the claim so
-// the weapon can be ordered again from its new owner.
-if (!local _weapon || {!local _gunner}) exitWith {
-    [_gunner, _assistant, objNull, _tokens] call FUNC(finishPack);
-    SETPVAR(_weapon,GVAR(packing),nil);
-    // One toast: approach has already raised its own when the assistant moved too
-    if (isNull _assistant || {local _assistant}) then {
-        [_curator, LSTRING(WeaponNotLocal)] call EFUNC(common,notifyCurator);
-    };
 };
 
 // One transient context var on the gunner: [state, assistant, curator, EH id, weapon].
