@@ -484,6 +484,9 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] Errand toasts (Aborted, Packed, a timeout, a dig refusal such as "on a road")
       still read correctly: they are now sent as stringtable keys and localized by
       ZEN on the curator's client
+- [ ] Spotting callouts still read as before in side chat ("Enemy infantry and
+      armor spotted northwest of Goisse" and the other seven phrasings), now worded
+      on the curator's client from keys the server sends
 - [ ] Unit Tags / Vehicle Tags off in the CBA settings at mission start, then on
       mid-mission: tags appear at once; "Draw Tags" is listed only while one of
       the two is on, and hides/shows them

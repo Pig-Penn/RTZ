@@ -163,21 +163,19 @@ GVAR(chevronLatch)       = createHashMap;
 GVAR(spotGroupLastSeen)  = createHashMap;
 
 // The eight radio contact-report phrasings (fnc_spotCallout picks one at random per
-// report). Localized ONCE here rather than rebuilt per callout: they are mission
-// constants, and the server is the only machine that formats a report — the finished
-// string is what travels to each curator's client, so resolving them here does not
-// change which language a player sees compared with the previous per-call build.
+// report). KEYS, not text: the server picks the phrase and its parts, and each
+// curator's own client localizes and formats them (FUNC(spottingClient)'s spotAlert
+// receiver), so the report reads in that player's language rather than the host's.
 GVAR(calloutPhrases) = [
-    LLSTRING(CalloutPhrase1),
-    LLSTRING(CalloutPhrase2),
-    LLSTRING(CalloutPhrase3),
-    LLSTRING(CalloutPhrase4),
-    LLSTRING(CalloutPhrase5),
-    LLSTRING(CalloutPhrase6),
-    LLSTRING(CalloutPhrase7),
-    LLSTRING(CalloutPhrase8)
+    LSTRING(CalloutPhrase1),
+    LSTRING(CalloutPhrase2),
+    LSTRING(CalloutPhrase3),
+    LSTRING(CalloutPhrase4),
+    LSTRING(CalloutPhrase5),
+    LSTRING(CalloutPhrase6),
+    LSTRING(CalloutPhrase7),
+    LSTRING(CalloutPhrase8)
 ];
-
 // ─────────────────────────────────────────────────────────────────────────────
 // SERVER — fire-blink (white flash on the wedge when a spotted unit shoots)
 // ─────────────────────────────────────────────────────────────────────────────

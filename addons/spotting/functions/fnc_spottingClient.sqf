@@ -167,11 +167,36 @@ GVAR(blinkAnyUntil) = -1;
 // Contact report spoken by the spotting unit — fired by the server with a CBA
 // targeted event so it runs only on this curator's machine. sideChat is local:
 // the line appears in this player's side channel as "<groupId>: <message>".
+//
+// The report arrives as stringtable keys (FUNC(spotCallout)) and is worded HERE, so
+// it reads in this player's language: [phraseKey, categoryKeys, location], the
+// location being [locKey, args...] or []. Args that are keys (a direction) are
+// localized; a place name passes through.
 [QGVAR(spotAlert), {
-    params ["_reporter", "_message"];
+    params ["_reporter", "_report"];
 
     if (isNull _reporter) exitWith {};
-    _reporter sideChat _message;
+    _report params ["_phrase", "_cats", "_loc"];
+
+    private _names = _cats apply { localize _x };
+    private _catText = if (count _names == 1) then {
+        _names # 0
+    } else {
+        private _last = _names deleteAt (count _names - 1);
+        format [LLSTRING(ContactListJoin), _names joinString ", ", _last]
+    };
+
+    // Leading space added here rather than baked into the Loc* stringtable values:
+    // HEMTT rejects edge whitespace inside localization tags, and the Callout*
+    // phrases butt %2 straight against the preceding word, so no location is "".
+    private _locText = "";
+    if (_loc isNotEqualTo []) then {
+        _locText = " " + format ([localize (_loc # 0)] + ((_loc select [1]) apply {
+            if (isLocalized _x) then { localize _x } else { _x }
+        }));
+    };
+
+    _reporter sideChat format [localize _phrase, _catText, _locText];
 }] call CBA_fnc_addEventHandler;
 
 // Flash a wedge white for a moment — fired by the server when the spotted unit shoots.

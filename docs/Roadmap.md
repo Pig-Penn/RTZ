@@ -58,9 +58,8 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
 - **Loot from containers** (`loot/fnc_forceTake`): whether `add*CargoGlobal [_class, -1]`
   removes an item, or is a no-op that duplicates it.
 - **Smaller items:** A cover hold is not carried over when ownership transfers.
-  Spotting callouts (`spotting/fnc_spotCallout`) are composed on the server, so they
-  read in the host's language (only English exists so far); errand toasts are now sent
-  as keys and localized on the curator's client.
+  Errand toasts and spotting callouts are now worded on the curator's own client;
+  only a callout's place name is still the host's text.
 
 Fixed on 2026-12-12, statically checked only (see "Roadmap clean-up fixes" in
 Testing.md): Assemble/Disassemble skip players; the selection poll re-subscribes

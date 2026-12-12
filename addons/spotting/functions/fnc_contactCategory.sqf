@@ -11,7 +11,8 @@
  *    spottable — in which case that vehicle is categorized <OBJECT>
  *
  * Return Value:
- * Contact category <STRING>
+ * Contact category, a stringtable KEY <STRING>: the report is worded on each
+ * curator's own client (see FUNC(spotCallout)), so it localizes there
  *
  * Example:
  * [_leader] call rtz_spotting_fnc_contactCategory
@@ -31,10 +32,10 @@ private _veh = if (_unit isKindOf "CAManBase") then { objectParent _unit } else 
 // armor branch unreachable. Air and Ship are disjoint from LandVehicle and from
 // each other (submarines are Ship-kind — there is no separate Submarine base
 // class), so their order is free.
-if (isNull _veh)                  exitWith { LLSTRING(CategoryInfantry) };
-if (_veh isKindOf "Tank")         exitWith { LLSTRING(CategoryArmor) };
-if (_veh isKindOf "LandVehicle")  exitWith { LLSTRING(CategoryVehicles) };
-if (_veh isKindOf "Air")          exitWith { LLSTRING(CategoryAircraft) };
-if (_veh isKindOf "Ship")         exitWith { LLSTRING(CategoryNaval) };
+if (isNull _veh)                  exitWith { LSTRING(CategoryInfantry) };
+if (_veh isKindOf "Tank")         exitWith { LSTRING(CategoryArmor) };
+if (_veh isKindOf "LandVehicle")  exitWith { LSTRING(CategoryVehicles) };
+if (_veh isKindOf "Air")          exitWith { LSTRING(CategoryAircraft) };
+if (_veh isKindOf "Ship")         exitWith { LSTRING(CategoryNaval) };
 
-LLSTRING(CategoryInfantry)
+LSTRING(CategoryInfantry)
