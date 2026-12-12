@@ -38,7 +38,7 @@ params ["_weapon", "_gunner", "_weaponBag", ["_baseBags", []], ["_curator", objN
 if (isNull _weapon) exitWith {};
 
 if (!local _weapon) exitWith {
-    [_curator, LLSTRING(WeaponNotLocal)] call EFUNC(common,notifyCurator);
+    [_curator, LSTRING(WeaponNotLocal)] call EFUNC(common,notifyCurator);
 };
 
 // Claim the weapon, so a double right-click can't pack it twice - and so the context
@@ -170,5 +170,5 @@ SETPVAR(_weapon,GVAR(packing),CBA_missionTime + _walkTimeout + PACK_TIMEOUT);
     [_weapon, _gunner, _weaponBag, _baseBag, _assistant, _curator, [[_gunner, _gunnerToken], [_assistant, _assistantToken]]],
     true,
     _curator,
-    LLSTRING(PackInPlace)
+    LSTRING(PackInPlace)
 ] call EFUNC(common,approach);

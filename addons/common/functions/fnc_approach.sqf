@@ -32,7 +32,8 @@
  * 6: Arguments <ARRAY> — passed to onArrive/onFail as _this (default [])
  * 7: Force Move <BOOL> — LAMBS force-move + stance UP on all units during the walk (default false)
  * 8: Curator <OBJECT> — toast target on timeout (default objNull)
- * 9: Timeout Message <STRING> — toast text on timeout (default "")
+ * 9: Timeout Message <STRING> — toast on timeout, a stringtable key (LSTRING) so
+ *    the curator's own client localizes it (FUNC(notifyCurator)) (default "")
  *
  * Return Value:
  * None
@@ -110,7 +111,7 @@ _lead setVariable [QGVAR(approachOrder), _order, true];
         // this machine no longer owns. Death still wins: a dead lead falls through
         // to the ordinary failure path below, which is silent by design.
         if (alive _lead && {!local _lead}) exitWith {
-            [_curator, LLSTRING(ErrandOwnershipLost)] call FUNC(notifyCurator);
+            [_curator, LSTRING(ErrandOwnershipLost)] call FUNC(notifyCurator);
             _args call _onFail;
         };
 

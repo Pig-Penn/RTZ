@@ -221,13 +221,19 @@ if (!hasInterface) exitWith {};
     if (_perf) then {
         ["selPoll", (diag_tickTime - _t0) * 1000, format ["units=%1 vehs=%2", count _ids, count _vehs]] call FUNC(perfSample);
     };
-    if (_report isEqualTo GVAR(reported)) exitWith {};
+    // The player is part of the baseline: the server keys each watcher on the body
+    // that subscribed and drops it once that body stops being a player (a respawn, a
+    // team switch). Comparing the payload alone left a respawned curator with the
+    // same selection subscribed under the old body - and so streamed nothing - until
+    // he happened to change his selection.
+    if (_report isEqualTo GVAR(reported) && {player isEqualTo GVAR(reportedPlayer)}) exitWith {};
 
     // Copied, not aliased. Element 3 is GVAR(activeStreams), which
     // FUNC(toggleOverlay) mutates IN PLACE — an aliased baseline would silently
     // follow it and compare equal to the very change it is supposed to detect.
     // This runs only when the report changed, so the copy is free in steady state.
     GVAR(reported) = +_report;
+    GVAR(reportedPlayer) = player;
 
     _report params ["_repUnits", "_repVehs", "_repHulls", "_streams"];
 

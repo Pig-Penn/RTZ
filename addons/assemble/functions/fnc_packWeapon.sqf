@@ -19,7 +19,8 @@
  * one.
  *
  * Called by FUNC(disassembleWeapon) once the assistant has reached the weapon, or
- * immediately for a single bag weapon. Must be executed where the weapon is local.
+ * immediately for a single bag weapon. Must be executed where the weapon is local;
+ * a weapon or gunner that changed owner during the walk ends the errand instead.
  *
  * Arguments:
  * 0: Static Weapon <OBJECT>
@@ -75,7 +76,23 @@ if (isNull _gunner || {!alive _gunner}) exitWith {
     [_weaponBag, _position] call FUNC(dropBag);
     [_baseBag, _position vectorAdd [sin _direction, cos _direction, 0]] call FUNC(dropBag);
     [_gunner, _assistant, _weapon] call FUNC(finishPack);
-    [_curator, LLSTRING(Packed)] call EFUNC(common,notifyCurator);
+    [_curator, LSTRING(Packed)] call EFUNC(common,notifyCurator);
+};
+
+// Weapon or gunner moved to another machine during the assistant's walk (rtz_control's
+// transfer moves the whole group, a headless client rebalances). EFUNC(common,approach)
+// reaches this hook as its onFail then, and has already told the curator when it was
+// the assistant who moved. moveOut and the Disassemble action do nothing on a remote
+// unit, and the direct pack would strip the static from under its new owner's gunner,
+// so stop here - the same guard FUNC(buildWeapon) makes - and release the claim so
+// the weapon can be ordered again from its new owner.
+if (!local _weapon || {!local _gunner}) exitWith {
+    [_gunner, _assistant, objNull, _tokens] call FUNC(finishPack);
+    SETPVAR(_weapon,GVAR(packing),nil);
+    // One toast: approach has already raised its own when the assistant moved too
+    if (isNull _assistant || {local _assistant}) then {
+        [_curator, LSTRING(WeaponNotLocal)] call EFUNC(common,notifyCurator);
+    };
 };
 
 // One transient context var on the gunner: [state, assistant, curator, EH id, weapon].
@@ -155,7 +172,7 @@ private _fnc_directPack = {
     };
 
     if (!alive _gunner) then {
-        [_ctx param [2, objNull], LLSTRING(Packed)] call EFUNC(common,notifyCurator);
+        [_ctx param [2, objNull], LSTRING(Packed)] call EFUNC(common,notifyCurator);
     };
 
     [_gunner, _assistant, _weapon, _tokens] call FUNC(finishPack);

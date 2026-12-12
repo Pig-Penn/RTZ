@@ -121,24 +121,24 @@ if (!hasInterface) exitWith {};
     // its renderer and draw priority, and the selection slice it demands from the
     // stream engine. Declaring the slice is what stops the server gathering
     // packets for a system the curator has hidden.
-    if (GVAR(enableUnitTags)) then {
-        [
-            QGVAR(unitTags), QGVAR(tag), QGVAR(enableUnitTags),
-            LINKFUNC(drawUnitTags), 30, [SRC_UNITS]
-        ] call FUNC(startTagSystem);
-    };
+    //
+    // Both are declared whatever their master setting says, and start shown only if
+    // it is on. A system switched off is a registry entry with no renderer and no
+    // demand, which costs nothing - and the master watcher in XEH_preInit can only
+    // turn on a system that is in the registry. They used to be declared only when
+    // their master was on at mission start, so ticking "Unit Tags" mid-mission after
+    // it started off did nothing until a restart.
+    [
+        QGVAR(unitTags), QGVAR(tag), QGVAR(enableUnitTags),
+        LINKFUNC(drawUnitTags), 30, [SRC_UNITS]
+    ] call FUNC(startTagSystem);
 
-    if (GVAR(enableVehicleTags)) then {
-        [
-            QGVAR(vehicleTags), QGVAR(vtag), QGVAR(enableVehicleTags),
-            LINKFUNC(drawVehicleTags), 31, [SRC_VEHS]
-        ] call FUNC(startTagSystem);
-    };
+    [
+        QGVAR(vehicleTags), QGVAR(vtag), QGVAR(enableVehicleTags),
+        LINKFUNC(drawVehicleTags), 31, [SRC_VEHS]
+    ] call FUNC(startTagSystem);
 
-    // Single "Draw Tags" context menu button drives whichever tag systems are
-    // enabled — registered once, after them, so it only exists when there is
-    // something for it to toggle.
-    if (count GVAR(tagSystems) > 0) then {
-        call FUNC(tagsContext);
-    };
+    // Single "Draw Tags" context menu button drives every tag system whose master
+    // setting is on; its condition hides it while none is.
+    call FUNC(tagsContext);
 }] call CBA_fnc_addEventHandler;

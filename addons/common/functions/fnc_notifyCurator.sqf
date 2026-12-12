@@ -15,6 +15,11 @@
  * resolve where the unit is local — the server, or a headless client, or whichever
  * player leads the AI group — and none of those can draw on the curator's screen.
  *
+ * Pass stringtable KEYS (LSTRING), never localized text (LLSTRING). This usually
+ * runs on the server or wherever the unit is local, and a localize there answers in
+ * THAT machine's language; showMessage localizes every key among its arguments on
+ * the curator's own client. Text that is not a key passes through unchanged.
+ *
  * A STRING is passed to showMessage as a format ARGUMENT rather than as the format
  * string, so a translation containing a literal "%" is not re-scanned as a
  * placeholder and mangled. Callers that genuinely want format arguments pass the
@@ -28,7 +33,7 @@
  * None
  *
  * Example:
- * [_curator, LLSTRING(Aborted)] call rtz_common_fnc_notifyCurator
+ * [_curator, LSTRING(Aborted)] call rtz_common_fnc_notifyCurator
  * [_player, [LSTRING(MsgCaptured), _name, _share]] call rtz_common_fnc_notifyCurator
  *
  * Public: No

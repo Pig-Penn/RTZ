@@ -22,7 +22,9 @@
  * 2: Ignore safety checks <BOOL> (default false)
  *
  * Return Value:
- * Reason the point is unusable, "" when it is clear <STRING>
+ * Reason the point is unusable, "" when it is clear <STRING> - a stringtable KEY,
+ * not text: the server passes it on to the curator, whose own client localizes it
+ * (EFUNC(common,notifyCurator)); a display on this machine calls localize
  *
  * Example:
  * private _reason = [[1000, 2000], 7.5] call rtz_dig_fnc_cellObstruction
@@ -36,16 +38,16 @@ params ["_pos", "_radius", ["_force", false]];
 // asked for it anyway, exactly as ACE's Zeus module treats Shift.
 if (_force) exitWith {""};
 
-if ((getTerrainHeightASL _pos) < 0) exitWith {LLSTRING(ReasonWater)};
+if ((getTerrainHeightASL _pos) < 0) exitWith {LSTRING(ReasonWater)};
 
-if (!([_pos] call FUNC(surfaceDiggable))) exitWith {LLSTRING(ReasonSurface)};
+if (!([_pos] call FUNC(surfaceDiggable))) exitWith {LSTRING(ReasonSurface)};
 
-if (isOnRoad _pos) exitWith {LLSTRING(ReasonRoad)};
+if (isOnRoad _pos) exitWith {LSTRING(ReasonRoad)};
 
 // Trees, rocks and walls baked into the terrain. These cannot be moved or deleted,
 // so a trench through one would leave the trunk standing in the floor.
 if ((nearestTerrainObjects [_pos, [], _radius, false, true]) isNotEqualTo []) exitWith {
-    LLSTRING(ReasonTerrainObject)
+    LSTRING(ReasonTerrainObject)
 };
 
 // Mission-placed objects, including anything a curator built here earlier. Logics
@@ -54,7 +56,7 @@ if ((nearestTerrainObjects [_pos, [], _radius, false, true]) isNotEqualTo []) ex
 // animals (both "Man"): they step aside, and counting them refused a trench drawn
 // next to the very engineers ordered to dig it.
 if (((nearestObjects [_pos, ["All"], _radius, true]) select {!(_x isKindOf "Logic") && {!(_x isKindOf "Man")}}) isNotEqualTo []) exitWith {
-    LLSTRING(ReasonObject)
+    LSTRING(ReasonObject)
 };
 
 ""

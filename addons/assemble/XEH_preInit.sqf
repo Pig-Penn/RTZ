@@ -11,19 +11,13 @@ PREP_RECOMPILE_END;
 // modifierFunction in CfgContext.hpp
 GVAR(icon) = getText (configFile >> "CfgVehicleIcons" >> ICON_CONFIG_ENTRY);
 
-// The vanilla assemble config, read once into GVAR(bagInfo) / GVAR(disassembleMap) so
-// the context-menu path never touches configFile — see FUNC(buildBagMaps). Only the
-// ordering curator's client reads them (the action conditions and the two
-// collectors), so a dedicated server or headless client skips the scan; the errand
-// handlers that run there deliberately don't consult the maps. Both are still
-// defined there, empty, so a lookup from an unexpected caller comes back empty
-// rather than throwing on an undefined variable.
-GVAR(bagInfo) = createHashMap;
-GVAR(disassembleMap) = createHashMap;
-
-if (hasInterface) then {
-    call FUNC(buildBagMaps);
-};
+// The vanilla assemble config, read once per game session into uiNamespace by
+// XEH_preStart (FUNC(buildBagMaps)) so neither a mission start nor the context-menu
+// path touches configFile. Only the ordering curator's client reads the maps (the
+// action conditions and the two collectors); the errand handlers deliberately don't.
+// The empty default keeps a lookup from an unexpected caller from throwing.
+GVAR(bagInfo) = GETUVAR(GVAR(bagInfo),createHashMap);
+GVAR(disassembleMap) = GETUVAR(GVAR(disassembleMap),createHashMap);
 
 #include "initSettings.inc.sqf"
 

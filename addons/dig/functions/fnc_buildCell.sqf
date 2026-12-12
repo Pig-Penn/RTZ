@@ -56,5 +56,5 @@ if (_vertex isNotEqualTo []) then {
 _record set [TRENCH_PENDING, (_record select TRENCH_PENDING) - 1];
 
 if ((_record select TRENCH_PENDING) <= 0) then {
-    [_record select TRENCH_CURATOR, LLSTRING(MsgComplete)] call EFUNC(common,notifyCurator);
+    [_record select TRENCH_CURATOR, LSTRING(MsgComplete)] call EFUNC(common,notifyCurator);
 };

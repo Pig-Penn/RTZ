@@ -40,7 +40,7 @@ if (!_valid) exitWith {
 _engineers = _engineers select {alive _x && {isNull objectParent _x}};
 
 if (_engineers isEqualTo []) exitWith {
-    [_curator, LLSTRING(MsgNoDiggers)] call EFUNC(common,notifyCurator);
+    [_curator, LSTRING(MsgNoDiggers)] call EFUNC(common,notifyCurator);
 };
 
 GVAR(nextId) = GVAR(nextId) + 1;

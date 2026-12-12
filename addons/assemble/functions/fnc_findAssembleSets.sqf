@@ -17,8 +17,10 @@
  * takes the nearest still-unclaimed matching carrier, so two sets in one squad pair
  * up with the two men actually standing next to their gunners.
  *
- * Carriers must be alive and on foot: assembling from inside a vehicle would
- * teleport the gunner out onto a static spawned next to (or inside) the vehicle.
+ * Carriers must be alive, AI and on foot: assembling from inside a vehicle would
+ * teleport the gunner out onto a static spawned next to (or inside) the vehicle, and
+ * a player (or a man a curator is remote-controlling, which isPlayer also reports)
+ * is never ordered about - nor is his bag taken as someone else's tripod.
  * A man whose QGVAR(assembling) claim has not lapsed is already building and is
  * skipped, so the context action can't offer an order FUNC(assembleWeapon)'s own
  * guard would only drop.
@@ -44,11 +46,11 @@ private _sets = [];
 if (isNull _group) exitWith {_sets};
 
 // One pass over the group: every man who could take part, paired with his bag's
-// cached data. Men in vehicles, the dead, the bagless and anyone already building
+// cached data. Players, men in vehicles, the dead, the bagless and anyone already building
 // drop out here, so neither loop below has to re-test them
 private _carriers = [];
 {
-    if (alive _x && {isNull objectParent _x} && {CBA_missionTime >= (_x getVariable [QGVAR(assembling), 0])}) then {
+    if (alive _x && {!isPlayer _x} && {isNull objectParent _x} && {CBA_missionTime >= (_x getVariable [QGVAR(assembling), 0])}) then {
         private _info = GVAR(bagInfo) getOrDefault [toLowerANSI backpack _x, []];
 
         if (_info isNotEqualTo []) then {

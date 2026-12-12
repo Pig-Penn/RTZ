@@ -48,7 +48,7 @@ private _walk = [
     [_unit], ASLToAGL _pos, ARRIVE_DISTANCE, GVAR(timeout),
     LINKFUNC(settleCover), LINKFUNC(failCover),
     [_unit, _pos, _dir, _stance, _mark],
-    true, _curator, [LLSTRING(MsgTimeout), ""] select (isNull _curator)
+    true, _curator, [LSTRING(MsgTimeout), ""] select (isNull _curator)
 ];
 
 private _run = [_unit, _pos] call FUNC(canRush);

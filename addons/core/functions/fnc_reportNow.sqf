@@ -58,5 +58,6 @@ private _report = [_forceDetailed] call FUNC(buildReport);
 // FUNC(toggleOverlay), and the baseline must not be able to follow a store this
 // function does not own.
 GVAR(reported) = +_report;
+GVAR(reportedPlayer) = player;
 
 [QGVAR(watch), [player] + _report] call CBA_fnc_serverEvent;

@@ -25,9 +25,10 @@
  * EFUNC(core,setDemand). One name deliberately: a renderer that is registered
  * while its demand is withdrawn draws from a store the server stopped filling.
  *
- * Loading: called from XEH_postInit after CBA_settingsInitialized, gated on this
- *   system's own master setting. Client-only; registers a renderer and a demand,
- *   no scheduled ops and no event handlers — `call`ed, not `spawn`ed.
+ * Loading: called from XEH_postInit after CBA_settingsInitialized, for every system
+ *   whatever its master setting says: one switched off starts hidden (no renderer,
+ *   no demand), so the master watcher in XEH_preInit can switch it on mid-mission.
+ *   Client-only; no scheduled ops and no event handlers — `call`ed, not `spawn`ed.
  *
  * Arguments:
  * 0: System id — unique, also the renderer and demand id <STRING>
@@ -54,7 +55,9 @@ if (!hasInterface) exitWith {};
 // setting's name in the case it was registered with, and the watcher in
 // XEH_preInit compares against these directly rather than lowercasing per event.
 GVAR(tagSystems) set [_id, [
-    true,             // TAG_VISIBLE  — systems start shown; the toggle hides them
+    // TAG_VISIBLE — a system starts shown when its master setting is on; the toggle
+    // hides it. Plain getVariable: _master holds the setting's NAME (Gotchas §6)
+    missionNamespace getVariable [_master, true],
     createHashMap,    // TAG_CACHE
     true,             // TAG_DIRTY    — nothing built yet
     _renderer,        // TAG_RENDERER

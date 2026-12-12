@@ -38,5 +38,5 @@ params ["_unit", "_pos", "_magazine", ["_curator", objNull]];
     [_unit, _magazine],
     true,                           // forceMove: hold the layer against the LAMBS danger FSM mid-walk
     _curator,
-    LLSTRING(PlaceUnreachable)
+    LSTRING(PlaceUnreachable)
 ] call EFUNC(common,approach);

@@ -61,5 +61,5 @@ params ["_unit", "_trenchId", "_cellIndex", "_centre", "_curator"];
     [_unit, _trenchId, _cellIndex, _centre],
     true,                           // forceMove: hold the digger against the LAMBS danger FSM
     _curator,
-    LLSTRING(MsgUnreachable)
+    LSTRING(MsgUnreachable)
 ] call EFUNC(common,approach);

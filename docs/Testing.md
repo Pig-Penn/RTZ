@@ -451,3 +451,25 @@ Each fix below was checked statically only (`hemtt check` passes); engine behavi
 - [ ] Regressions from the two `isPlayer` changes: ordinary remote control still
       shows the RC icon to other curators, and a curator back from remote control
       still gets tags without changing the selection
+
+### Roadmap clean-up fixes (2026-12-12)
+
+Checked statically only (`hemtt check` passes); engine behaviour is unverified.
+
+- [ ] Assemble and Disassemble still list the vanilla HMG, mortar and a UAV backpack
+      after the bag maps moved to `preStart`, in a second mission of the same
+      session too (the maps come from `uiNamespace`)
+- [ ] A player (or a man a curator remote-controls) carrying a weapon bag in an AI
+      squad is not ordered to assemble, nor used as the tripod carrier; a
+      player-manned static is not offered Disassemble
+- [ ] Transfer a squad to another machine while its assistant walks to pack: the
+      weapon stays assembled and manned, one toast, and Disassemble is offered
+      again from the new owner
+- [ ] A curator respawns (or switches body) with the same selection: tags and
+      overlays come back without reselecting
+- [ ] Errand toasts (Aborted, Packed, a timeout, a dig refusal such as "on a road")
+      still read correctly: they are now sent as stringtable keys and localized by
+      ZEN on the curator's client
+- [ ] Unit Tags / Vehicle Tags off in the CBA settings at mission start, then on
+      mid-mission: tags appear at once; "Draw Tags" is listed only while one of
+      the two is on, and hides/shows them

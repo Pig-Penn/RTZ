@@ -48,9 +48,9 @@
 // were the latter: a pair of near-identical start functions, a pair of
 // CBA_SettingChanged watchers, a pair of visible/cache/dirty global triples, and
 // every consumer of those globals carrying `isNil` guards because either system
-// may be switched off in settings. GVAR(tagSystems) holds one record per live
-// system and the guards go with them — a system that was never started simply is
-// not in the map.
+// may be switched off in settings. GVAR(tagSystems) holds one record per system,
+// declared whatever its master setting says (one switched off is just not
+// visible), and the guards go with them.
 //
 // Record layout, keyed by system id (which is also its renderer id and its
 // EFUNC(core,setDemand) consumer id — one name, so they cannot drift):

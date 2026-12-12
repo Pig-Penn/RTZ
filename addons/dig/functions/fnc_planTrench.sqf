@@ -26,7 +26,8 @@
  *
  * Return Value:
  * 0: Diggable <BOOL>
- * 1: Reason when not, "" when it is <STRING>
+ * 1: Reason when not, "" when it is <STRING> - a stringtable key (see
+ *    FUNC(cellObstruction)); localize it to show it here
  * 2: Cells, indexed by the CELL_* macros <ARRAY>
  *
  * Example:
@@ -43,7 +44,7 @@ getTerrainInfo params ["", "", "_cellSize"];
 // ACE refuses the same range and names Malden (12.5 m) as a real example, so this
 // is a legitimate "not on this terrain", not a defensive impossibility.
 if (_cellSize < CELL_MIN || _cellSize > CELL_MAX) exitWith {
-    [false, LLSTRING(ReasonWorld), []]
+    [false, LSTRING(ReasonWorld), []]
 };
 
 // One cell. Dropping a vertex pulls the ground down in a cone reaching about that far,
@@ -62,7 +63,7 @@ _end2D params ["_bx", "_by"];
 // findIf, not a forEach with exitWith: this is a pure existence test and findIf
 // short-circuits natively (docs/Gotchas.md section 2).
 if ([_ax, _ay, _bx, _by] findIf {_x < _cellSize || {_x > (worldSize - _cellSize)}} != -1) exitWith {
-    [false, LLSTRING(ReasonBounds), []]
+    [false, LSTRING(ReasonBounds), []]
 };
 
 // Resolve the drag to an axis, then walk from the LOWER end so the cell order is
@@ -84,7 +85,7 @@ if (_east) then {
 };
 
 if (_length < MIN_CELLS) exitWith {
-    [false, LLSTRING(ReasonShort), []]
+    [false, LSTRING(ReasonShort), []]
 };
 
 private _cells = [];

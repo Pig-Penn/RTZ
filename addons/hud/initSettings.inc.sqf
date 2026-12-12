@@ -1,7 +1,7 @@
 // ── Unit head tags (FUNC(drawUnitTags)) — per-client display customization ─
 // All client-local (isGlobal 0): each curator styles their own overlay. The
-// master switch takes effect at mission start (postInit gate); flipping it
-// mid-mission still shows/hides tags via the CBA_SettingChanged sync.
+// master switch takes effect at once, at mission start or mid-mission, through
+// the CBA_SettingChanged sync in XEH_preInit.
 
 // The tag blocks do NOT sit under the mod's own "Real-Time Zeus" entry. Between
 // them they are ~30 of the mod's ~100 settings — a third of one page — so they
@@ -88,8 +88,7 @@ private _catOverlays = [ELSTRING(main,DisplayName), ELSTRING(core,CategoryOverla
 // ── Vehicle tags (FUNC(drawVehicleTags)) — per-client display customization
 // All client-local (isGlobal 0), mirroring the Unit Tags block above — and its
 // sibling subcategory under the same "Real-Time Zeus - Dog Tags" entry. The
-// master switch takes effect at mission start (postInit gate); flipping it
-// mid-mission still shows/hides tags via the CBA_SettingChanged sync.
+// master switch takes effect at once, as the unit tags' does.
 
 [
     QGVAR(enableVehicleTags),

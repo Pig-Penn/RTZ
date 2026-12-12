@@ -7,9 +7,10 @@
  * goes to FUNC(toggleTags), which computes one target state for whichever
  * systems are present; the label/tint here mirror what those systems report.
  *
- * Loading: called from XEH_postInit after CBA_settingsInitialized, once at least
- * one tag system has been declared for this session. Client-only, registers one
- * ZEN context menu action — no scheduled ops.
+ * Loading: called from XEH_postInit after CBA_settingsInitialized, after both tag
+ * systems are declared. The action is listed only while at least one system's
+ * master setting is on, read live so a mid-mission change shows or hides it.
+ * Client-only, registers one ZEN context menu action — no scheduled ops.
  *
  * Arguments:
  * None
@@ -31,7 +32,8 @@ private _action = [
     LLSTRING(ActionDrawTags),
     ["\a3\Modules_F_Curator\Data\portraitMissionName_ca.paa", [1, 1, 1, 1]],
     { call FUNC(toggleTags) },
-    { true },
+    // Plain getVariable: TAG_MASTER holds the setting's NAME (Gotchas §6)
+    { ((values GVAR(tagSystems)) findIf {missionNamespace getVariable [_x select TAG_MASTER, true]}) != -1 },
     [],
     {},
     {

@@ -21,8 +21,9 @@
  * system started (docs/Gotchas.md §2). Declaring it from the
  * consumer side removed both problems.
  *
- * Systems that were never started (master setting off) are simply not in
- * GVAR(tagSystems), so there is nothing to guard against here.
+ * Every system is in GVAR(tagSystems) from settings init on, its master setting
+ * switched off or not (FUNC(startTagSystem)); one switched off is simply not
+ * visible, so there is nothing to guard against here.
  *
  * Arguments:
  * None

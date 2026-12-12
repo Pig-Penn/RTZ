@@ -49,7 +49,8 @@ if (_now >= _planAt) then {
     private _label = if (_plan select 0) then {
         format ["%1  x%2", LLSTRING(HintDig), count (_plan select 2)]
     } else {
-        _plan select 1
+        // A key, so the server can hand the same reason to the curator's client
+        localize (_plan select 1)
     };
 
     _plan pushBack _label;

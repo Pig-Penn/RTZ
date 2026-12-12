@@ -21,10 +21,12 @@
  * tolerates modded configs that invert the reference (the support bag's base[]
  * naming the weapon bag) and needs the support bag's own base[] to spot that.
  *
- * Called from XEH_preInit on machines with an interface, which seeds both maps empty
- * first. Only the ordering curator's client reads them (the context-menu condition
- * and the two collectors), so a dedicated server or headless client skips the scan
- * entirely - the errand handlers that run there never consult them.
+ * Called once per game session from XEH_preStart, which is where a config scan
+ * belongs: preStart's results survive in uiNamespace into every mission, where
+ * preInit would pay the full CfgVehicles walk at each mission start (the pattern
+ * `mine` uses for its muzzle scan). XEH_preInit copies both maps into the mission
+ * namespace. Only the ordering curator's client reads them (the context-menu
+ * condition and the two collectors); the errand handlers never consult them.
  *
  * Arguments:
  * None
@@ -64,5 +66,5 @@ private _disassembleMap = createHashMap;
     _bagInfo set [toLowerANSI _bag, [_assembleTo, _baseBags]];
 } forEach ("isClass (_x >> 'assembleInfo')" configClasses (configFile >> "CfgVehicles"));
 
-GVAR(bagInfo) = _bagInfo;
-GVAR(disassembleMap) = _disassembleMap;
+SETUVAR(GVAR(bagInfo),_bagInfo);
+SETUVAR(GVAR(disassembleMap),_disassembleMap);

@@ -52,7 +52,9 @@ private _sets = [];
         } else {
             private _gunner = gunner _x;
 
-            if (!isNull _gunner) then {
+            // A player-manned static (or one whose gunner a curator is remote-
+            // controlling, which isPlayer also reports) is his, not RTZ's to pack
+            if (!isNull _gunner && {!isPlayer _gunner}) then {
                 _sets pushBack [_x, _gunner, _weaponBag, _baseBags];
             };
         };

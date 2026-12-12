@@ -82,7 +82,7 @@ if !(_tokens call _fnc_tokensCurrent) exitWith {
 // Gunner down mid-errand, abort and clear any errand state
 if (isNull _gunner || {!alive _gunner} || {lifeState _gunner isEqualTo "INCAPACITATED"}) exitWith {
     [objNull, _gunner, _assistant] call FUNC(finishBuild);
-    [_curator, LLSTRING(Aborted)] call EFUNC(common,notifyCurator);
+    [_curator, LSTRING(Aborted)] call EFUNC(common,notifyCurator);
 };
 
 // Gunner moved to another machine mid-walk. EFUNC(common,approach) reaches this hook
@@ -157,7 +157,7 @@ private _fnc_directBuild = {
     // Gunner died inside the animation window, don't build off a corpse
     if (!alive _gunner) exitWith {
         [objNull, _gunner, _assistant, _tokens] call FUNC(finishBuild);
-        [_ctx param [2, objNull], LLSTRING(Aborted)] call EFUNC(common,notifyCurator);
+        [_ctx param [2, objNull], LSTRING(Aborted)] call EFUNC(common,notifyCurator);
     };
 
     _bags params ["_gunnerBag", "_assistantBag"];

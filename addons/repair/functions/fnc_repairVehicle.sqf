@@ -67,5 +67,5 @@ private _position = _vehicle getPos [(_radius max 1) + APPROACH_DISTANCE, (_vehi
     [_unit, _vehicle],
     true,                           // forceMove: hold the engineer against the LAMBS danger FSM mid-walk
     _curator,
-    LLSTRING(RepairUnreachable)
+    LSTRING(RepairUnreachable)
 ] call EFUNC(common,approach);

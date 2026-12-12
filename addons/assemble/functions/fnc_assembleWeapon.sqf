@@ -41,13 +41,14 @@ if (isNull _gunner || {!alive _gunner}) exitWith {};
 if (!isClass (configFile >> "CfgVehicles" >> _staticClass)) exitWith {};
 
 if (!local _gunner) exitWith {
-    [_curator, LLSTRING(GunnerNotLocal)] call EFUNC(common,notifyCurator);
+    [_curator, LSTRING(GunnerNotLocal)] call EFUNC(common,notifyCurator);
 };
 
 // The bag is re-read here rather than trusted from the order: the gunner may have
 // been stripped, killed and revived or already spent it between the right-click and
-// this event. One config read per order - the cached GVAR(bagInfo) is built only on
-// machines with an interface, and this runs wherever the gunner is local
+// this event. One config read per order, straight from configFile rather than
+// GVAR(bagInfo): this runs wherever the gunner is local, and a direct read keeps the
+// receiving half free of any assumption about what that machine has cached
 if (getText (configFile >> "CfgVehicles" >> backpack _gunner >> "assembleInfo" >> "assembleTo") != _staticClass) exitWith {};
 
 if (_position isEqualTo []) then {
@@ -127,5 +128,5 @@ if (!isNull _assistant && {alive _assistant}) then {
     [_gunner, _staticClass, _assistant, _direction, _curator, [[_gunner, _gunnerToken], [_assistant, _assistantToken]]],
     true,
     _curator,
-    LLSTRING(BuildInPlace)
+    LSTRING(BuildInPlace)
 ] call EFUNC(common,approach);

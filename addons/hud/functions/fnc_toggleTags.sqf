@@ -11,8 +11,8 @@
  * label FUNC(tagsContext) shows — both read that condition through the one
  * ANY_TAGS_VISIBLE macro so the button cannot describe something it does not do.
  *
- * Systems that were never started (master setting off) are not in
- * GVAR(tagSystems), so there is nothing to guard against here.
+ * A system whose master setting is off stays hidden whatever the press asks for
+ * (see below).
  *
  * Arguments:
  * None
@@ -37,8 +37,8 @@ private _newVis = !_anyVisible;
 // re-registered its renderer AND re-declared its stream demand, so the server
 // resumed gathering and pushing a packet per selected entity per tick for a
 // display the curator had disabled, until the setting was toggled off and on
-// again. Only reachable for a system that was started and then disabled, since a
-// system disabled at mission start is never in the registry at all.
+// again. Every system is in the registry whatever its master setting says
+// (FUNC(startTagSystem)), so this test is what keeps a disabled one off.
 //
 // Plain getVariable, NOT the GETMVAR macro: TAG_MASTER holds the setting's NAME
 // as a string, and GETMVAR quotes its argument — so it would look up this local's

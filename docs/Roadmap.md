@@ -57,16 +57,16 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
   game: confirm the extra time is enough to get up.
 - **Loot from containers** (`loot/fnc_forceTake`): whether `add*CargoGlobal [_class, -1]`
   removes an item, or is a no-op that duplicates it.
-- **Tag master settings** (`hud`): turning unit/vehicle tags on mid-mission after they
-  started off does nothing until restart.
-- **Smaller items:** Disassemble has no `isPlayer` filter and would pack a
-  player-manned static (`assemble/fnc_collectDisassembleSets`, `fnc_findAssembleSets`).
-  The selection poll's diff baseline omits `player` (`core/fnc_selectionPoll`). Dig's
-  refusal reason is localised on the server, so the toast shows in the host's
-  language. A cover hold is not carried over when ownership transfers. `assemble/fnc_buildBagMaps` scans CfgVehicles at every mission start; move it to
-  preStart with a uiNamespace cache, as `mine` does.
-- **Pack with the lead transferred** (`assemble/fnc_packWeapon`): the same missing
-  `local` guard that `buildWeapon` now has.
+- **Smaller items:** A cover hold is not carried over when ownership transfers.
+  Spotting callouts (`spotting/fnc_spotCallout`) are composed on the server, so they
+  read in the host's language (only English exists so far); errand toasts are now sent
+  as keys and localized on the curator's client.
+
+Fixed on 2026-12-12, statically checked only (see "Roadmap clean-up fixes" in
+Testing.md): Assemble/Disassemble skip players; the selection poll re-subscribes
+after a respawn; errand toasts and Dig refusals are localized on the curator's
+client; the bag maps are built once per session in `preStart`; Pack stops on a
+transferred weapon or gunner; tag master settings work mid-mission.
 
 ### Discipline gaps (`discipline`, v1)
 

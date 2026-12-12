@@ -49,11 +49,13 @@ GVAR(uiRenderers)    = [];
 //   selHulls    — the whole selection resolved to distinct hulls, as OBJECTS
 //   selOverflow — eligible units dropped by the cap, for the dialog header
 //   reported    — the last subscription payload actually sent, the diff baseline
+//   reportedPlayer — the body it was sent as; part of the baseline (see the poll)
 GVAR(selUnits)    = [];
 GVAR(selVehicles) = [];
 GVAR(selHulls)    = [];
 GVAR(selOverflow) = 0;
 GVAR(reported)    = [];
+GVAR(reportedPlayer) = objNull;
 
 // Consumer demand, keyed by consumer id → [slices, wantsDetailed]
 // (FUNC(setDemand)), where slices is a list of SRC_* constants. The selection
