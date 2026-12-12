@@ -432,6 +432,35 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] A surrendered man in a squad switched to Defensive keeps his hands up (no
       TARGET back); stood down, he takes the squad's stance
 
+### Bug-sweep fixes (2026-12-12)
+
+Built and checked statically only.
+
+- [ ] Supply: a car with its tyres shot out (and a tank with a track off) near a
+      repair truck: Resupply → Repair is offered, the truck repairs it, and the
+      order reports complete (the deficit now reads the worst hit point too).
+      Note whether a cracked window alone now offers a repair, and whether that
+      is wanted
+- [ ] Economy: place a tank platoon from the Groups tree, then delete one tank:
+      its cost is refunded. Delete a crewman of another tank: no refund. An
+      infantry group's men still refund one by one
+- [ ] A curator who disconnects (Zeus slot with AI enabled) while a resupply or an
+      errand of his runs on a listen server: the host sees no "Resupply complete"
+      or errand toast meant for him
+- [ ] Airstrike on a client curator's own jet; disconnect that client mid-run: on
+      the host the jet's group is back to its old behaviour and combat mode (it
+      engages again), and the laser mark at the aim point is gone. An ordinary
+      strike still restores as before, and a re-ordered strike is not torn down
+- [ ] Officer: two curators (one an admin Zeus) both plant an area on the same
+      officer; the first removes his: the second's area still shows its zone ring
+      to the enemy and still bars an aura on the officer; once both are removed
+      the ring goes
+- [ ] Place: a boat (and a swimmer) on the sea, Shift+T tapped twice with no
+      drag: it is placed on the sea surface, not on the seabed; a squad tapped
+      onto a pier lands on the deck
+- [ ] Place: with the camera over high ground, ghosts near the view-distance edge
+      draw and can be picked as far out as over low ground
+
 ### Bug-sweep fixes (2026-12-02)
 
 Each fix below was checked statically only (`hemtt check` passes); engine behaviour is unverified.

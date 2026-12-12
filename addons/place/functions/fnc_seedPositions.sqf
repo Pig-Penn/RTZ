@@ -91,6 +91,16 @@ private _seeds = [];
     // does not present a surface to its own trace.
     private _stack = [_targetX, _targetY, _unit] call EFUNC(common,surfaceStack);
 
+    // Over water the column trace has no hit and answers the bare terrain point,
+    // which there is the SEABED, so a boat or a swimmer tapped into place without a
+    // drag went to the bottom. AGL is measured from the sea surface over water, so
+    // [x, y, 0] AGL is the surface itself (what FUNC(cursorSurface) answers when the
+    // cursor is over water). Offer it, and nothing under it; a pier deck above stays.
+    if (surfaceIsWater [_targetX, _targetY]) then {
+        private _sea = AGLToASL [_targetX, _targetY, 0];
+        _stack = (_stack select {(_x select 2) >= (_sea select 2)}) + [_sea];
+    };
+
     // The floor closest to the height the curator is aiming at.
     // EFUNC(common,surfaceStack) never returns an empty stack, so the `select 0`
     // below is always safe and this loop always has something to beat.

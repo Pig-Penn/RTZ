@@ -41,6 +41,11 @@
 params ["_record", ["_reroute", true]];
 _record params ["_vehicle", "_driver"];
 
+// The strike is over wherever its halves end up; nothing is left to recover
+if (!isNull _vehicle && {!isNil {_vehicle getVariable QGVAR(strike)}}) then {
+    _vehicle setVariable [QGVAR(strike), nil, true];
+};
+
 // The laser target is not locality-bound the way the aircraft is — whichever machine
 // created it can delete it — so it is cleared before anything else and unconditionally.
 private _laser = _record select STRIKE_LASER;

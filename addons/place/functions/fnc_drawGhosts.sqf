@@ -62,11 +62,12 @@ private _nextHovered = -1;
     if (isNull _helper) then {continue};
 
     private _posASL = getPosASL _helper;
-
-    // Past view distance there is nothing on screen to draw and nothing to pick
-    if (_camPos distance _posASL >= _viewDist) then {continue};
-
     private _posAGL = ASLToAGL _posASL;
+
+    // Past view distance there is nothing on screen to draw and nothing to pick.
+    // Against the AGL position: CTX_CAMPOS is AGL, and an ASL one would cull early
+    // by the terrain height under the camera.
+    if (_camPos distance _posAGL >= _viewDist) then {continue};
     private _active = _grabbed == _forEachIndex;
 
     // Hover pick. Skipped for the ghost already being dragged — it is locked to

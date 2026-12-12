@@ -52,7 +52,9 @@ if (!isNull _supply) then {
 
 [_target, _supply] call FUNC(releaseClaims);
 
-if (isNull _curator) exitWith {};
+// isPlayer, not isNull: a curator who left mid-order leaves a server-local body
+// behind on an AI-enabled Zeus slot, and the host would get his toast (Gotchas §5)
+if (!isPlayer _curator) exitWith {};
 
 // The supply vehicle was destroyed mid-order. FUNC(serviceTick) stops on that, so
 // it arrives here looking exactly like a stall — and would otherwise tell the

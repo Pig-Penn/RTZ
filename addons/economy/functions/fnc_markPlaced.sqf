@@ -32,11 +32,17 @@
 
 params ["", "_entity"];
 
-// A group placement is billed per unit and refunded per unit, so it is marked
-// per unit as well. CuratorObjectPlaced does not fire for the members.
+// A group placement is billed per entry of the group's config, and
+// CuratorObjectPlaced does not fire for the members, so they are marked here: a
+// man on foot himself, a crewman his vehicle. The engine bills the vehicle and
+// not its crew (FUNC(registerCosts) gives one cost per class, crew included), so
+// marking the crew would refund men never charged for, and leave the vehicles
+// that were charged unrefundable.
 if (_entity isEqualType grpNull) exitWith {
     {
-        _x setVariable [QGVAR(paid), true, true];
+        private _paid = objectParent _x;
+        if (isNull _paid) then { _paid = _x };
+        _paid setVariable [QGVAR(paid), true, true];
     } forEach units _entity;
 };
 

@@ -26,7 +26,7 @@
  * whole array instead, exactly as showMessage takes it.
  *
  * Arguments:
- * 0: Curator's player <OBJECT>
+ * 0: Curator's player <OBJECT> - nothing is sent unless it is still a player
  * 1: Message <STRING>, or showMessage arguments <ARRAY>
  *
  * Return Value:
@@ -41,7 +41,10 @@
 
 params [["_curator", objNull], ["_message", ""]];
 
-if (isNull _curator) exitWith {};
+// isPlayer, not isNull: a curator who left mid-errand from a Zeus slot with AI
+// enabled leaves a server-local body behind, and a listen-server host would get
+// his toast (Gotchas §5). isPlayer objNull is false, so it covers null too.
+if (!isPlayer _curator) exitWith {};
 
 // Nothing to say. Tested before the wrap, not inside it: an exitWith written in
 // the `then` block below would leave only that block, not this function (§2).

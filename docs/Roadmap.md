@@ -71,6 +71,29 @@ after a respawn; errand toasts and Dig refusals are localized on the curator's
 client; the bag maps are built once per session in `preStart`; Pack stops on a
 transferred weapon or gunner; tag master settings work mid-mission.
 
+### Found in the 2026-12-12 sweep, not fixed (each needs an engine test first)
+
+- **Engineer repair ignores hit points** (`repair/fnc_findVehicle`, `fnc_repairJob`):
+  like the supply truck before its fix, it reads only `damage`, so a car with shot
+  tyres (whose damage does not pass through) is never offered for repair. The job
+  steps `setDamage`, and whether that resets the hit points as it goes decides the
+  fix.
+- **Rearm reading** (`supply/fnc_ammoRatio`): if a vehicle drops a spent magazine
+  when it loads the next, `magazinesAllTurrets` no longer shows it and a tank that
+  fired most of its magazines reads nearly full. ACE's rearm counts against the
+  turret's config list instead.
+- **Static weapons and fuel** (`supply/fnc_serviceDeficit`): if `fuel` reads 0 on a
+  static, a fuel truck is offered every static in range and the job stalls as
+  "supply empty".
+- **Airstrike firing window** (`airstrike/fnc_release`): `ammo` takes no turret
+  path, so a turret weapon (a Blackfish's gunner gun) or a second rocket pod may
+  read 0 after one shot and close the window early.
+- **Discipline release on a prisoner**: releasing Discipline on a squad re-enables
+  TARGET and clears `lambs_danger_disableAI` on a man who has since surrendered and
+  stayed with it. Nothing visible seen to follow (MOVE and ANIM stay off).
+- **Officer area just after a curator is assigned**: an area planted in the ~10 s
+  before `monitorAreas` notices the new module is wiped by its orphan "clear".
+
 ### Discipline gaps (`discipline`, v1)
 
 - A man who joins a Disciplined squad from **another machine** than the one owning

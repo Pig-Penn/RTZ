@@ -26,7 +26,7 @@
 
 if (isServer) then {
     // Server-side registry of every RTZ area per module: curatorNetId ->
-    // HashMap(areaId -> officerNetId). The engine has no getter for a module's
+    // HashMap(areaId -> [officerNetId, plantedCenter, radius]). The engine has no getter for a module's
     // editing areas and the per-client tracking map dies with the session, so
     // this is what lets "clear" wipe orphans off a rejoined curator's module.
     GVAR(areasByCurator) = createHashMap;

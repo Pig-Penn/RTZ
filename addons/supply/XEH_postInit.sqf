@@ -27,7 +27,7 @@ if (isServer) then {
         // the target driven off, since. This is the authoritative refusal, so say it
         // rather than leave an order that silently never happened. Per ORDER, not per
         // truck: one click, one verdict.
-        if (_started == 0 && {!isNull _curator}) then {
+        if (_started == 0 && {isPlayer _curator}) then {
             [QGVAR(report), [LSTRING(MsgNothingToService)], _curator] call CBA_fnc_targetEvent;
         };
     }] call CBA_fnc_addEventHandler;

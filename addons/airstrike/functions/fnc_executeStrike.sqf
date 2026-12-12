@@ -55,6 +55,12 @@ private _restore = [
     combatMode (group _driver)
 ];
 
+// Published for a machine that gains the aircraft with no record of the strike: the
+// record and its PFH live only here, so if this machine leaves mid-strike (a curator's
+// own jet, his client disconnecting) nothing would ever hand back the CARELESS /
+// hold-fire group, which travels with it. See the "Local" handler in XEH_postInit.
+_vehicle setVariable [QGVAR(strike), [_driver, _restore, objNull], true];
+
 _driver disableAI "MOVE";
 _driver disableAI "TARGET";
 _driver disableAI "AUTOTARGET";

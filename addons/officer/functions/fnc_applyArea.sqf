@@ -7,7 +7,7 @@
  * dispatch via CBA_fnc_serverEvent (FUNC(setArea), FUNC(monitorAreas)).
  *
  * Alongside the engine calls it maintains GVAR(areasByCurator) — curatorNetId
- * -> HashMap(areaId -> officerNetId) — a registry of every RTZ-added area per
+ * -> HashMap(areaId -> [officerNetId, plantedCenter, radius]) — a registry of every RTZ-added area per
  * module. The registry is what makes "clear" possible: the engine has no
  * getter for a module's editing areas, and the per-CLIENT tracking map is
  * lost on disconnect, so without it a rejoined (or newly assigned) curator
@@ -18,7 +18,9 @@
  * It also keeps RTZ_officerZoneMap (officerNetId -> [plantedCenter, radius])
  * in sync — the cross-addon contract rtz_spotting reads to draw an enemy
  * officer's zone ring, at the planted position, once that officer is
- * individually spotted.
+ * individually spotted. Where two curators each planted an area on one
+ * officer, the map follows the latest add, and a removal falls back to the
+ * other curator's area rather than dropping the officer's entry.
  *
  * Modes:
  *   "add"    args [areaId, pos, radius, officerNetId] — create an area and
@@ -54,6 +56,31 @@ if (isNull _curator) exitWith {};
 
 private _curatorId = netId _curator;
 
+// RTZ_officerZoneMap is keyed by the officer alone, but two curators can both edit
+// one officer (an admin Zeus, or grantCurators' every-curator fallback) and both
+// plant an area on him. So the registry keeps each area's own centre and radius,
+// and an officer whose entry is dropped is re-pointed at any other curator's area
+// on him still standing, rather than losing his zone ring (and his bar on an
+// aura) while that area lasts. Cold path: a handful of curators and areas.
+private _refreshZone = {
+    params ["_officerId"];
+    private _found = [];
+    {
+        {
+            if ((_y select 0) isEqualTo _officerId) then {
+                _found = [_y select 1, _y select 2];
+                break;
+            };
+        } forEach _y;
+        if (_found isNotEqualTo []) then { break };
+    } forEach GVAR(areasByCurator);
+    if (_found isEqualTo []) then {
+        RTZ_officerZoneMap deleteAt _officerId;
+    } else {
+        RTZ_officerZoneMap set [_officerId, _found];
+    };
+};
+
 switch (_mode) do {
     case "add": {
         _args params ["_areaId", "_pos", "_radius", ["_officerId", ""]];
@@ -73,9 +100,9 @@ switch (_mode) do {
 
         // Defensive: a re-add carrying no officerNetId keeps the registered owner
         if (_officerId isEqualTo "") then {
-            _officerId = _areas getOrDefault [_areaId, ""];
+            _officerId = (_areas getOrDefault [_areaId, [""]]) select 0;
         };
-        _areas set [_areaId, _officerId];
+        _areas set [_areaId, [_officerId, _pos, _radius]];
 
         if (_officerId isNotEqualTo "") then {
             RTZ_officerZoneMap set [_officerId, [_pos, _radius]];
@@ -91,9 +118,9 @@ switch (_mode) do {
         // the same reason as the add path above.
         private _areas = GVAR(areasByCurator) getOrDefaultCall [_curatorId, {createHashMap}];
 
-        private _officerId = _areas deleteAt _areaId;
-        if (!isNil "_officerId" && {_officerId isNotEqualTo ""}) then {
-            RTZ_officerZoneMap deleteAt _officerId;
+        private _entry = _areas deleteAt _areaId;
+        if (!isNil "_entry" && {(_entry select 0) isNotEqualTo ""}) then {
+            [_entry select 0] call _refreshZone;
         };
 
         // Last area gone — drop the curator's registry rather than keep an
@@ -110,8 +137,8 @@ switch (_mode) do {
         if (!isNil "_areas") then {
             {
                 _curator removeCuratorEditingArea _x;
-                if (_y isNotEqualTo "") then {
-                    RTZ_officerZoneMap deleteAt _y;
+                if ((_y select 0) isNotEqualTo "") then {
+                    [_y select 0] call _refreshZone;
                 };
             } forEach _areas;
         };

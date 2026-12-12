@@ -47,6 +47,8 @@ if (isNull _laser) then {
     _laser setPosASL _aim;
 
     _record set [STRIKE_LASER, _laser];
+    // So a machine that inherits the aircraft mid-strike can clear the mark too
+    _vehicle setVariable [QGVAR(strike), [_driver, _record select STRIKE_RESTORE, _laser], true];
     _record set [STRIKE_FIRE_END, _now + FIRE_DURATION];
 
     // reveal/doWatch/doTarget take the EMITTER's laser target, while fireAtTarget takes

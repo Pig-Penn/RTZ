@@ -173,6 +173,9 @@
 // ── Layout of a strike record in GVAR(active) ────────────────────────────────
 // One entry per aircraft striking on THIS machine. Written by FUNC(executeStrike),
 // driven by FUNC(strikeTick), torn down by FUNC(endStrike) and by nothing else.
+// While it runs, the aircraft also carries public QGVAR(strike) = [driver, restore,
+// laser], so a machine that inherits the aircraft mid-strike can tear it down
+// (the "Local" handler in XEH_postInit).
 //
 // DRIVER is the load-bearing one: the unit whose AI this strike actually disabled,
 // remembered so teardown restores THAT unit rather than whoever occupies the seat

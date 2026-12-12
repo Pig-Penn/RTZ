@@ -21,3 +21,29 @@
     params ["_record", "_reroute"];
     [_record, _reroute] call FUNC(endStrike);
 }] call CBA_fnc_addEventHandler;
+
+// A strike whose machine left mid-run. The record and its PFH lived only there, so
+// the machine that gains the aircraft (the server, when a curator's client drops)
+// finds QGVAR(strike) still published and no record of its own: it tears the strike
+// down from what FUNC(executeStrike) published, restoring the group's behaviour and
+// combat mode (group state travels; the disableAI flags do not, Gotchas §4) and
+// deleting the laser mark. A class handler, as rtz_captive's, because a per-object
+// "Local" handler exists only on the machine that just lost the object. On an
+// ordinary transfer the old owner's tick tears down as well; both restore the same
+// captured values, so the second is harmless.
+["Plane", "Local", {
+    params ["_vehicle", "_local"];
+    if (!_local) exitWith {};
+    private _published = _vehicle getVariable QGVAR(strike);
+    if (isNil "_published") exitWith {};
+    if (GVAR(active) findIf {(_x select STRIKE_PLANE) isEqualTo _vehicle} != -1) exitWith {};
+
+    _published params [["_driver", objNull], ["_restore", []], ["_laser", objNull]];
+    private _record = [];
+    _record resize (STRIKE_EGRESS + 1);
+    _record set [STRIKE_PLANE, _vehicle];
+    _record set [STRIKE_DRIVER, _driver];
+    _record set [STRIKE_RESTORE, _restore];
+    _record set [STRIKE_LASER, _laser];
+    [_record] call FUNC(endStrike);
+}] call CBA_fnc_addClassEventHandler;
