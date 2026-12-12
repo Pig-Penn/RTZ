@@ -55,6 +55,11 @@ params ["_unit", "_target", "_plan", "_index", "_token"];
 // told to do
 if (([_unit] call EFUNC(common,errandToken)) != _token) exitWith {};
 
+// Gone to another machine mid-queue (Take Ownership, a rebalance): every add below
+// needs him local, and the removals from the body do not, so carrying on would
+// destroy each remaining item. The new owner owns him; end silently (Gotchas §4).
+if (!local _unit) exitWith {};
+
 if (
     !alive _unit
     || {_index >= count _plan}
@@ -125,6 +130,7 @@ if (_immediate) exitWith {
         params ["_unit", "", "", "", "_token", "_verify", "_class"];
 
         !alive _unit
+        || {!local _unit}
         || {([_unit] call EFUNC(common,errandToken)) != _token}
         || {[_unit, _class] call _verify}
     },
@@ -140,7 +146,7 @@ if (_immediate) exitWith {
 
         // The engine never honoured the action. Apply the transfer directly rather
         // than let the queue stall on it, then carry on down the plan
-        if (alive _unit && {!isNull _target} && {!([_unit, _class] call _verify)}) then {
+        if (alive _unit && {local _unit} && {!isNull _target} && {!([_unit, _class] call _verify)}) then {
             [_unit, _target, (_plan select _index) select 0, _class] call FUNC(forceTake);
         };
 

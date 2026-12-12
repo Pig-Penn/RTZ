@@ -466,6 +466,18 @@ Built and checked statically only.
       onto a pier lands on the deck
 - [ ] Place: with the camera over high ground, ghosts near the view-distance edge
       draw and can be picked as far out as over low ground
+- [ ] Squad Hide on an APC carrying its crew group and a squad in the back (both
+      selected): the APC hides and freezes with them, and unhides with them. With
+      only the squad selected, the APC stays visible
+- [ ] Helicopter fly height over the sea: one PageUp from a hover at 50 m orders
+      55 m (the HUD reads 55), not 50 m plus the depth
+- [ ] Map teleport (F) from over the sea to land, and from land to deep water: the
+      camera keeps its height above the surface, and never lands under the water
+- [ ] Loot with Upgrade Gear on: a man takes a better vest off a body and keeps the
+      magazines, grenades and dressings his old vest held (what does not fit is
+      in his uniform or backpack, or on the ground at his feet)
+- [ ] Loot: Take Ownership of a squad mid-pickup: the queue stops; no item is taken
+      off the body without reaching the looter
 
 ### Bug-sweep fixes (2026-12-02)
 

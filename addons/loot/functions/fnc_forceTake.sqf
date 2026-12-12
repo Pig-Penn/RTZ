@@ -88,12 +88,31 @@ switch (_kind) do {
         // another machine a frame later, and this has to see the body still dressed
         private _contents = vestItems _target;
 
+        // And his own: addVest replaces the worn vest and deletes what was in it, so
+        // an upgrade threw away the looter's magazines, grenades and dressings
+        private _own = vestItems _unit;
+
         [QGVAR(strip), [_target, "vest", _class], _target] call CBA_fnc_targetEvent;
         _unit addVest _class;
 
+        // His own kit first, then the body's, each into the new vest while it has
+        // room, then anywhere else he can carry it. What fits nowhere goes on the
+        // ground at his feet rather than vanishing.
+        private _spill = [];
         {
-            _unit addItemToVest _x;
-        } forEach _contents;
+            if (_unit canAddItemToVest _x) then {
+                _unit addItemToVest _x;
+            } else {
+                if (_unit canAdd _x) then { _unit addItem _x } else { _spill pushBack _x };
+            };
+        } forEach (_own + _contents);
+
+        if (_spill isNotEqualTo []) then {
+            private _holder = createVehicle ["GroundWeaponHolder", getPosATL _unit, [], 0, "CAN_COLLIDE"];
+            {
+                _holder addItemCargoGlobal [_x, 1];
+            } forEach _spill;
+        };
     };
 
     case "headgear": {

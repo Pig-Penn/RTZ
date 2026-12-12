@@ -93,6 +93,15 @@ transferred weapon or gunner; tag master settings work mid-mission.
   stayed with it. Nothing visible seen to follow (MOVE and ANIM stay off).
 - **Officer area just after a curator is assigned**: an area planted in the ~10 s
   before `monitorAreas` notices the new module is wiped by its orphan "clear".
+- **Reload offered with nothing to reload** (`control/fnc_needsReload`): any turret
+  magazine below capacity counts, even with no spare, so a tank that popped smoke
+  once may keep offering a Reload that does nothing.
+- **Magazine names matched case-sensitively** (`in` against `compatibleMagazines`
+  in `loot/fnc_lootPlan`, `fnc_weaponScore`, `control/fnc_needsReload`): a mod whose
+  config casing differs would silently fail to match (Gotchas §3).
+- **Delete on seated crew** (`delete/fnc_deleteApply`): `deleteVehicle` on crewmen
+  still in their seats, where CBA and ZEN use `deleteVehicleCrew`.
+- **Squad Hide does not skip players**, where every other Control action does.
 
 ### Discipline gaps (`discipline`, v1)
 

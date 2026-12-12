@@ -20,7 +20,9 @@
 [QGVAR(adjustHeliHeight), {
     params ["_heli", "_delta"];
 
-    private _height = ((_heli getVariable [QGVAR(flyHeight), round ((getPosATL _heli) select 2)]) + _delta) max FLY_HEIGHT_MIN;
+    // Seeded from AGL, not ATL: over the sea ATL is measured from the seabed, while
+    // flyInHeight holds height above the water, so the first step jumped by the depth
+    private _height = ((_heli getVariable [QGVAR(flyHeight), round ((ASLToAGL getPosASL _heli) select 2)]) + _delta) max FLY_HEIGHT_MIN;
     _heli setVariable [QGVAR(flyHeight), _height, true];
     _heli flyInHeight [_height, true];
 }] call CBA_fnc_addEventHandler;

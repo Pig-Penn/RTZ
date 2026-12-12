@@ -39,9 +39,12 @@ if (isNull _ctrlMap) exitWith { false };
 // it always yields a position, even with the cursor off the map's edge)
 private _worldPos = _ctrlMap ctrlMapScreenToWorld getMousePosition;
 
-// Preserve the camera's height above terrain so the zoom level is kept
-// across the jump (matches the feel of the native middle-click teleport)
+// Preserve the camera's height above the surface so the zoom level is kept
+// across the jump (matches the feel of the native middle-click teleport). AGL,
+// not ATL: over the sea ATL is measured from the seabed, so a jump from water to
+// land gained the depth left behind, and one to deep water could land under it.
 private _camera = curatorCamera;
-_camera setPosATL [_worldPos select 0, _worldPos select 1, (getPosATL _camera) select 2];
+private _height = (ASLToAGL getPosASL _camera) select 2;
+_camera setPosASL (AGLToASL [_worldPos select 0, _worldPos select 1, _height]);
 
 true
