@@ -40,9 +40,11 @@
  *       (EFUNC(common,errandToken) moved on) and an rtz_path follow (a soft read
  *       of that component's local rtz_path_active). Once it is over he takes the
  *       stance up again: after an errand (EFUNC(common,clearErrand) stamped the
- *       latest token as ended) he walks back to the post he left; after a path he
- *       is re-posted where it left him. A man still in a Take Cover hold has not
- *       ended his errand, so he stays where the cover put him;
+ *       latest token as ended) he walks back to the post he left; after a path, or
+ *       a jump of TELEPORT_JUMP while he was away (a curator's drag cuts dig and
+ *       loot short), he is re-posted where he stands. A man still in a Take Cover
+ *       hold has not ended his errand, so he stays where the cover put him; a hold
+ *       that lets him go stamps its errand ended (rtz_cover's FUNC(holdTick));
  *     - a jump of TELEPORT_JUMP since the last pass (Zeus drag, rtz_place) means
  *       the curator put him there: he is re-posted where he stands;
  *     - past his stance's limit he is walked back (doMove) and stopped again on
@@ -137,14 +139,21 @@ private _paths = missionNamespace getVariable [QEGVAR(path,active), []];
     // off any path, and either no errand since he left (a path alone) or the latest
     // one ended (stamped public by EFUNC(common,clearErrand) where he is local).
     if (_post isEqualTo []) then {
+        // A path or a curator's drag while he is away decides where he holds, not
+        // the post he left: an errand cut short by the move (dig and loot abort on
+        // distance) must not walk him back over it. Sticky, so the drag is still
+        // known on the pass the errand's end is stamped.
+        private _here = getPosASL _unit;
+        if (_onPath || { (_here distance2D _last) > TELEPORT_JUMP }) then {
+            _resume set [0, RESUME_PATH];
+        };
+        _y set [REC_LAST, _here];
         if (_onPath) then { continue };
         if (_tokenNow != _token && { (_unit getVariable [QEGVAR(common,errandEnded), -1]) != _tokenNow }) then { continue };
 
         _resume params ["_kind", "_left"];
-        private _here = getPosASL _unit;
         _y set [REC_TOKEN, _tokenNow];
         _y set [REC_RESUME, []];
-        _y set [REC_LAST, _here];
         _y set [REC_RETURNING, false];
         if (_kind == RESUME_PATH || { !isNull objectParent _unit }) then {
             // Where the path left him, or the seat an errand put him in (a gunner
@@ -162,6 +171,8 @@ private _paths = missionNamespace getVariable [QEGVAR(path,active), []];
     if (_tokenNow != _token || { _onPath }) then {
         _y set [REC_RESUME, [[RESUME_ERRAND, RESUME_PATH] select _onPath, _post]];
         _y set [REC_POST, []];
+        // From here, not from a pass before he mounted: the jump test above
+        _y set [REC_LAST, getPosASL _unit];
         continue;
     };
 

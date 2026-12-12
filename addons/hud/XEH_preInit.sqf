@@ -22,6 +22,7 @@ PREP_RECOMPILE_END;
 //   seatCntCache — vehicle class → total seat count (FUNC(gatherVehicleInfo))
 //   turretsCache — vehicle class → turret paths (FUNC(gatherVehicleInfo))
 //   aimPointCache — [vehicle class, turret path] → muzzle memory point (FUNC(gatherAim))
+//   aimArmedCache — weapon class → has magazines, so not a horn (FUNC(gatherAim))
 //
 // Both are keyed by CLASS, not by entity: turret paths and seat counts are
 // class-static, so these are bounded by the mission's vehicle classes and need no
@@ -34,6 +35,7 @@ PREP_RECOMPILE_END;
 GVAR(seatCntCache) = createHashMap;
 GVAR(turretsCache) = createHashMap;
 GVAR(aimPointCache) = createHashMap;
+GVAR(aimArmedCache) = createHashMap;
 
 if (!hasInterface) exitWith { ADDON = true };
 

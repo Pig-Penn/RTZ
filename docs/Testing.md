@@ -415,6 +415,11 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] Hold Ground, then Assemble a static: the gunner stays on the static and is
       held there; the assistant walks back to his post
 - [ ] Hold Ground, then Take Cover on the squad: the men stay in cover (no walk back)
+- [ ] Hold Ground, then dig (or loot) with one man and drag him 50 m with Zeus
+      mid-errand: the errand stops and he holds where he was dropped, not back
+      at his old post
+- [ ] Hold Ground, then Take Cover on the squad, then drag one man out of his
+      slot: within ~2 s he is held (stopped) where he was dropped
 - [ ] Hold Ground on a remote owner's squad: the hold starts and is NOT ended on
       the first sweep (the published waypoint mark matches the owner's own reading;
       if it ends at once, the positions differ between machines by more than
@@ -505,6 +510,7 @@ curator's client every frame; the stream only names the weapon and its muzzle po
 - [ ] A vehicle whose gunner is dead or absent: the commander's or driver's
       weapon is followed, or no line when the hull has none
 - [ ] A helicopter or jet with pilot guns (turret [-1]): a line along the nose
+- [ ] An unarmed car or truck with only a driver: no line (its horn is not a gun)
 - [ ] A line pointed at the ground stops at the ground with its dot there
 - [ ] Units owned by another machine (a client curator's own, and the host's seen
       from a client): the line is as smooth as for local units; note whether

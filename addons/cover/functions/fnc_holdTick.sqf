@@ -15,6 +15,9 @@
  * EFUNC(common,errandToken) moved on). A man more than LEAVE_DISTANCE from his slot
  * is dropped too, with only his stance and watch handed back: something else moved
  * him, and dragging him back would fight it.
+ * A man let go while no newer errand has him gets his cover errand stamped ended
+ * (EFUNC(common,errandEnded), as clearErrand stamps it), so rtz_discipline can take
+ * up a stance the cover interrupted.
  * The squad's remaining men are released (FUNC(releaseUnits)) when its waypoints
  * change (FUNC(waypointsChanged)).
  *
@@ -60,6 +63,14 @@ for "_i" from (count GVAR(holds)) - 1 to 0 step -1 do {
         if (!_ours && {alive _unit} && {local _unit} && {!isPlayer _unit}) then {
             _unit doWatch objNull;
             _unit setUnitPos "AUTO";
+
+            // Let go with no newer errand (dragged off his slot, mounted): the cover
+            // errand is over, so stamp it as EFUNC(common,clearErrand) would.
+            // rtz_discipline resumes a stance the cover interrupted only on that
+            // stamp. No clearErrand itself: its doFollow would fight the move.
+            if (([_unit] call EFUNC(common,errandToken)) == _token) then {
+                _unit setVariable [QEGVAR(common,errandEnded), _token, true];
+            };
         };
 
         // The tag icon goes with the hold, from whichever machine notices — also a

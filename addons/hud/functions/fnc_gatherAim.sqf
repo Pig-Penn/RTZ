@@ -15,7 +15,8 @@
  *     (a pilot's or driver's own guns are turret [-1]), and that turret's selected
  *     weapon. One line per hull - the main gun is what "where is it aimed" means.
  *     Selection is locality-bound, so off the vehicle's own machine (a moment after
- *     an ownership change) the turret's first weapon stands in.
+ *     an ownership change) the turret's first weapon stands in. Weapons with no
+ *     magazines (a car's horn) never count, so an unarmed car or truck draws none.
  *
  * The muzzle is the turret's `gunBeg` memory point (the barrel's mouth), or for
  * turret [-1] the vehicle's `memoryPointGun`. Both are class-static, so they are
@@ -51,12 +52,25 @@ if (!alive _shooter) exitWith { [] };
 private _path = _veh unitTurret _shooter;
 if (_path isEqualTo []) then { _path = [-1] };
 
+// A horn is a "weapon" with no magazines (CarHorn, TruckHorn on a driver's [-1]):
+// nothing to draw an aim for. Class-static, cached per weapon class.
+private _armed = {
+    params ["_class"];
+    GVAR(aimArmedCache) getOrDefaultCall [_class, {
+        private _cfg = configFile >> "CfgWeapons" >> _class;
+        getArray (_cfg >> "magazines") isNotEqualTo []
+            || { getArray (_cfg >> "magazineWell") isNotEqualTo [] }
+    }, true]
+};
+
 private _weapon = "";
 if (local _veh) then {
     _weapon = _veh currentWeaponTurret _path;
 };
-if (_weapon isEqualTo "") then {
-    _weapon = (_veh weaponsTurret _path) param [0, ""];
+if (_weapon isEqualTo "" || { !([_weapon] call _armed) }) then {
+    private _weapons = _veh weaponsTurret _path;
+    private _i = _weapons findIf { [_x] call _armed };
+    _weapon = if (_i == -1) then { "" } else { _weapons select _i };
 };
 if (_weapon isEqualTo "") exitWith { [] };
 
