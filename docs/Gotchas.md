@@ -304,6 +304,10 @@ Use `getVariable [QGVAR(count), 0]`; the `nil` otherwise errors far from the rea
 
 ---
 
+### A negative `add*Cargo` count removes entries (Arma 3 v2.14+)
+
+`_box addItemCargoGlobal [_class, -1]` takes one out; the same holds for `addWeaponCargo`, `addMagazineCargo` and `addBackpackCargo` and their Global forms (BI wiki). Unconfirmed for a weapon stored with attachments: test it before relying on it ([fnc_forceTake.sqf](../addons/loot/functions/fnc_forceTake.sqf)).
+
 ## 4. Multiplayer & locality
 
 ### AI orders only take effect where the group is local
@@ -393,6 +397,10 @@ private _height = _original - (_fraction * GVAR(depth));
 Add a monotonic guard (`CELL_SUNK`) so a late event cannot raise dug ground ([fnc_sinkCell.sqf](../addons/dig/functions/fnc_sinkCell.sqf)). Same shape as the stale-mirror findings of the 2026-09-13 sweep.
 
 ---
+
+### `localize` answers in the language of the machine that runs it
+
+A message built on the server (or wherever a unit is local) and shown on a curator's client reads in the HOST's language. Send stringtable keys (`LSTRING`, not `LLSTRING`) and word them on the receiver: `zen_common_fnc_showMessage` localizes every argument that is a key, so `EFUNC(common,notifyCurator)` takes keys; a composed report sends its parts as keys and formats them where it is shown ([fnc_spottingClient.sqf](../addons/spotting/functions/fnc_spottingClient.sqf)'s spotAlert receiver).
 
 ## 5. Zeus & curator specifics
 
