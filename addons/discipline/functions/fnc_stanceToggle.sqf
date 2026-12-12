@@ -12,7 +12,9 @@
  *
  * The stance is sent in the event as well as published on the group, so a remote
  * owner does not depend on which of the two arrives first; FUNC(sweep) settles any
- * difference within one pass.
+ * difference within one pass. The squad's waypoint mark is published with it, as
+ * seen here at the click, so a Zeus move made before the order reaches a remote
+ * owner still ends the stance there (QGVAR(stanceMark), script_component.hpp).
  *
  * Arguments:
  * 0: Selected objects (hovered entity may be included) <ARRAY>
@@ -45,8 +47,11 @@ private _grps = [];
     _x setVariable [QGVAR(groupOn), true, true];
     if (_newStance == STANCE_NONE) then {
         _x setVariable [QGVAR(stance), nil, true];
+        _x setVariable [QGVAR(stanceMark), nil, true];
     } else {
         _x setVariable [QGVAR(stance), _newStance, true];
+        // The waypoints as the curator sees them NOW (see QGVAR(stanceMark))
+        _x setVariable [QGVAR(stanceMark), WAYPOINT_MARK(_x), true];
     };
 } forEach _grps;
 

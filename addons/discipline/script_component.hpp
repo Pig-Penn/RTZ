@@ -90,3 +90,11 @@
 // nothing. Same rule as rtz_cover's FUNC(waypointMark), inlined: discipline does
 // not depend on cover.
 #define WAYPOINT_MARK(grp) ((waypoints (grp)) apply {waypointPosition _x})
+
+// QGVAR(stanceMark) — public group variable beside QGVAR(stance): the squad's
+// WAYPOINT_MARK as the ordering curator's client saw it when he gave the stance.
+// FUNC(apply) takes the mark there rather than when the order arrives, so a Zeus
+// move made between the click and the order reaching a remote owner still ends the
+// stance. Compared with MARK_TOLERANCE (m) per waypoint, because it was read on
+// another machine; a Zeus move adds or moves a waypoint by far more.
+#define MARK_TOLERANCE 1

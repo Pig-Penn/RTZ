@@ -46,6 +46,7 @@ private _grps = [];
     } else {
         _x setVariable [QGVAR(groupOn), nil, true];
         _x setVariable [QGVAR(stance), nil, true];
+        _x setVariable [QGVAR(stanceMark), nil, true];
     };
 } forEach _grps;
 

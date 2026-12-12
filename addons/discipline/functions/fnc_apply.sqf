@@ -138,7 +138,21 @@ private _features = DISCIPLINE_FEATURES;
         private _mark = [];
         if (_newStance != STANCE_NONE) then {
             _post = getPosASL _unit;
+            // The mark is this machine's own reading, exact for FUNC(sweep)'s later
+            // compares, unless the one the curator's client published with the
+            // order differs: then the squad was moved on after the click, and
+            // keeping the published mark lets the first sweep end the stance.
             _mark = WAYPOINT_MARK(_grp);
+            private _published = _grp getVariable QGVAR(stanceMark);
+            if (!isNil "_published") then {
+                private _moved = count _published != count _mark;
+                if (!_moved) then {
+                    {
+                        if ((_x distance (_mark select _forEachIndex)) > MARK_TOLERANCE) then { _moved = true };
+                    } forEach _published;
+                };
+                if (_moved) then { _mark = _published };
+            };
             doStop _unit;
         } else {
             if (_hadPost && {!_inCover}) then { _unit doFollow (leader _unit) };
@@ -190,6 +204,7 @@ private _features = DISCIPLINE_FEATURES;
             // Idempotent, so every owning machine may do it.
             if (_grp getVariable [QGVAR(groupOn), false]) then { SETPVAR(_grp,GVAR(groupOn),nil) };
             if (!isNil { _grp getVariable QGVAR(stance) }) then { SETPVAR(_grp,GVAR(stance),nil) };
+            if (!isNil { _grp getVariable QGVAR(stanceMark) }) then { SETPVAR(_grp,GVAR(stanceMark),nil) };
         };
     };
 } forEach _units;

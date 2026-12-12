@@ -81,7 +81,9 @@ transferred weapon or gunner; tag master settings work mid-mission.
   a Take Cover slot (2026-12-12, unverified in game); the cover hold lets him go on
   the squad's next move.
 - A stance whose order reaches a remote owner after the curator already gave the
-  squad new waypoints is not ended by that move (its waypoint mark is taken late).
+  squad new waypoints: fixed 2026-12-12, unverified in game. The curator's client
+  publishes the waypoint mark with the stance (`QGVAR(stanceMark)`), and the owner
+  keeps it when it differs from its own reading by more than 1 m per waypoint.
 
 ## Planned work
 

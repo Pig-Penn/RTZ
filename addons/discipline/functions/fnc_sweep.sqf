@@ -168,6 +168,7 @@ private _paths = missionNamespace getVariable [QEGVAR(path,active), []];
 if (_ended isNotEqualTo []) then {
     {
         _x setVariable [QGVAR(stance), nil, true];
+        _x setVariable [QGVAR(stanceMark), nil, true];
     } forEach _ended;
     {
         _y params ["_unit", "_grp"];
