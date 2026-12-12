@@ -26,5 +26,16 @@ class zen_context_menu_actions {
             modifierFunction = QUOTE([ARR_2(_this select 0,STREAM_TGT)] call EFUNC(core,overlayActionModifier));
             priority = 3;
         };
+
+        // Beside Draw Targets: that one shows the AI's intent, this the barrel.
+        // Between it (3) and Draw Tags / the battery contacts (2)
+        class GVAR(toggleAim) {
+            displayName = CSTRING(ActionDrawAim);
+            icon = ICON_AIM;
+            statement = QUOTE([STREAM_AIM] call EFUNC(core,toggleOverlay));
+            condition = QUOTE(GVAR(enableAimDisplay));
+            modifierFunction = QUOTE([ARR_2(_this select 0,STREAM_AIM)] call EFUNC(core,overlayActionModifier));
+            priority = 2.5;
+        };
     };
 };

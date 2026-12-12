@@ -4,6 +4,9 @@
         <Key ID="STR_RTZ_HUD_ActionBehavior">
             <English>Behavior</English>
         </Key>
+        <Key ID="STR_RTZ_HUD_ActionDrawAim">
+            <English>Draw Aim</English>
+        </Key>
         <Key ID="STR_RTZ_HUD_ActionDrawDestinations">
             <English>Draw Destinations</English>
         </Key>
@@ -12,6 +15,9 @@
         </Key>
         <Key ID="STR_RTZ_HUD_ActionDrawTargets">
             <English>Draw Targets</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_ActionHideAim">
+            <English>Hide Aim</English>
         </Key>
         <Key ID="STR_RTZ_HUD_ActionHideDestinations">
             <English>Hide Destinations</English>
@@ -72,6 +78,12 @@
         </Key>
         <Key ID="STR_RTZ_HUD_DestinationIconScaling_Description">
             <English>Scale the destination move icon with the unit's speed — larger the faster it moves (the LAMBS debug look). When off, the icon stays a fixed size.</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_DrawAim">
+            <English>Draw Aim</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_DrawAim_Description">
+            <English>Add a context menu action to show where selected units' weapons are physically pointed right now.</English>
         </Key>
         <Key ID="STR_RTZ_HUD_DrawDestinations">
             <English>Draw Destinations</English>
@@ -204,6 +216,12 @@
         </Key>
         <Key ID="STR_RTZ_HUD_ModeReplanning">
             <English>Replanning</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_MsgAimHidden">
+            <English>Aim lines hidden</English>
+        </Key>
+        <Key ID="STR_RTZ_HUD_MsgAimShown">
+            <English>Aim lines shown</English>
         </Key>
         <Key ID="STR_RTZ_HUD_MsgDestinationsHidden">
             <English>Destinations hidden</English>

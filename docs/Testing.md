@@ -108,7 +108,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/run-ingame.ps1 -
 
 | Mode | Processes | Covers |
 |---|---|---|
-| `-Clients 1` (smoke) | server + 1 client | Client-owned AI through `streamOwner` (unit, vehicle, destination, target streams), a server-owned control unit through the server path, spotting knowledge from the client's AI, the `CBA_missionTime` clock, Take Cover on the cover course (slot search, sprint, arrival and hold, release on a new waypoint) |
+| `-Clients 1` (smoke) | server + 1 client | Client-owned AI through `streamOwner` (unit, vehicle, destination, target, aim streams), `weaponDirection` read on the client for a local and a server-owned man (Draw Aim), a server-owned control unit through the server path, spotting knowledge from the client's AI, the `CBA_missionTime` clock, Take Cover on the cover course (slot search, sprint, arrival and hold, release on a new waypoint) |
 | `-Clients 2` (full) | server + 1 client + 1 headless client | All of the above, plus a third machine: the headless client owns the enemy AI (spotting and fire-blink against a different remote owner) and a unit the player watches (a stream entry gathered on a machine that is not the observer) |
 
 Needs Steam running and the three Workshop items subscribed; uses a lot of RAM.
@@ -144,9 +144,9 @@ place), run the harness with `-Clients 1 -KeepRunning`, then in the `client1` wi
 1. Wait for the RTZTEST lines to finish (about 45 s after joining).
 2. Press `Y` to open Zeus. The test units are near grid 2000/2000 on VR; the West
    group walks north towards the East group.
-3. Select the West group and the MRAP; switch on Draw Destinations / Draw Targets
-   from the RTZ context menu; check unit tags, vehicle tags, both overlays, and the
-   spot chevrons over the East group.
+3. Select the West group and the MRAP; switch on Draw Destinations / Draw Targets /
+   Draw Aim from the RTZ context menu; check unit tags, vehicle tags, the three
+   overlays, and the spot chevrons over the East group.
 4. Take Cover: the server builds a cover course at (1900, 2100), about 100 m west
    of the test groups (sandbags, HESCO, a tall wall, a wreck, a concrete barrier;
    all face north). Spawn a squad just south of it, select it, and use Take Cover
@@ -473,3 +473,27 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] Unit Tags / Vehicle Tags off in the CBA settings at mission start, then on
       mid-mission: tags appear at once; "Draw Tags" is listed only while one of
       the two is on, and hides/shows them
+
+### Draw Aim (`hud`, 2026-12-12)
+
+Built and checked statically only. The direction is `weaponDirection`, read on the
+curator's client every frame; the stream only names the weapon and its muzzle point.
+
+- [ ] Infantry: the line leaves the eyes and follows the rifle as the man turns,
+      raises and lowers it; a weapon swap (rifle to launcher) shows at once
+- [ ] A tank, an IFV and an MRAP with a remote turret: the line leaves the main
+      gun's muzzle and swings with the turret, not with the hull
+- [ ] A vehicle whose gunner is dead or absent: the commander's or driver's
+      weapon is followed, or no line when the hull has none
+- [ ] A helicopter or jet with pilot guns (turret [-1]): a line along the nose
+- [ ] A line pointed at the ground stops at the ground with its dot there
+- [ ] Units owned by another machine (a client curator's own, and the host's seen
+      from a client): the line is as smooth as for local units; note whether
+      `weaponDirection` lags or freezes off the owning machine
+- [ ] A second turret (commander's MG) on a vehicle whose gunner is alive: the
+      line follows the gunner's gun, not the commander's (`weaponDirection` takes
+      a weapon name; check it does not answer the primary turret for every weapon)
+- [ ] Toggle on and off from the RTZ Overlays menu: label and toast follow; the
+      "Draw Aim" setting off hides the action and shuts a running overlay down
+- [ ] `RTZ_perf` with 32 hulls selected and the overlay on: the frame cost stays
+      in line with Draw Targets'

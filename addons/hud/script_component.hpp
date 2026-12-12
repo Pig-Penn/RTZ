@@ -39,6 +39,7 @@
 #define STREAM_VEH  'veh'
 #define STREAM_DEST 'dest'
 #define STREAM_TGT  'tgt'
+#define STREAM_AIM  'aim'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TAG SYSTEMS
@@ -342,6 +343,8 @@
 #define ICON_TGT  "\a3\ui_f\data\igui\cfg\simpletasks\types\kill_ca.paa"
 #define COLOR_DEST [1.00, 0.80, 0.40, 1]
 #define COLOR_TGT  [0.70, 0.20, 0.20, 1]
+#define ICON_AIM   "\a3\ui_f\data\igui\cfg\simpletasks\types\target_ca.paa"
+#define COLOR_AIM  [0.55, 0.85, 1.00, 1]
 
 // MAX_DRAW_DIST / FADE_NEAR / LABEL_CURSOR_RADIUS / LABEL_TEXT_SIZE / LABEL_FONT
 // come from core/script_macros_core.hpp, included above — they are the shared
@@ -375,6 +378,17 @@
 #define STALE_DIM_TIME      30
 #define ICON_TGT_MARK       "\a3\ui_f\data\igui\cfg\targeting\impactpoint_ca.paa"
 #define TGT_SIZE            0.9
+
+// FUNC(drawAim): bore-line length (m) from a man's eyes and from a vehicle gun's
+// muzzle, cut short at the ground; the lift (m) above a hull's centre used when the
+// gun has no muzzle memory point; the end dot. Light blue, apart from the side
+// colours Draw Targets uses, since the line says nothing about who is aimed at.
+#define AIM_LEN_MAN         25
+#define AIM_LEN_VEH         60
+#define AIM_HULL_LIFT       1.5
+#define COLOR_AIM_RGB       [0.55, 0.85, 1.00]
+#define ICON_AIM_END        "\a3\ui_f\data\map\markers\military\dot_ca.paa"
+#define AIM_END_SIZE        0.35
 
 // NOTE: the spot-rendering and remote-control-indicator tunables moved to
 // rtz_spotting's script_component.hpp along with FUNC(drawSpots) and

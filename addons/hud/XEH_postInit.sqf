@@ -25,8 +25,8 @@
 // the unit whose locality the read depends on. The engine gathers an entry wherever
 // its holder is local, which for curator-spawned AI is that curator's machine.
 //
-// The two selection feeds are always-on and declare no overlay bundle; the two
-// AI-state overlays are toggleable and take the engine's default raw-store
+// The two selection feeds are always-on and declare no overlay bundle; the three
+// overlays are toggleable and take the engine's default raw-store
 // receiver. Cadence: the selection feeds ride this component's own gatherInterval,
 // the overlays the engine's shared pollInterval — they read far heavier state
 // (expectedDestination / targetKnowledge) and are useful an order of magnitude
@@ -67,6 +67,21 @@
         COLOR_TGT
     ],
     LINKFUNC(targetHolder)
+] call EFUNC(core,registerStream);
+
+// Draw Aim: the gather only names the weapon and its muzzle point; the renderer
+// reads the barrel's direction live every frame (FUNC(drawAim)).
+[
+    STREAM_AIM, LINKFUNC(gatherAim), SRC_HULLS, QEGVAR(core,pollInterval), 2,
+    ELINKFUNC(core,receiveOverlay),
+    [
+        LINKFUNC(drawAim),
+        QGVAR(enableAimDisplay),
+        [LLSTRING(MsgAimHidden), LLSTRING(MsgAimShown)],
+        [LLSTRING(ActionDrawAim), LLSTRING(ActionHideAim)],
+        COLOR_AIM
+    ],
+    LINKFUNC(aimHolder)
 ] call EFUNC(core,registerStream);
 
 if (!hasInterface) exitWith {};

@@ -84,11 +84,8 @@ transferred weapon or gunner; tag master settings work mid-mission.
 
 ## Planned work
 
-- **Weapon-aim overlay ("Draw Aim").** A line from each selected unit's weapon
-  along `weaponDirection (currentWeapon _unit)` from `eyePos`, so the curator sees
-  where the unit is physically aimed now, next to the existing Draw Targets overlay
-  (which shows AI intent). Built as a `core` stream plus renderer with the usual
-  toggle, action modifier and `setDemand`. "Close enough" accuracy is fine.
+- **Draw Aim** (`hud`): built 2026-12-12 and not yet run in game; see the Draw Aim
+  checklist in Testing.md.
 - **Cover system:** `rtz_cover` (Take Cover) is built but not yet run in game; see
   the Take Cover checklist in Testing.md. Not done yet: Wargame's extras (an accuracy bonus in cover, leaning
   animations) if wanted. The In Cover tag icon is lost with the hold on an ownership

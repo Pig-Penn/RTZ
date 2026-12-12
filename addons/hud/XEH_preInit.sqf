@@ -21,6 +21,7 @@ PREP_RECOMPILE_END;
 // Must exist before the first stream tick reads it:
 //   seatCntCache — vehicle class → total seat count (FUNC(gatherVehicleInfo))
 //   turretsCache — vehicle class → turret paths (FUNC(gatherVehicleInfo))
+//   aimPointCache — [vehicle class, turret path] → muzzle memory point (FUNC(gatherAim))
 //
 // Both are keyed by CLASS, not by entity: turret paths and seat counts are
 // class-static, so these are bounded by the mission's vehicle classes and need no
@@ -32,6 +33,7 @@ PREP_RECOMPILE_END;
 // EFUNC(common,magazineCapacity).
 GVAR(seatCntCache) = createHashMap;
 GVAR(turretsCache) = createHashMap;
+GVAR(aimPointCache) = createHashMap;
 
 if (!hasInterface) exitWith { ADDON = true };
 

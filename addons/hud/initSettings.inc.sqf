@@ -199,6 +199,14 @@ private _catOverlays = [ELSTRING(main,DisplayName), ELSTRING(core,CategoryOverla
 ] call CBA_fnc_addSetting;
 
 [
+    QGVAR(enableAimDisplay), "CHECKBOX",
+    [LSTRING(DrawAim), LSTRING(DrawAim_Description)],
+    _catOverlays,
+    true,
+    true // Global
+] call CBA_fnc_addSetting;
+
+[
     QGVAR(destGrowWithSpeed), "CHECKBOX",
     [LSTRING(DestinationIconScaling), LSTRING(DestinationIconScaling_Description)],
     _catOverlays,

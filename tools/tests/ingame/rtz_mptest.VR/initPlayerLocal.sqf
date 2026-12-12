@@ -96,9 +96,9 @@ call compileScript ["rtz_test_lib.sqf"];
     private _hulls   = _own + [_mrap, _server];
     if (!isNull _hcUnit) then { _unitIds pushBack _hcId; _hulls pushBack _hcUnit };
     ["rtz_core_watch", [
-        player, _unitIds, [netId _mrap], _hulls, ["dest", "tgt"], true
+        player, _unitIds, [netId _mrap], _hulls, ["dest", "tgt", "aim"], true
     ]] call CBA_fnc_serverEvent;
-    "A subscribed to unit/veh/dest/tgt streams" call RTZT_log;
+    "A subscribed to unit/veh/dest/tgt/aim streams" call RTZT_log;
 
     sleep 30;
 
@@ -131,7 +131,7 @@ call compileScript ["rtz_test_lib.sqf"];
     {
         private _n = RTZT_maxSeen getOrDefault [_x, 0];
         [_n > 0, format ["A.%1.present", _x], format ["most entries seen=%1", _n]] call RTZT_check;
-    } forEach ["veh", "dest", "tgt"];
+    } forEach ["veh", "dest", "tgt", "aim"];
 
     (RTZT_updates getOrDefault ["tgt", [[], 0]]) params ["_tgts", "_tgtRef"];
     if (_tgts isNotEqualTo []) then {
@@ -140,6 +140,29 @@ call compileScript ["rtz_test_lib.sqf"];
         private _lastSeen = (_tgts select 0) select 3;
         private _age = _tgtRef - _lastSeen;
         [_age >= -1 && {_age < 120}, "A.tgt.clock", format ["age=%1 ref=%2", _age, _tgtRef]] call RTZT_check;
+    };
+
+    // ── Aim stream (Draw Aim): [unit, hull, isMan, weapon, muzzlePoint] ──
+    // The MRAP's entry names its turret weapon and a muzzle point the model has; the
+    // direction is read here, on the client, for a local AND a server-owned man -
+    // the renderer relies on weaponDirection answering off the owning machine.
+    (RTZT_updates getOrDefault ["aim", [[], 0]]) params ["_aims"];
+    private _mrapAim = _aims select { (_x select 1) isEqualTo _mrap };
+    [_mrapAim isNotEqualTo [] && {((_mrapAim select 0) select 3) != ""}, "A.aim.vehicleWeapon",
+        str (_mrapAim apply { _x select [2, 3] })] call RTZT_check;
+    if (_mrapAim isNotEqualTo []) then {
+        private _point = (_mrapAim select 0) select 4;
+        private _local = if (_point isEqualTo "") then { [0, 0, 0] } else { _mrap selectionPosition [_point, "Memory"] };
+        [_local isNotEqualTo [0, 0, 0], "A.aim.muzzlePoint", format ["point=%1 local=%2", _point, _local]] call RTZT_check;
+        private _dir = _mrap weaponDirection ((_mrapAim select 0) select 3);
+        [_dir isNotEqualTo [0, 0, 0], "A.aim.vehicleDir", str _dir] call RTZT_check;
+    };
+    private _ownMan = _own select 0;
+    [(_ownMan weaponDirection currentWeapon _ownMan) isNotEqualTo [0, 0, 0], "A.aim.localDir",
+        str (_ownMan weaponDirection currentWeapon _ownMan)] call RTZT_check;
+    if (!isNull _server) then {
+        [(_server weaponDirection currentWeapon _server) isNotEqualTo [0, 0, 0], "A.aim.remoteDir",
+            format ["%1 weapon=%2", _server weaponDirection currentWeapon _server, currentWeapon _server]] call RTZT_check;
     };
 
     [RTZT_spots > 0, "A.spot.detected", format ["spotDetected events=%1", RTZT_spots]] call RTZT_check;
@@ -153,7 +176,7 @@ call compileScript ["rtz_test_lib.sqf"];
         if (_stream == "unit") then { RTZT_minUnits = RTZT_minUnits min count _entries };
     }] call CBA_fnc_addEventHandler;
     ["rtz_core_watch", [
-        player, _unitIds, [netId _mrap], _hulls, ["dest", "tgt"], false
+        player, _unitIds, [netId _mrap], _hulls, ["dest", "tgt", "aim"], false
     ]] call CBA_fnc_serverEvent;
     sleep 4;
     [RTZT_minUnits >= count _unitIds && {RTZT_minUnits < 1e9}, "A.unit.noBlankOnDetailFlip",

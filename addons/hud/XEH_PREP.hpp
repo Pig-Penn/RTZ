@@ -8,8 +8,10 @@ PREP(gatherUnitInfo);
 PREP(gatherVehicleInfo);
 PREP(gatherDestination);
 PREP(gatherTarget);
+PREP(gatherAim);
 PREP(pathHolder);
 PREP(targetHolder);
+PREP(aimHolder);
 
 // ── Per-stream client receivers: one snapshot -> the store its display reads ─
 // Registered with the stream (EFUNC(core,registerStream)) and dispatched blindly by
@@ -27,6 +29,7 @@ PREP(drawUnitTags);
 PREP(drawVehicleTags);
 PREP(drawDestination);
 PREP(drawTarget);
+PREP(drawAim);
 
 // ── Head-tag systems ─────────────────────────────────────────────────────────
 // ONE mechanism with two declarations (XEH_postInit), not two implementations —

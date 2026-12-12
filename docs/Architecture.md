@@ -28,7 +28,7 @@ rationale for individual features lives in the header comments of their
 | `dig` | Curator-drawn trenches dug into the heightmap (`setTerrainHeight`) by engineers. Off by default. |
 | `economy` | Zeus point costs, per-curator coefficients, and the income clock. |
 | `flag` | Fly each selected vehicle's own faction flag. |
-| `hud` | Selection info dialog, unit/vehicle head tags, destination/target overlays. |
+| `hud` | Selection info dialog, unit/vehicle head tags, destination/target/aim overlays. |
 | `loot` | AI sweep bodies, holders, crates and vehicles to improve their loadout. |
 | `mine` | Mine placement and mine overlay. |
 | `missile` | "Incoming Threats": markers for guided missiles and curator-ordered grenades, shown to the owning curators. |
