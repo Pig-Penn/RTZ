@@ -169,7 +169,7 @@ private _features = DISCIPLINE_FEATURES;
 
         // Keyed by netId (HashMaps take no objects); the group is the one he was
         // Disciplined in, which is how the sweep spots a leaver.
-        GVAR(units) set [_key, [_unit, _grp, _newStance, _post, [_unit] call EFUNC(common,errandToken), _mark, false, getPosASL _unit]];
+        GVAR(units) set [_key, [_unit, _grp, _newStance, _post, [_unit] call EFUNC(common,errandToken), _mark, false, getPosASL _unit, []]];
         if (!isNull _grp) then { GVAR(groups) pushBackUnique _grp };
         call FUNC(startSweep);
     } else {

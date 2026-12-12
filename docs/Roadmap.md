@@ -75,8 +75,10 @@ transferred weapon or gunner; tag master settings work mid-mission.
   re-toggle the squad.
 - No **fleeing** suppression: `allowFleeing` has no getter, so the prior value could
   not be restored on release.
-- A man an RTZ errand or path takes out of a **stance** stays Disciplined but
-  holds no post afterwards (neither says when it ends); re-give the stance.
+- A man an RTZ errand or path takes out of a **stance** now takes it up again when
+  it ends (2026-12-12, unverified in game): back to his old post after an errand,
+  re-posted where a path left him. An errand that ends without
+  `common/fnc_clearErrand` (a Take Cover hold) leaves him off his post, as before.
 - Ending a stance (or Discipline) no longer calls doFollow on a man who still holds
   a Take Cover slot (2026-12-12, unverified in game); the cover hold lets him go on
   the squad's next move.

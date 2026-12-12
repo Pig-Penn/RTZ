@@ -38,7 +38,11 @@
  *       him, as rtz_cover's hold does: the order owns him, and dragging him back
  *       would cancel it. He stays Disciplined. Those are an RTZ errand
  *       (EFUNC(common,errandToken) moved on) and an rtz_path follow (a soft read
- *       of that component's local rtz_path_active);
+ *       of that component's local rtz_path_active). Once it is over he takes the
+ *       stance up again: after an errand (EFUNC(common,clearErrand) stamped the
+ *       latest token as ended) he walks back to the post he left; after a path he
+ *       is re-posted where it left him. A man still in a Take Cover hold has not
+ *       ended his errand, so he stays where the cover put him;
  *     - a jump of TELEPORT_JUMP since the last pass (Zeus drag, rtz_place) means
  *       the curator put him there: he is re-posted where he stands;
  *     - past his stance's limit he is walked back (doMove) and stopped again on
@@ -103,7 +107,15 @@ private _paths = missionNamespace getVariable [QEGVAR(path,active), []];
         _reconcile pushBack _unit;
         continue;
     };
-    if (_stance == STANCE_NONE || { _post isEqualTo [] } || { _grp in _ended }) then { continue };
+    private _resume = _y param [REC_RESUME, []];
+    // A man off his post still counts towards the mark: if every man of the squad
+    // were away on errands, a Zeus move would otherwise go unseen and they would
+    // walk back to posts the curator had moved them on from.
+    if (
+        _stance == STANCE_NONE
+        || { _post isEqualTo [] && { _resume isEqualTo [] } }
+        || { _grp in _ended }
+    ) then { continue };
 
     private _markIdx = _marks findIf { (_x select 0) isEqualTo _grp };
     private _markNow = if (_markIdx == -1) then {
@@ -118,10 +130,37 @@ private _paths = missionNamespace getVariable [QEGVAR(path,active), []];
         continue;
     };
 
-    if (
-        ([_unit] call EFUNC(common,errandToken)) != _token
-        || { (_paths findIf { (_x select 0) isEqualTo _unit }) != -1 }
-    ) then {
+    private _tokenNow = [_unit] call EFUNC(common,errandToken);
+    private _onPath = (_paths findIf { (_x select 0) isEqualTo _unit }) != -1;
+
+    // Away on another order: take the stance up again once it is over. Over means
+    // off any path, and either no errand since he left (a path alone) or the latest
+    // one ended (stamped public by EFUNC(common,clearErrand) where he is local).
+    if (_post isEqualTo []) then {
+        if (_onPath) then { continue };
+        if (_tokenNow != _token && { (_unit getVariable [QEGVAR(common,errandEnded), -1]) != _tokenNow }) then { continue };
+
+        _resume params ["_kind", "_left"];
+        private _here = getPosASL _unit;
+        _y set [REC_TOKEN, _tokenNow];
+        _y set [REC_RESUME, []];
+        _y set [REC_LAST, _here];
+        _y set [REC_RETURNING, false];
+        if (_kind == RESUME_PATH || { !isNull objectParent _unit }) then {
+            // Where the path left him, or the seat an errand put him in (a gunner
+            // on the static he assembled): the mounted branch below keeps him there
+            _y set [REC_POST, _here];
+            doStop _unit;
+        } else {
+            _y set [REC_POST, _left];
+            _unit doMove (ASLToAGL _left);
+            _y set [REC_RETURNING, true];
+        };
+        continue;
+    };
+
+    if (_tokenNow != _token || { _onPath }) then {
+        _y set [REC_RESUME, [[RESUME_ERRAND, RESUME_PATH] select _onPath, _post]];
         _y set [REC_POST, []];
         continue;
     };

@@ -74,8 +74,9 @@
 #define DEFENSIVE_LEASH 40
 
 // GVAR(units) record: netId -> [unit, group, stance, postASL, errandToken,
-// waypointMark, returning, lastPosASL]. postASL is [] when the man holds no post:
-// no stance, or another order took him (see FUNC(sweep)).
+// waypointMark, returning, lastPosASL, resume]. postASL is [] when the man holds no
+// post: no stance, or another order took him (see FUNC(sweep)). resume is set only
+// while another order has him: [RESUME_ERRAND or RESUME_PATH, the post he left].
 #define REC_UNIT 0
 #define REC_GROUP 1
 #define REC_STANCE 2
@@ -84,6 +85,13 @@
 #define REC_MARK 5
 #define REC_RETURNING 6
 #define REC_LAST 7
+#define REC_RESUME 8
+
+// What took a held man off his post, and so what he does once it is over: an RTZ
+// errand walks him back to the post he left; an rtz_path follow (the curator moved
+// this one man deliberately) re-posts him where the path left him.
+#define RESUME_ERRAND 0
+#define RESUME_PATH 1
 
 // A group's waypoints as a comparable snapshot; any change is a new Zeus order.
 // Completed waypoints stay in the list, so working through old orders changes

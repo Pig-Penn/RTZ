@@ -408,6 +408,13 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] Context menu order under RTZ Control: Enable/Release Discipline, then Hold
       Ground, then Defensive Stance, then the dismount lock (priorities 5 / 4.8 /
       4.6 / 4; check ZEN sorts fractional priorities)
+- [ ] Hold Ground, then loot (or repair, lay a mine) with one man: when the errand
+      ends he walks back to his post and holds it; a Zeus move during the errand
+      ends the stance and he does not walk back
+- [ ] Hold Ground, then a path on one man: when it ends he holds where it left him
+- [ ] Hold Ground, then Assemble a static: the gunner stays on the static and is
+      held there; the assistant walks back to his post
+- [ ] Hold Ground, then Take Cover on the squad: the men stay in cover (no walk back)
 - [ ] Hold Ground on a remote owner's squad: the hold starts and is NOT ended on
       the first sweep (the published waypoint mark matches the owner's own reading;
       if it ends at once, the positions differ between machines by more than
