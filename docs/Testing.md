@@ -408,8 +408,9 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] Context menu order under RTZ Control: Enable/Release Discipline, then Hold
       Ground, then Defensive Stance, then the dismount lock (priorities 5 / 4.8 /
       4.6 / 4; check ZEN sorts fractional priorities)
-- [ ] Take Cover first, then Hold Ground, then End Hold Ground: note whether the
-      doFollow on release pulls the men out of cover (known risk)
+- [ ] Take Cover first, then Hold Ground, then End Hold Ground (and, separately,
+      Release Discipline): the men stay on their cover slots, and a Zeus move
+      afterwards releases them from cover as usual
 - [ ] A surrendered man in a squad switched to Defensive keeps his hands up (no
       TARGET back); stood down, he takes the squad's stance
 

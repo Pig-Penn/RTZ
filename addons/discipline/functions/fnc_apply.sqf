@@ -76,6 +76,12 @@ private _features = DISCIPLINE_FEATURES;
     private _record = GVAR(units) getOrDefault [_key, []];
     private _oldStance = _record param [REC_STANCE, STANCE_NONE];
     private _hadPost = (_record param [REC_POST, []]) isNotEqualTo [];
+    // A man still holding a Take Cover slot (rtz_cover's public slot variable; a
+    // soft read, the component may be absent) was in cover before the stance, and
+    // the cover hold outlives it: doFollow would pull him off his slot, so ending the
+    // stance leaves his movement to that hold, which lets him go on the squad's next
+    // move.
+    private _inCover = (_unit getVariable [QEGVAR(cover,slot), []]) isNotEqualTo [];
 
     if (_on) then {
         private _newStance = if (_stance < 0) then {
@@ -135,7 +141,7 @@ private _features = DISCIPLINE_FEATURES;
             _mark = WAYPOINT_MARK(_grp);
             doStop _unit;
         } else {
-            if (_hadPost) then { _unit doFollow (leader _unit) };
+            if (_hadPost && {!_inCover}) then { _unit doFollow (leader _unit) };
         };
 
         SETPVAR(_unit,GVAR(on),true);
@@ -168,7 +174,7 @@ private _features = DISCIPLINE_FEATURES;
         };
 
         // A leaver follows his NEW leader, which is what he would do anyway.
-        if (_hadPost) then { _unit doFollow (leader _unit) };
+        if (_hadPost && {!_inCover}) then { _unit doFollow (leader _unit) };
 
         SETPVAR(_unit,GVAR(on),nil);
         SETPVAR(_unit,GVAR(prior),nil);

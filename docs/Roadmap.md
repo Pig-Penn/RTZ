@@ -77,8 +77,9 @@ transferred weapon or gunner; tag master settings work mid-mission.
   not be restored on release.
 - A man an RTZ errand or path takes out of a **stance** stays Disciplined but
   holds no post afterwards (neither says when it ends); re-give the stance.
-- Ending a stance (or Discipline) calls doFollow on the held men, which would
-  pull a man out of a Take Cover hold given BEFORE the stance.
+- Ending a stance (or Discipline) no longer calls doFollow on a man who still holds
+  a Take Cover slot (2026-12-12, unverified in game); the cover hold lets him go on
+  the squad's next move.
 - A stance whose order reaches a remote owner after the curator already gave the
   squad new waypoints is not ended by that move (its waypoint mark is taken late).
 
