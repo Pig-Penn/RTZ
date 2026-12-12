@@ -55,8 +55,12 @@ during an errand. Files: `repair/*`, `common/fnc_progressJob`, `common/fnc_appro
   gets `RUSH_RISE_TIME` (1.5 s) extra before the first stuck check, and a stuck
   sprint is re-sent as the ordinary walk with the 2.5 m radius. Both unverified in
   game: confirm the extra time is enough to get up.
-- **Loot from containers** (`loot/fnc_forceTake`): whether `add*CargoGlobal [_class, -1]`
-  removes an item, or is a no-op that duplicates it.
+- **Loot from containers** (`loot/fnc_forceTake`): the BI wiki documents a negative
+  count to `addItemCargo`, `addWeaponCargo` and `addBackpackCargo` (and their Global
+  forms) as removing entries since Arma 3 v2.14, so items and backpacks are fine.
+  Still open: a weapon in cargo WITH attachments (a dropped rifle in a weapon holder)
+  is listed by `weaponCargo` under its class, and whether `addWeaponCargoGlobal
+  [_class, -1]` removes that one or leaves it (a duplicate) needs an engine test.
 - **Smaller items:** A cover hold is not carried over when ownership transfers.
   Errand toasts and spotting callouts are now worded on the curator's own client;
   only a callout's place name is still the host's text.

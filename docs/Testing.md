@@ -487,6 +487,8 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] Spotting callouts still read as before in side chat ("Enemy infantry and
       armor spotted northwest of Goisse" and the other seven phrasings), now worded
       on the curator's client from keys the server sends
+- [ ] Loot's forced take (`loot/fnc_forceTake`) from a weapon holder holding a rifle
+      with a scope and a magazine: the rifle leaves the holder (no duplicate)
 - [ ] Unit Tags / Vehicle Tags off in the CBA settings at mission start, then on
       mid-mission: tags appear at once; "Draw Tags" is listed only while one of
       the two is on, and hides/shows them
