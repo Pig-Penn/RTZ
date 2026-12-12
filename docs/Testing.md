@@ -440,17 +440,23 @@ Built and checked statically only.
       repair truck: Resupply → Repair is offered, the truck repairs it, and the
       order reports complete (the deficit now reads the worst hit point too).
       Note whether a cracked window alone now offers a repair, and whether that
-      is wanted
+      is wanted. If any hit point (glass, lights) survives the engine's Repair,
+      the order stalls as "supply empty" and Resupply stays offered: then cap the
+      hit-point term to the parts that matter
 - [ ] Economy: place a tank platoon from the Groups tree, then delete one tank:
       its cost is refunded. Delete a crewman of another tank: no refund. An
-      infantry group's men still refund one by one
+      infantry group's men still refund one by one. A unit placed straight into
+      a mission-placed empty vehicle: deleting that vehicle refunds nothing
 - [ ] A curator who disconnects (Zeus slot with AI enabled) while a resupply or an
       errand of his runs on a listen server: the host sees no "Resupply complete"
-      or errand toast meant for him
+      or errand toast meant for him. A curator remote-controlling an AI still
+      gets his toasts (`isPlayer` on his own body stays true)
 - [ ] Airstrike on a client curator's own jet; disconnect that client mid-run: on
       the host the jet's group is back to its old behaviour and combat mode (it
       engages again), and the laser mark at the aim point is gone. An ordinary
-      strike still restores as before, and a re-ordered strike is not torn down
+      strike still restores as before, and a re-ordered strike is not torn down.
+      This relies on the class "Local" handler firing on the server for a
+      disconnect transfer, as rtz_captive's does
 - [ ] Officer: two curators (one an admin Zeus) both plant an area on the same
       officer; the first removes his: the second's area still shows its zone ring
       to the enemy and still bars an aura on the officer; once both are removed
