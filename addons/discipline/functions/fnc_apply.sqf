@@ -153,6 +153,20 @@ private _features = DISCIPLINE_FEATURES;
                 };
                 if (_moved) then { _mark = _published };
             };
+            // A stance is a squad-wide "hold here", so it ends any errand a man is
+            // on (EFUNC(common,endErrand)) rather than stopping him under it: the
+            // doStop below used to halt a walk the errand was still waiting on, which
+            // then timed out with a failure toast, and the record taken below treated
+            // him as on post mid-errand. Not on a forced re-apply (an ownership
+            // change, whose errand carries on), and not for a man in a Take Cover
+            // hold, which outlives the stance by design (see _inCover above).
+            private _tokenNow = [_unit] call EFUNC(common,errandToken);
+            if (
+                !_force && { !_inCover } && { _tokenNow > 0 }
+                && { _tokenNow != (_unit getVariable [QEGVAR(common,errandEnded), -1]) }
+            ) then {
+                [_unit] call EFUNC(common,endErrand);
+            };
             doStop _unit;
         } else {
             if (_hadPost && {!_inCover}) then { _unit doFollow (leader _unit) };

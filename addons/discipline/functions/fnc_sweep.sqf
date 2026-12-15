@@ -44,7 +44,8 @@
  *       a jump of TELEPORT_JUMP while he was away (a curator's drag cuts dig and
  *       loot short), he is re-posted where he stands. A man still in a Take Cover
  *       hold has not ended his errand, so he stays where the cover put him; a hold
- *       that lets him go stamps its errand ended (rtz_cover's FUNC(holdTick));
+ *       that lets him go stamps its errand ended (rtz_cover's FUNC(holdTick)), and
+ *       he is re-posted where he stands, as after a path;
  *     - a jump of TELEPORT_JUMP since the last pass (Zeus drag, rtz_place) means
  *       the curator put him there: he is re-posted where he stands;
  *     - past his stance's limit he is walked back (doMove) and stopped again on
@@ -143,8 +144,17 @@ private _paths = missionNamespace getVariable [QEGVAR(path,active), []];
         // the post he left: an errand cut short by the move (dig and loot abort on
         // distance) must not walk him back over it. Sticky, so the drag is still
         // known on the pass the errand's end is stamped.
+        // A Take Cover slot counts the same way (rtz_cover's public slot, a soft read):
+        // cover's hold lets him go when a curator drags him off it, by any distance,
+        // and then he holds where he was put — not back on the post he had before the
+        // cover order. The slot is cleared in the same step that stamps his errand
+        // ended, so it is caught here, on the passes he spends in cover.
         private _here = getPosASL _unit;
-        if (_onPath || { (_here distance2D _last) > TELEPORT_JUMP }) then {
+        if (
+            _onPath
+            || { (_here distance2D _last) > TELEPORT_JUMP }
+            || { (_unit getVariable [QEGVAR(cover,slot), []]) isNotEqualTo [] }
+        ) then {
             _resume set [0, RESUME_PATH];
         };
         _y set [REC_LAST, _here];

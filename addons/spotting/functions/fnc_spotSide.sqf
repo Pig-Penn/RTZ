@@ -101,7 +101,7 @@ call {
     // AND one of its occupants), and a duplicate rep only re-runs the knowsAbout
     // test below for a group that has already answered. The lists hold just the
     // groups that know the entry, so the uniqueness scan is over a handful.
-    // _activeGroupKeys rides along: the leader netId of every entity any spotter knows
+    // _activeGroupKeys rides along: the group key of every entity any spotter knows
     // about. It is the "is this group in contact at all?" gate for the grouping walk
     // below, and it is built HERE because this loop already holds the target OBJECTS —
     // deriving it later from _knownBy's keys would mean an objectFromNetId per entry.
@@ -127,21 +127,23 @@ call {
         {
             private _tgt = _x;
             (_knownBy getOrDefault [netId _tgt, [], true]) pushBackUnique _rep;
-            private _tgtLdr = leader group _tgt;
-            if (!isNull _tgtLdr) then { _activeGroupKeys set [netId _tgtLdr, true] };
+            // Keyed like the buckets (GRP_KEY): the group's own netId. A group with no
+            // leader has no bucket, so its key here simply matches nothing.
+            private _tgtGrp = group _tgt;
+            if (!isNull _tgtGrp) then { _activeGroupKeys set [netId _tgtGrp, true] };
 
             if (_tgt isKindOf "CAManBase") then {
                 private _hull = objectParent _tgt;
                 if (!isNull _hull) then {
                     (_knownBy getOrDefault [netId _hull, [], true]) pushBackUnique _rep;
-                    private _hullLdr = leader group _hull;
-                    if (!isNull _hullLdr) then { _activeGroupKeys set [netId _hullLdr, true] };
+                    private _hullGrp = group _hull;
+                    if (!isNull _hullGrp) then { _activeGroupKeys set [netId _hullGrp, true] };
                 };
             } else {
                 {
                     (_knownBy getOrDefault [netId _x, [], true]) pushBackUnique _rep;
-                    private _crewLdr = leader group _x;
-                    if (!isNull _crewLdr) then { _activeGroupKeys set [netId _crewLdr, true] };
+                    private _crewGrp = group _x;
+                    if (!isNull _crewGrp) then { _activeGroupKeys set [netId _crewGrp, true] };
                 } forEach crew _tgt;
             };
         } forEach (_rep targets [true]);
@@ -154,10 +156,10 @@ call {
     };
 
     // Remote knowledge gates groups in exactly as a local target list does. The reporter
-    // already resolved each entity's leader netId, so no object lookup happens here.
+    // already resolved each entity's group key, so no object lookup happens here.
     {
-        private _ldrId = _y select 2;
-        if (_ldrId != "") then { _activeGroupKeys set [_ldrId, true] };
+        private _groupKey = _y select 2;
+        if (_groupKey != "") then { _activeGroupKeys set [_groupKey, true] };
     } forEach _remote;
 
     // Union in the group of every LIVE chevron latch on this side. Belt and braces: the
@@ -167,7 +169,7 @@ call {
     // if it did, its group would be gated out and its chevron would vanish early, which
     // is a visible regression rather than the invisible one the gate is allowed. The
     // walk is over THIS SIDE's confirmed contacts (the inner map), not over every side's.
-    // A stale leaderNetId — the leader died and the group re-formed inside the window —
+    // A stale groupKey — the group was deleted or emptied inside the window —
     // simply matches no bucket below, and the group is rebuilt from _knownBy on the next
     // pass exactly as it is today.
     //

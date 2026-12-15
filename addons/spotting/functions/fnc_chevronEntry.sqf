@@ -14,7 +14,7 @@
  * have all of it built twice, including two `call`s into cached helpers and three array
  * allocations, once per detection tick for as long as he stayed spotted.
  *
- * The group facts (_mrkrColor, _leaderNetId) are passed in rather than re-derived: a man
+ * The group facts (_mrkrColor, _groupKey) are passed in rather than re-derived: a man
  * belongs to exactly one group, so they are the same whichever curator side happens to
  * build his entry first — which is what makes memoising on the member alone correct.
  *
@@ -22,7 +22,7 @@
  * 0: The spotted man <OBJECT>
  * 1: His netId, already resolved by the group's invariant bundle <STRING>
  * 2: The group's marker colour, the default for a non-NCO <ARRAY>
- * 3: The group's key — the original leader's netId, carried into the signature <STRING>
+ * 3: The group's key (GRP_KEY, the group's netId), carried into the signature <STRING>
  * 4: Officer zone map, officerNetId → [plantedCenter, radius] <HASHMAP>
  * 5: Shared read-only empty-array sentinel for the "no zone" case <ARRAY>
  *
@@ -30,12 +30,12 @@
  * [unit, netId, colour, displayName, zone, payloadSignature] <ARRAY>
  *
  * Example:
- * [_member, _memberId, _mrkrColor, _leaderNetId, _officerZones, _emptyArr] call rtz_spotting_fnc_chevronEntry
+ * [_member, _memberId, _mrkrColor, _groupKey, _officerZones, _emptyArr] call rtz_spotting_fnc_chevronEntry
  *
  * Public: No
  */
 
-params ["_member", "_memberId", "_mrkrColor", "_leaderNetId", "_officerZones", "_emptyArr"];
+params ["_member", "_memberId", "_mrkrColor", "_groupKey", "_officerZones", "_emptyArr"];
 
 ([_member] call EFUNC(common,classInfo)) params ["_memberName", "_isLeaderName"];
 
@@ -73,4 +73,4 @@ if (lifeState _member isEqualTo "INCAPACITATED") then {
 // updates/clears its ring the same tick.
 private _zone = _officerZones getOrDefault [_memberId, _emptyArr];
 
-[_member, _memberId, _wedgeColor, _memberName, _zone, [_wedgeColor, _leaderNetId, _zone]]
+[_member, _memberId, _wedgeColor, _memberName, _zone, [_wedgeColor, _groupKey, _zone]]

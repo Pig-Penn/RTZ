@@ -57,7 +57,7 @@ private _hoverBest = HOVER_RADIUS * HOVER_RADIUS;
 private _nextHovered = -1;
 
 {
-    _x params ["", "_helper", "", "_origin", "_label", "_colors", "_glyph"];
+    _x params ["_unit", "_helper", "", "_label", "_colors", "_glyph"];
 
     if (isNull _helper) then {continue};
 
@@ -90,8 +90,9 @@ private _nextHovered = -1;
     // its unit than the setting allows goes red HERE, so the curator sees the
     // refusal while there is still something to do about it — the one-shot order
     // this mode replaces could only mention it afterwards, once the chance to
-    // fix it had gone. FUNC(commitPlacement) applies the same test.
-    private _color = if ((_origin distance2D _posASL) > _maxDistance) then {
+    // fix it had gone. FUNC(commitPlacement) applies the same test, from where the
+    // unit stands now (see the ghost layout note in script_component.hpp).
+    private _color = if (((getPosASL _unit) distance2D _posASL) > _maxDistance) then {
         COLOR_OUT_OF_RANGE
     } else {
         _colors select (_active || _hovered == _forEachIndex)

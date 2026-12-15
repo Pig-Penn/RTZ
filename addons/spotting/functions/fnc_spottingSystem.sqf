@@ -111,7 +111,7 @@ GVAR(markerTexCache)     = createHashMap;
 // Remote knowledge (FUNC(spottingOwner)), merged into the detection pass by
 // FUNC(spotCheck):
 //   GVAR(remoteKnowledge) — ownerId → [receivedAt, side → (entityNetId →
-//                           [knowsAbout, repNetId, leaderNetId])]. One entry per
+//                           [knowsAbout, repNetId, groupKey])]. One entry per
 //                           reporting machine, replaced on every report and dropped
 //                           once older than SPOT_REPORT_TTL, so it is bounded by the
 //                           number of connected machines.
@@ -141,8 +141,8 @@ missionNamespace setVariable [QGVAR(spotterSides), [], true];
 }] call CBA_fnc_addEventHandler;
 
 // The two per-(curator side, entity) stores, both NESTED: side OBJECT → HashMap.
-//   GVAR(chevronLatch)      — memberNetId → [expiryTime, lastBestSpotter, leaderNetId]
-//   GVAR(spotGroupLastSeen) — leaderNetId → last time that side had the group confirmed
+//   GVAR(chevronLatch)      — memberNetId → [expiryTime, lastBestSpotter, groupKey]
+//   GVAR(spotGroupLastSeen) — groupKey → last time that side had the group confirmed
 //
 // They were flat maps keyed on (str side + "_" + netId). Building that key ran once per
 // MEMBER of every hostile group on every detection pass — and with curators typically on
@@ -154,7 +154,7 @@ missionNamespace setVariable [QGVAR(spotterSides), [], true];
 //
 // Nesting rather than keying on [side, netId]: FUNC(spotCheck) resolves the inner map
 // ONCE per curator side, outside the group loop, so the member loop does a bare get/set
-// with no key construction at all. The latch also carries its member's leaderNetId, which
+// with no key construction at all. The latch also carries its member's groupKey, which
 // is what lets that pass skip hostile groups nobody has any knowledge of — see the
 // contact gate there.
 //

@@ -97,7 +97,7 @@ if (_baseBag isEqualTo "") exitWith {
 private _assistant = objNull;
 private _tagged = _weapon getVariable [QGVAR(assistant), objNull];
 
-if (!isNull _tagged && {alive _tagged} && {isNull objectParent _tagged} && {group _tagged == group _gunner} && {backpack _tagged == ""}) then {
+if (!isNull _tagged && {alive _tagged} && {!isPlayer _tagged} && {isNull objectParent _tagged} && {group _tagged == group _gunner} && {backpack _tagged == ""}) then {
     _assistant = _tagged;
 } else {
     // Nearest bagless groupmate on foot, in one pass: the leader is only considered
@@ -110,7 +110,9 @@ if (!isNull _tagged && {alive _tagged} && {isNull objectParent _tagged} && {grou
     private _fallback = objNull;
 
     {
-        if (_x != _gunner && {alive _x} && {isNull objectParent _x} && {backpack _x == ""}) then {
+        // Never a player, like every other Assemble/Disassemble pick: the walk, the
+        // LAMBS force-move and the bag would all land on a human squadmate.
+        if (_x != _gunner && {alive _x} && {!isPlayer _x} && {isNull objectParent _x} && {backpack _x == ""}) then {
             private _distance = _x distance _gunner;
 
             if (_x isEqualTo _leader) then {

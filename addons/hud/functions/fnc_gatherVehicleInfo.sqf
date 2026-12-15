@@ -131,7 +131,10 @@ private _discStance = if (_discIdx == -1) then { 0 } else {
     round (abs speed _veh),
     round (fuel _veh * 100),
     round ((1 - damage _veh) * 100),
-    count crew _veh,
+    // Living crew only: `crew` keeps a body in its seat until it is pulled out, so
+    // a hull whose gunner and commander were killed used to read as fully crewed —
+    // and the tag hides the crew field exactly when it is full.
+    {alive _x} count _crew,
     _ecNet, _flags,
     _task, _tactic,
     // Total positions incl. cargo/FFV — class-static, so counted once per

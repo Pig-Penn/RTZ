@@ -42,7 +42,11 @@
 // place — GRP_INV is the single exception, and it is an idempotent memo fill.
 #define GRP_LEADER  0   // group leader OBJECT; may be a player, or otherwise unspottable
 #define GRP_MEMBERS 1   // this group's spottable entities, allUnits order then vehicles
-#define GRP_KEY     2   // netId of GRP_LEADER — the group key, and the spot key's group half
+#define GRP_KEY     2   // netId of the GROUP — the group key, and the spot key's group half.
+                        // Not the leader's: a leader killed under observation used to
+                        // change the key, so the group was re-sent under a new marker,
+                        // every chevron signature changed and "Contact!" fired again
+                        // inside its cooldown.
 #define GRP_MEN     3   // count of MEN among the members; free at bucket time
 #define GRP_LDRIN   4   // is GRP_LEADER itself one of the members?
 #define GRP_INV     5   // lazily-built side-invariant bundle (INV_*); [] until filled

@@ -56,7 +56,7 @@ if (count GVAR(blinkThrottle) > BLINK_THROTTLE_CAP) then {
     { GVAR(blinkThrottle) deleteAt _x } forEach _old;
 };
 
-// Callout gate: side → HashMap(leaderNetId → last time that side had the group
+// Callout gate: side → HashMap(groupKey → last time that side had the group
 // confirmed). A stamp older than the cooldown means the group is already out of contact
 // long enough to re-announce, so dropping the entry is indistinguishable from keeping it.
 //
@@ -98,7 +98,7 @@ if (count GVAR(spotResendPlayers) > 0) then {
 };
 
 // Sticky chevron latches: side → HashMap(memberNetId → [expiryTime, spotter,
-// leaderNetId]). An already-expired latch is dead weight — the next pass would fall
+// groupKey]). An already-expired latch is dead weight — the next pass would fall
 // through to the full knowsAbout scan for that member regardless, and FUNC(spotCheck)'s
 // contact gate already ignores it.
 // Same nested treatment as the callout gate above; see the note there.

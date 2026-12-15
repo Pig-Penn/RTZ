@@ -14,7 +14,7 @@
  * representative's target list is read exactly as FUNC(spotCheck) reads a
  * server-local rep's, crediting hulls and crews both ways. The best knowsAbout per
  * entity is sent to the server as
- *   [ownerId, [[side, [[entityNetId, knowsAbout, repNetId, leaderNetId], ...]], ...]]
+ *   [ownerId, [[side, [[entityNetId, knowsAbout, repNetId, groupKey], ...]], ...]]
  * and FUNC(spotCheck) merges it with its own spotters. Arrays rather than HashMaps,
  * so the payload has one well-defined wire form. An unchanged payload is not resent;
  * the server ages reports out (SPOT_REPORT_TTL), so a quiet machine re-sends at half
@@ -86,7 +86,7 @@ GVAR(blinkWatch) = createHashMap;
 
     private _sides = GETGVAR(spotterSides,[]);
 
-    // side -> (entityNetId -> [knowsAbout, repNetId, leaderNetId])
+    // side -> (entityNetId -> [knowsAbout, repNetId, groupKey])
     private _bySide = createHashMap;
 
     if (_sides isNotEqualTo []) then {
@@ -98,8 +98,10 @@ GVAR(blinkWatch) = createHashMap;
 
             // One representative answers for the group: target knowledge is stored per
             // group. Players are skipped — the curator's own avatar is not a spotter,
-            // matching FUNC(collectSides).
-            private _repIdx = (units _group) findIf { alive _x && {!isPlayer _x} && {simulationEnabled _x} };
+            // matching FUNC(collectSides). Never a captive either, as on the server
+            // (FUNC(classifyEntities)): his own side reads civilian, and `targets [true]`
+            // judged from there could blank the whole group's knowledge.
+            private _repIdx = (units _group) findIf { alive _x && {!isPlayer _x} && {simulationEnabled _x} && {!captive _x} };
             if (_repIdx == -1) then { continue };
             private _rep   = (units _group) select _repIdx;
             private _repId = netId _rep;
@@ -118,12 +120,19 @@ GVAR(blinkWatch) = createHashMap;
                 // Floored to 0.1 so ordinary knowledge decay does not make every payload
                 // differ (and floored, never rounded, so no threshold is crossed early).
                 private _k  = (floor ((_rep knowsAbout _entity) * 10)) / 10;
-                if (_k <= 0) exitWith {};
+                // Below SOFT_THRESHOLD the server can never use it: FUNC(spotScore) takes
+                // the MAX over reps and draws nothing under SOFT, so a sub-SOFT report
+                // cannot change any output. Dropping it here keeps hours of old,
+                // decaying contacts off the wire — their 0.1 steps otherwise made the
+                // payload differ on most intervals and defeated the unchanged skip.
+                if (_k < SOFT_THRESHOLD) exitWith {};
                 private _prev = _known get _id;
                 if (!isNil "_prev" && {(_prev select 0) >= _k}) exitWith {};
-                private _ldr   = leader group _entity;
-                private _ldrId = if (isNull _ldr) then { "" } else { netId _ldr };
-                _known set [_id, [_k, _repId, _ldrId]];
+                // The group's key (see GRP_KEY). "" for an entity with no group or no
+                // leader, which the server's grouping never buckets anyway.
+                private _grp = group _entity;
+                private _groupKey = if (isNull leader _grp) then { "" } else { netId _grp };
+                _known set [_id, [_k, _repId, _groupKey]];
             };
 
             // Same crediting as FUNC(spotCheck)'s inversion: a known man also credits

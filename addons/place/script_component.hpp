@@ -32,12 +32,13 @@
 // the unit there verbatim. GHOST_MODEL is objNull above GVAR(ghostModelMax),
 // where the icons alone stand in for the ghosts.
 //
-// GHOST_ORIGIN is where the unit STOOD when the session opened — not where its
-// ghost was seeded. It is what the range gate measures from, in both the renderer
-// and the commit, so the gate asks "how far would this unit actually travel"
-// rather than "how far has the ghost been dragged since it appeared". Seeding
-// already moves a ghost most of the way to the cursor, so measuring from the seed
-// would let a unit be sent any distance at all in one hop.
+// No origin is stored. The range gate, in both the renderer and the commit,
+// measures from where the unit stands NOW, so it asks "how far would this unit
+// actually travel" rather than "how far has the ghost been dragged since it
+// appeared" — seeding already moves a ghost most of the way to the cursor, so
+// measuring from the seed would let a unit be sent any distance in one hop. It
+// used to be the position at session open, and a unit that walked off while the
+// session was open could then be sent further than the limit.
 //
 // GHOST_LABEL, GHOST_COLORS and GHOST_GLYPH are built once, at seed time, and
 // never rebuilt. CLAUDE.md: keep format/str off anything that runs per entity per
@@ -50,10 +51,9 @@
 #define GHOST_UNIT   0
 #define GHOST_HELPER 1
 #define GHOST_MODEL  2
-#define GHOST_ORIGIN 3
-#define GHOST_LABEL  4
-#define GHOST_COLORS 5
-#define GHOST_GLYPH  6
+#define GHOST_LABEL  3
+#define GHOST_COLORS 4
+#define GHOST_GLYPH  5
 
 // ── Input ────────────────────────────────────────────────────────────────────
 // DirectInput scancodes for the keys the session's KeyDown handler swallows.

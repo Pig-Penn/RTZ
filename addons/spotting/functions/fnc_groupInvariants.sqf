@@ -53,7 +53,7 @@ _tuple params ["_leader", "_members", "", "_menCount", "_leaderInMembers"];
 // every icon on `vehicle _unit`. findIf returns -1 when the group is men-less (a UAV),
 // where index 0 — the hull — is what we want.
 //
-// GRP_KEY keeps the ORIGINAL leader's netId as the group key, so chevron→group
+// GRP_KEY is the GROUP's netId, not the anchor's (nor the leader's), so chevron→group
 // association (the hover peek in FUNC(drawSpots)) and the callout last-seen gate are
 // unaffected; the anchor itself rides in the payload signature.
 //

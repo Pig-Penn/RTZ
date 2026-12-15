@@ -68,7 +68,7 @@ if (!isNil QGVAR(spotGroups) && {!(_display getVariable [QGVAR(spotDrawAttached)
             _mPerUI = ((_p1 select 1) - (_p0 select 1)) / 0.1;
         };
         {
-            // _y = [unit, texture, colorArray, echelonTex, sideIdx, leaderNetId] —
+            // _y = [unit, texture, colorArray, echelonTex, sideIdx, groupKey] —
             // GVAR(spotGroups) holds group icons only (chevrons live in spotChevrons).
             _y params ["_unit", "_texture", "_colorArray", "_echelonTex", "_sideIdx"];
 

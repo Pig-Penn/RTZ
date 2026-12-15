@@ -73,7 +73,9 @@ if !(_unit isKindOf "CAManBase") exitWith {
     // Acting AS the crewman needs him local (see the locality note in the header).
     // A vehicle is a plain container, so the fallback loses nothing: the curator
     // gets the same cargo, reached from his own body instead.
-    private _actor = _crew select 0;
+    // The first AI crewman when there is one, so the rummaging plays on a man the
+    // animation may touch (FUNC(keepGearAnimation) skips players).
+    private _actor = _crew select (0 max (_crew findIf {!isPlayer _x}));
     if (local _actor) then {
         _actor actionNow ["Gear", _veh];
     } else {

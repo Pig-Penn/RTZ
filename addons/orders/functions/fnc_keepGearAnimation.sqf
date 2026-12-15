@@ -67,7 +67,11 @@ if (!isNil QGVAR(gearActor)) then {
     GVAR(gearActor) = nil;
 };
 
-if (!alive _actor) exitWith {};
+// Never a player. The AnimDone loop replays playActionNow "Gear" on whoever it is
+// given, and a player has his own controls and his own gear dialog: a curator
+// browsing a player's body would pull him back into the animation every time one
+// ended, for as long as the curator's display stayed open.
+if (!alive _actor || {isPlayer _actor}) exitWith {};
 
 GVAR(gearActor) = _actor;
 

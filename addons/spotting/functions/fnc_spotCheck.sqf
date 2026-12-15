@@ -166,7 +166,7 @@ private _dbg = GETMVAR(RTZ_debug,false);
 private _emptyMap = createHashMap;
 
 // ── Remote knowledge, merged once per tick ─────────────────────────────────
-// side → (entityNetId → [knowsAbout, repNetId, leaderNetId]), the best answer across
+// side → (entityNetId → [knowsAbout, repNetId, groupKey]), the best answer across
 // every machine's latest report (FUNC(spottingOwner)). Reports older than
 // SPOT_REPORT_TTL are dropped here — a machine that disconnected or stopped reporting
 // must not keep its last picture alive. Bounded by the connected machines, and each

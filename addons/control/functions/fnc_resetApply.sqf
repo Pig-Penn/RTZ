@@ -75,6 +75,13 @@ params ["_grps"];
         // another machine are skipped by the handler.
         [QEGVAR(discipline,apply), [units _grp, false]] call CBA_fnc_localEvent;
 
+        // And it ends any RTZ errand the men are on. taskReset cancels the walk itself,
+        // but not the errand waiting on it: without this, an approach ran to its
+        // timeout, toasted a failure and ran its fail hook (an assemble built the
+        // weapon in place after the Reset), and a cover sprint kept running and
+        // re-sent its own walk. Players skipped, as everywhere else in this component.
+        [(units _grp) select {!isPlayer _x}] call EFUNC(common,endErrand);
+
         // Hard reset: no flags — LAMBS' module / ZEN default. Returns the new
         // group the units were carried across into; needed below to find them,
         // since after this line the old group is empty.

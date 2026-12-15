@@ -31,7 +31,16 @@
  * rejects anything inside a vehicle and both only ever hold crewed vehicles.
  *
  * So there is no migration contract and no notification event: this function deletes an
- * object nothing else in the mod is currently holding. If that ever stops being true —
+ * object nothing else in the mod is currently holding. Two exceptions are handled here
+ * rather than by an event, because neither needs the original to still exist:
+ *  - rtz_cover's slot. Cover's hold is machine-local and does not follow the man into
+ *    remote control, so all that is left of it is the public slot variable, which
+ *    keeps the In Cover tag and makes rtz_discipline treat him as still in cover.
+ *    It is not copied, and the stance the hold had set is let go as cover lets go.
+ *  - rtz_discipline's registration. Its flags are copied like any variable, but
+ *    the sweep's record of him is per machine and per object, and createUnit raises
+ *    no "Local" event, so the replacement is re-applied by name once he is in place.
+ * If that ever stops being true —
  * if some component starts writing hand-added handlers or transient errand state to units
  * that can be remote controlled — the fix is an event raised BEFORE the capture below, so
  * listeners can release their state while the unit still exists and it is never copied
@@ -86,6 +95,12 @@ private _hidden = isObjectHidden _unit;
 // and the unit is local here, which is where its AI runs.
 private _featureState = RC_AI_FEATURES apply {_unit checkAIFeature _x};
 
+// Soft reads of rtz_cover's variables (no dependency; absent when it is not loaded).
+// See the header: the slot is what remains of a hold that did not survive remote
+// control, so it is dropped rather than copied, and rushAnim is a sprint's local state.
+private _inCover = (_unit getVariable [QEGVAR(cover,slot), []]) isNotEqualTo [];
+private _skipVars = [toLower QEGVAR(cover,slot), toLower QEGVAR(cover,rushAnim)];
+
 // Generic, rather than a hand-maintained list of the variables RTZ happens to set today.
 // This is what carries rtz_common's approach order, rtz_supply's claim, rtz_orders' fly
 // height and ACE's medical state across without this function having to know any of them
@@ -100,6 +115,7 @@ private _featureState = RC_AI_FEATURES apply {_unit checkAIFeature _x};
 private _variables = [];
 {
     if ((_x select [0, 8]) == "cba_xeh_") then { continue };
+    if (_x in _skipVars) then { continue };
     private _value = _unit getVariable _x;
     if (!isNil "_value") then {
         _variables pushBack [_x, _value];
@@ -118,7 +134,7 @@ if (isNull _new) exitWith {
 
 [{
     params ["_unit", "_new", "_group", "_wasLeader", "_posATL", "_dir", "_loadout",
-        "_attached", "_synchronized", "_varName", "_featureState", "_variables", "_hidden"];
+        "_attached", "_synchronized", "_varName", "_featureState", "_variables", "_hidden", "_inCover"];
 
     if (isNull _new) exitWith {};
 
@@ -147,7 +163,9 @@ if (isNull _new) exitWith {
         _new setName [_name, _words param [0, _name, [""]], _name];
         _new setSuppression (getSuppression _unit);
         _new setCaptive (captive _unit);
-        _new setUnitPos (unitPos _unit);
+        // A cover slot's stance is cover's hard lock, released as cover releases it
+        // ("AUTO", rtz_cover's releaseUnits) rather than carried onto a man no hold owns.
+        _new setUnitPos (["AUTO", unitPos _unit] select !_inCover);
         // On the UNIT, not on its group. The replacement joins the group the original was
         // already in, so writing the group's combat mode here would either be a no-op or,
         // if the original had been given its own, quietly impose that on every other member.
@@ -216,8 +234,16 @@ if (isNull _new) exitWith {
             missionNamespace setVariable [_varName, _new, true];
         };
 
+        // Re-register with rtz_discipline, by event name (no dependency; a no-op when it
+        // is not loaded). Last, after the move: a stance posts him where he stands, and
+        // until the line above that was the map origin. Forced, because the copied flags
+        // already say "on" and the sweep's joiner test skips anyone who says so.
+        if (_new getVariable [QEGVAR(discipline,on), false]) then {
+            [QEGVAR(discipline,apply), [[_new], true, true]] call CBA_fnc_localEvent;
+        };
+
         TRACE_2("rcRebuild: complete",_new,typeOf _new);
     }, [_new, _group, _wasLeader, _posATL, _attached, _varName], RC_REBUILD_SETTLE] call CBA_fnc_waitAndExecute;
 
 }, [_unit, _new, _group, _wasLeader, _posATL, _dir, _loadout, _attached, _synchronized,
-    _varName, _featureState, _variables, _hidden], RC_REBUILD_SETTLE] call CBA_fnc_waitAndExecute;
+    _varName, _featureState, _variables, _hidden, _inCover], RC_REBUILD_SETTLE] call CBA_fnc_waitAndExecute;

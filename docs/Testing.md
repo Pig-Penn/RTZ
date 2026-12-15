@@ -432,6 +432,46 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] A surrendered man in a squad switched to Defensive keeps his hands up (no
       TARGET back); stood down, he takes the squad's stance
 
+### Review fixes (2026-12-14)
+
+Built and checked statically only (`hemtt check` passes).
+
+- [ ] Spotting: shoot the leader of a spotted enemy squad. The squad's icon stays
+      up (it moves onto the new leader), its chevrons do not flicker, and no
+      second "Contact!" callout comes inside the 120 s cooldown
+- [ ] Spotting from a client curator's own AI, with one man of that squad
+      surrendered (rtz_captive) and listed first: the squad still spots enemies.
+      `RTZ_perf`: the `spotOwner` payload stops changing once old contacts decay
+      below 1.0
+- [ ] Remote control a man in a Defensive squad and release him (Rc Reset on).
+      Within a second he is back on Discipline with a post where he stands; move
+      the squad: he follows the others and drops Defensive's AI with them. A man
+      remote-controlled while in Take Cover comes back with no In Cover icon and
+      his stance free
+- [ ] Reset (Shift+`) a squad mid-errand: an assemble walk does NOT build the
+      weapon in place afterwards and no timeout toast comes; a man sprinting to
+      cover stops sprinting and does not re-send his walk
+- [ ] A Hold-stance squad with one man walking to loot or repair: switch it to
+      Defensive. The walker stops where he is and holds there, with no failure
+      toast later. A man already in Take Cover keeps his slot
+- [ ] Assemble a two-bag static, then give only the gunner another order
+      mid-walk: the assistant rejoins formation (LAMBS active, stance free)
+- [ ] Hold stance, then Take Cover, then drag a man 5–10 m off his slot: he holds
+      where he was dropped instead of walking back to his old post
+- [ ] Select a player's body and press I: the gear dialog opens and the player is
+      not pulled into the gear animation. A vehicle with a player driver and an
+      AI gunner: the gunner rummages
+- [ ] Attack picker over an enemy squad parked with Squad Hide: no Attack tint, and
+      confirming targets nothing there
+- [ ] Disassemble a two-bag static in a squad with a player in it: the player is
+      never picked to carry the tripod
+- [ ] Vehicle tags: kill two of a tank's crew. The crew field shows the living
+      count instead of hiding as full
+- [ ] Shift+T a squad while safe, start a firefight, then press Enter: engaged
+      units are refused with "Engaged". A unit that walked off while the session
+      was open is range-checked from where it stands (the ghost goes red at the
+      limit from there)
+
 ### Bug-sweep fixes (2026-12-12)
 
 Built and checked statically only.

@@ -88,7 +88,7 @@ private _clock = _ctx select CTX_NOW;
 //
 // Chevron candidates are split in two, and that split is the whole reason this pays:
 //   GVAR(spotChevronsVisible) — inside CHEVRON_MAX_DIST + CULL_SLACK. Drawn every frame.
-//   GVAR(spotChevronsPeek)    — leaderNetId → entries beyond that but inside
+//   GVAR(spotChevronsPeek)    — groupKey → entries beyond that but inside
 //                               WEDGE_MAX_DIST, i.e. the ones pass 2's group-hover peek
 //                               reveals. Read ONLY on the frames a group icon is
 //                               actually hovered.
@@ -148,7 +148,7 @@ if (_clock >= GVAR(cullAt)) then {
         if (_dist <= _chevCull) then {
             _visChevrons pushBack _entry;
         } else {
-            // _y select 3 is the pre-resolved leader netId — the same key pass 2's
+            // _y select 3 is the pre-resolved group key — the same key pass 2's
             // hover test looks the group up by.
             // get + isNil, not getOrDefault with an inline []: SQF evaluates that default
             // EAGERLY, and this branch runs once per distant chevron on every broad
@@ -219,20 +219,20 @@ private _hasRC     = count _rcDisplay > 0;
 // The hover test exists ONLY to unlock the peek bucket, so it is gated on that bucket
 // having something in it — on the ordinary frame, where every spotted man is either
 // inside the cutoff or not spotted at all, no worldToScreen runs at all.
-private _peekByLeader = GVAR(spotChevronsPeek);
-private _anyPeek      = count _peekByLeader > 0;
+private _peekByGroup = GVAR(spotChevronsPeek);
+private _anyPeek      = count _peekByGroup > 0;
 // Built unconditionally, even though only pass 2 reads it and only under _anyPeek.
 // Making it conditional would save one small map allocation per frame and leave a
 // possibly-nil private in a renderer — and a nil read aborts the whole enclosing scope
 // (Gotchas §2), which here means silently dropping every remaining icon for the frame.
 // That is a poor trade for one allocation: the costs this component is written to avoid
 // are per-ENTITY-per-frame, not per-frame.
-private _groupHoverByLeader = createHashMap;
+private _groupHoverByGroup = createHashMap;
 {
     // Broad-phase entry: [markerName, stored display data, resolved anchor]. The
     // alive / null-anchor tests were paid there.
     _x params ["_mrkr", "_data", "_anchor"];
-    _data params ["", "_texture", "_colorArray", "_echelonTex", "_sideIdx", "_ldrId"];
+    _data params ["", "_texture", "_colorArray", "_echelonTex", "_sideIdx", "_groupKey"];
 
     // Re-read every frame, never cached by the broad phase: _zMod and the fade alpha
     // are both functions of it and would otherwise step at CULL_INTERVAL.
@@ -268,13 +268,13 @@ private _groupHoverByLeader = createHashMap;
     private _iconW   = GROUP_ICON_WIDTH;
 
     // Only worth asking for a group that HAS chevrons waiting past the cutoff.
-    if (_anyPeek && {_ldrId in _peekByLeader}) then {
+    if (_anyPeek && {_groupKey in _peekByGroup}) then {
         private _scr = worldToScreen _iconPos;
         if (_scr isNotEqualTo []) then {
             private _dx = (_scr#0) - (_mousePos#0);
             private _dy = (_scr#1) - (_mousePos#1);
             if ((_dx * _dx) + (_dy * _dy) <= GROUP_HOVER_R2) then {
-                _groupHoverByLeader set [_ldrId, true];
+                _groupHoverByGroup set [_groupKey, true];
             };
         };
     };
@@ -346,11 +346,11 @@ private _chevronNames = GVAR(chevronNames);
 // hovered, and even then it replaces a rescan of the ENTIRE chevron store, which is what
 // this test used to cost every frame.
 private _drawList = _chevrons;
-if (count _groupHoverByLeader > 0) then {
+if (count _groupHoverByGroup > 0) then {
     _drawList = _chevrons select [0];
     // Plain `get`, no default: pass 1 only records a hover for a leader it first
-    // confirmed is a key of _peekByLeader, so the bucket is always there.
-    { _drawList append (_peekByLeader get _x) } forEach keys _groupHoverByLeader;
+    // confirmed is a key of _peekByGroup, so the bucket is always there.
+    { _drawList append (_peekByGroup get _x) } forEach keys _groupHoverByGroup;
 };
 
 {
@@ -367,7 +367,7 @@ if (count _groupHoverByLeader > 0) then {
     // Past the normal cutoff, only show this chevron if its group's icon is
     // currently hovered — lets the curator "peek" at squad composition from afar.
     // Leader netId is pre-resolved server-side, so no group traversal per frame.
-    if (_dist > CHEVRON_MAX_DIST && {!(_groupHoverByLeader getOrDefault [_data select 3, false])}) then { continue };
+    if (_dist > CHEVRON_MAX_DIST && {!(_groupHoverByGroup getOrDefault [_data select 3, false])}) then { continue };
 
     // Suppress chevron when the RC indicator is already showing for this unit.
     // The netId is carried in the payload (pre-resolved server-side, where it is already

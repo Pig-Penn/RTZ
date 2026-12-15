@@ -103,6 +103,42 @@ transferred weapon or gunner; tag master settings work mid-mission.
   still in their seats, where CBA and ZEN use `deleteVehicleCrew`.
 - **Squad Hide does not skip players**, where every other Control action does.
 
+### Found in the 2026-12-14 review, not fixed
+
+Fixed in the same review (statically checked; see "Review fixes (2026-12-14)" in
+Testing.md): the spotting group key, Discipline after a remote-control rebuild,
+Reset and stances ending errands (`common/fnc_endErrand`), Place at commit, and
+five small guards.
+
+Fix before switching these components on (each is small):
+- **Captive refund:** capture never clears `rtz_economy_paid`, so the captors can
+  delete the prisoner for a refund on top of their capture share.
+- **Loot duplication:** `loot/fnc_forceTake` adds the item without checking the
+  target still holds it; men sharing a body can both get the same rifle or vest.
+- **Surrender in flight:** `captive/fnc_surrenderApply` lacks `captureApply`'s
+  one-hop `!local` re-route.
+- **Airstrike rail:** the run ends at the aim point, not when firing finishes (ZEN's
+  CAS ends on fire-complete); fast jets likely reach it too low to pull out.
+
+Small, worth doing when nearby:
+- `hud/fnc_targetHolder` tests `isNull` on the gunner, not `alive`;
+  `hud/fnc_gatherTarget`'s fallback compares after `ASLToAGL`, so it fails on maps
+  whose origin is land; morale and suppression go out unrounded.
+- `core/fnc_selectionPoll` keeps dead hulls in the slice; the `registerStream`
+  header shows the gatherer argument nested where it is flat;
+  `ZEUS_ICON_SIZE` is 1 but its comment says 0.65.
+- Path: the drive retry measures from `points[0]` (always ≥ 8 m from the start),
+  the planning hold is released after the commit, the map pick compares altitude.
+- Assemble: autonomous HMG/GMG route on `unitIsUAV` to disassemble and on
+  `StaticWeapon` to assemble; the pack fallback has no `backpack == ""` guard.
+- Stale grenade-detection comment (Discipline also disables TARGET); battery's
+  hostility comment; `ELINKFUNC` on its own component in missile and mine.
+
+Engine questions: does FiredMan fire on the host for client-owned AI (if so the
+blink forwarding is redundant)? Does `gunner` return a seated corpse? Does
+`calculatePath` return ASL? Does Discipline's sweep tug a remote-controlled man?
+And `path/fnc_smoothTail` may collapse paths over open ground to a straight line.
+
 ### Discipline gaps (`discipline`, v1)
 
 - A man who joins a Disciplined squad from **another machine** than the one owning
@@ -114,7 +150,10 @@ transferred weapon or gunner; tag master settings work mid-mission.
   it ends (2026-12-12, unverified in game): back to his old post after an errand,
   re-posted where a path left him, or where a curator dragged him while he was
   away. A Take Cover hold that lets him go (dragged off his slot, mounted) stamps
-  its errand ended, so he is held where he is.
+  its errand ended, so he is held where he is — by any distance since 2026-12-14
+  (it used to need a 15 m drag).
+- Giving or switching a stance **ends** a man's errand (2026-12-14, unverified in
+  game) instead of stopping him under it; a man in a Take Cover hold keeps it.
 - Ending a stance (or Discipline) no longer calls doFollow on a man who still holds
   a Take Cover slot (2026-12-12, unverified in game); the cover hold lets him go on
   the squad's next move.

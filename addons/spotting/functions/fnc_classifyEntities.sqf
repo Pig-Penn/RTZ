@@ -82,7 +82,7 @@ if (_pos < _nU) then {
                 _groups = createHashMap;
                 _sideEntities set [_eSide, _groups];
             };
-            private _gk    = netId _ldr;
+            private _gk    = netId (group _x);
             private _tuple = _groups get _gk;
             if (isNil "_tuple") then {
                 // GRP_INV starts [] rather than nil: a nil element read back with `select` is
@@ -138,7 +138,7 @@ if (_end > _nU) then {
                 _groups = createHashMap;
                 _sideEntities set [_eSide, _groups];
             };
-            private _gk    = netId _ldr;
+            private _gk    = netId (group _x);
             private _tuple = _groups get _gk;
             if (isNil "_tuple") then {
                 _tuple = [_ldr, [], _gk, 0, false, []];

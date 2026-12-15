@@ -79,6 +79,17 @@ _lead setVariable [QGVAR(approachOrder), _order, true];
     };
 } forEach _walkers;
 
+// The other walkers, each with the token it holds NOW. Only the lead is watched, so when
+// a newer order supersedes the lead, nothing else would ever release them: the hooks
+// that normally do (onArrive / onFail) are exactly what a superseded errand must not
+// run. An rtz_assemble assistant kept the force-move and the "UP" request, and was never
+// stamped ended, so rtz_discipline read him as away for good. A companion whose own
+// token has moved on since has a newer order of his own, and is left to it.
+private _companions = (_walkers select [1, count _walkers]) apply {
+    private _unit = _x select 0;
+    [_unit, [_unit] call FUNC(errandToken)]
+};
+
 [
     {
         params ["_lead", "_pos", "_arriveDistance", "_order"];
@@ -94,13 +105,18 @@ _lead setVariable [QGVAR(approachOrder), _order, true];
         || {_lead distance2D _pos <= _arriveDistance}
     },
     {
-        params ["_lead", "_pos", "_arriveDistance", "_order", "_onArrive", "_onFail", "_args", "_curator"];
+        params ["_lead", "_pos", "_arriveDistance", "_order", "_onArrive", "_onFail", "_args", "_curator", "", "_companions"];
         // Superseded by a newer order — that order now owns the lead. A DELETED lead
         // is not superseded: getVariable on objNull answers the default, and reading
         // that as a newer order skipped onFail, which stranded the rest of the
         // errand's crew (an assemble assistant kept lambs_danger_forceMove all
         // mission). Deletion falls through to onFail, as progressJob treats it.
-        if (!isNull _lead && {_lead getVariable [QGVAR(approachOrder), 0] != _order}) exitWith {};
+        if (!isNull _lead && {_lead getVariable [QGVAR(approachOrder), 0] != _order}) exitWith {
+            {
+                _x params ["_unit", "_token"];
+                if (!isNull _unit && {([_unit] call FUNC(errandToken)) == _token}) then { [_unit] call FUNC(clearErrand) };
+            } forEach _companions;
+        };
 
         // Lost to another machine (rtz_control's transfer, a headless client
         // rebalancing, a JIP handover). Checked before the arrival test rather
@@ -121,12 +137,18 @@ _lead setVariable [QGVAR(approachOrder), _order, true];
             _args call _onFail;
         };
     },
-    [_lead, _pos, _arriveDistance, _order, _onArrive, _onFail, _args, _curator, _timeoutMsg],
+    [_lead, _pos, _arriveDistance, _order, _onArrive, _onFail, _args, _curator, _timeoutMsg, _companions],
     _timeout,
     {
-        params ["_lead", "_pos", "_arriveDistance", "_order", "_onArrive", "_onFail", "_args", "_curator", "_timeoutMsg"];
-        // Superseded by a newer order — stay silent, that order owns the lead.
-        if (!isNull _lead && {_lead getVariable [QGVAR(approachOrder), 0] != _order}) exitWith {};
+        params ["_lead", "_pos", "_arriveDistance", "_order", "_onArrive", "_onFail", "_args", "_curator", "_timeoutMsg", "_companions"];
+        // Superseded by a newer order — stay silent, that order owns the lead. Its
+        // companions are released as in the arrival branch above.
+        if (!isNull _lead && {_lead getVariable [QGVAR(approachOrder), 0] != _order}) exitWith {
+            {
+                _x params ["_unit", "_token"];
+                if (!isNull _unit && {([_unit] call FUNC(errandToken)) == _token}) then { [_unit] call FUNC(clearErrand) };
+            } forEach _companions;
+        };
 
         [_curator, _timeoutMsg] call FUNC(notifyCurator);
         _args call _onFail;

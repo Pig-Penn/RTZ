@@ -59,7 +59,7 @@ call {
 
     {
         private _tuple = _x;
-        _tuple params ["", "_members", "_leaderNetId"];
+        _tuple params ["", "_members", "_groupKey"];
 
         // ── Side-invariant render facts, resolved at most once per group per TICK ──
         // The anchor resolution, the HQ test, the men count, the NATO symbol, the
@@ -116,7 +116,7 @@ call {
             // heard. A dead latch falls through to the full knowsAbout scan,
             // which only ever draws from the live spotter reps.
             // Bare get/set on this side's inner map — no key to build. The stored
-            // leaderNetId is what the contact gate above reads; it is this group's key,
+            // groupKey is what the contact gate above reads; it is this group's key,
             // which is in hand here and nowhere cheaper.
             private _latch  = _latchMap get _memberId;
             private _uKnows = 0;
@@ -140,7 +140,7 @@ call {
                     if (alive _rRep) then { _uKnows = _r select 0; _uBest = _rRep; };
                 };
                 if (_uKnows >= HARD_THRESHOLD) then {
-                    _latchMap set [_memberId, [CBA_missionTime + CHEVRON_LATCH_DURATION, _uBest, _leaderNetId]];
+                    _latchMap set [_memberId, [CBA_missionTime + CHEVRON_LATCH_DURATION, _uBest, _groupKey]];
                 };
             };
             if (_uKnows > _groupKnows) then { _groupKnows = _uKnows; _grpReporter = _uBest; };
@@ -178,7 +178,7 @@ call {
         };
 
         // The anchor's netId is part of the signature, not just of the spot KEY: the
-        // key carries the ORIGINAL leader's netId, while the anchor sent to the client
+        // key carries the group's netId, while the anchor sent to the client
         // can be a fallback member (see above) that changes as members die. Without it
         // the change-gated send in FUNC(emitSpot) never fires for that swap, and the
         // client keeps drawing on a stale object — whose !alive test then hides the
@@ -195,7 +195,7 @@ call {
         // members reach _chevrons is side-dependent (it comes from _knownBy and this
         // side's latch map); what a chevron for one member LOOKS like is not — the
         // colour, the name, the officer zone and the signature are all properties of the
-        // spotted man. A man is in exactly one group, so _mrkrColor and _leaderNetId
+        // spotted man. A man is in exactly one group, so _mrkrColor and _groupKey
         // read inside the block are the same whichever side builds it first.
         //
         // getOrDefaultCall, NOT getOrDefault: SQF evaluates a getOrDefault default
@@ -207,7 +207,7 @@ call {
         private _chevronData = _chevrons apply {
             _x params ["_member", "_memberId"];
             _chevronMemo getOrDefaultCall [_memberId, {
-                [_member, _memberId, _mrkrColor, _leaderNetId, _officerZones, _emptyArr] call FUNC(chevronEntry)
+                [_member, _memberId, _mrkrColor, _groupKey, _officerZones, _emptyArr] call FUNC(chevronEntry)
             }, true]
         };
 
@@ -215,11 +215,11 @@ call {
         {
             _x params ["_curator", "_player", "_curId", "_curForce"];
 
-            private _leaderKey = "s_" + _leaderNetId + "_" + _curId;
+            private _leaderKey = "s_" + _groupKey + "_" + _curId;
             _currentKeys set [_leaderKey, true];
             [
                 _leaderKey,
-                [MKR_PREFIX + _leaderKey, _leader, _leaderTex, _mrkrColor, true, _echelonTex, _sideIdx, _leaderNetId, "", _anchorZone, _anchorId],
+                [MKR_PREFIX + _leaderKey, _leader, _leaderTex, _mrkrColor, true, _echelonTex, _sideIdx, _groupKey, "", _anchorZone, _anchorId],
                 _grpBaseSig,
                 _player, _activeSpots, _drawGroup, _curForce
             ] call FUNC(emitSpot);
@@ -233,7 +233,7 @@ call {
                 _currentKeys set [_wedgeKey, true];
                 [
                     _wedgeKey,
-                    [_wedgeMrkr, _member, WEDGE_TEXTURE, _wedgeColor, false, "", _sideIdx, _leaderNetId, _memberName, _zone, _memberId],
+                    [_wedgeMrkr, _member, WEDGE_TEXTURE, _wedgeColor, false, "", _sideIdx, _groupKey, _memberName, _zone, _memberId],
                     _wedgeBaseSig,
                     _player, _activeSpots, true, _curForce
                 ] call FUNC(emitSpot);
@@ -269,8 +269,8 @@ call {
         // The gap — not new-spot detection — dedupes, so a contact that ramps up
         // gradually (1.0 → 1.5 over several ticks) is still announced when it crosses.
         if (_groupKnows >= HARD_THRESHOLD) then {
-            private _lastSeen = _lastSeenMap getOrDefault [_leaderNetId, -1e10];
-            _lastSeenMap set [_leaderNetId, CBA_missionTime];
+            private _lastSeen = _lastSeenMap getOrDefault [_groupKey, -1e10];
+            _lastSeenMap set [_groupKey, CBA_missionTime];
             if (CBA_missionTime - _lastSeen >= GROUP_CALLOUT_COOLDOWN) then {
                 (_sideNewReport select 1) pushBackUnique ([_leader] call FUNC(contactCategory));
                 // Claim the author slot while it is still unfilled OR holds a unit

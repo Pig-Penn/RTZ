@@ -13,13 +13,19 @@
  * ghost the curator has already dropped on an interior floor needs no help
  * deciding where the floor is.
  *
- * Range is tested PER UNIT, measured from where that unit stood when the session
- * opened (GHOST_ORIGIN). The one-shot order tested once for the whole group
+ * Range is tested PER UNIT, measured from where that unit stands at the commit,
+ * not where it stood when the session opened. The one-shot order tested once for the whole group
  * against the selection centre, which was meaningful only because every unit
  * moved by the same vector; here each ghost is dragged independently, so a group
  * test would let one unit be sent across the map as long as the average stayed
  * short. Refused units are counted, not moved — and the renderer has been
  * drawing them red since the moment they went out of range.
+ *
+ * COMBAT is re-tested here too, as FUNC(beginPlacement) tests it at the start. The
+ * session has no time limit, so testing only at the start let a curator open it
+ * while a squad was safe and commit once contact began, teleporting an engaged
+ * squad out of the fight. A unit that went into combat since is refused and
+ * counted, like one out of range.
  *
  * Locality: runs on the curator's client. setPosASL has global arguments and
  * global effects, so moving server-local AI directly from here is safe — no
@@ -50,16 +56,25 @@ private _maxDistance = GETGVAR(maxDistance,150);
 
 private _moved = 0;
 private _tooFar = 0;
+private _inCombat = 0;
 private _maxTravel = 0;
 
 {
-    _x params ["_unit", "_helper", "", "_origin"];
+    _x params ["_unit", "_helper"];
 
     // A unit can die, or be deleted by another curator, while a session is open
     if (isNull _helper || {!alive _unit}) then {continue};
 
+    // The same test as FUNC(beginPlacement): a vehicle's behaviour lives on its
+    // effective commander, and an empty vehicle counts as not in combat.
+    private _behaviourUnit = if (_unit isKindOf "CAManBase") then {_unit} else {effectiveCommander _unit};
+    if (!isNull _behaviourUnit && {behaviour _behaviourUnit == "COMBAT"}) then {
+        _inCombat = _inCombat + 1;
+        continue;
+    };
+
     private _posASL = getPosASL _helper;
-    private _travel = _origin distance2D _posASL;
+    private _travel = (getPosASL _unit) distance2D _posASL;
 
     if (_travel > _maxDistance) then {
         _tooFar = _tooFar + 1;
@@ -94,6 +109,7 @@ if (_moved > 0) then {
 private _messages = [];
 if (_moved > 0) then {_messages pushBack LLSTRING(MsgPlaced)};
 if (_tooFar > 0) then {_messages pushBack format [LLSTRING(MsgBeyondRange), _maxDistance]};
+if (_inCombat > 0) then {_messages pushBack LLSTRING(MsgInCombat)};
 if (_messages isEqualTo []) exitWith {};
 
 // Composed text goes in as a format ARGUMENT so a "%" inside a translation isn't

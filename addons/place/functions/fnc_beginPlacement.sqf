@@ -175,10 +175,7 @@ private _ghosts = [];
     private _colors = [_rgb + [GHOST_ALPHA_IDLE], _rgb + [GHOST_ALPHA_HOVER]];
     private _glyph = [_class] call zen_common_fnc_getVehicleIcon;
 
-    // The ORIGIN, deliberately, not the seed the helper was just put at: the
-    // range gate has to measure how far this unit would actually travel, and
-    // seeding has already carried the ghost most of the way to the cursor.
-    _ghosts pushBack [_unit, _helper, _model, getPosASL _unit, _label, _colors, _glyph];
+    _ghosts pushBack [_unit, _helper, _model, _label, _colors, _glyph];
 } forEach _seeds;
 
 GVAR(ghosts) = _ghosts;

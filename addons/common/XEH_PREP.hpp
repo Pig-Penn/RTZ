@@ -12,6 +12,7 @@ PREP(collectVehicles);
 PREP(approach);
 PREP(clearErrand);
 PREP(curatorsOf);
+PREP(endErrand);
 PREP(errandToken);
 PREP(grantCurators);
 PREP(progressJob);
