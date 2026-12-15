@@ -33,6 +33,8 @@
  * 1: True to surrender, false to restore normal AI behaviour <BOOLEAN>
  * 2: Force — re-apply a state the unit is already in, without re-stamping the
  *    lock clock <BOOLEAN> (default: false)
+ * 3: Re-route — if the unit is no longer local here, send this on to its owner
+ *    once <BOOLEAN> (default: true)
  *
  * Return Value:
  * None
@@ -43,9 +45,21 @@
  * Public: No
  */
 
-params ["_unit", "_surrender", ["_force", false]];
+params ["_unit", "_surrender", ["_force", false], ["_reroute", true]];
 
 if (isNull _unit || {!alive _unit} || {isPlayer _unit}) exitWith {};
+
+// Ownership can move between FUNC(surrenderToggle)'s send and its arrival (an
+// rtz_control transfer, a JIP handover). Run here anyway, the public flag below was
+// stamped while every disableAI was a no-op on a unit this machine no longer owns —
+// and the "Local" handler that would repair it had already fired on the new owner,
+// where the flag-equality guard then refused a re-send: a captive who kept fighting.
+// Re-routed once, with the ping-pong guard FUNC(captureApply) uses.
+if (!local _unit) exitWith {
+    if (_reroute) then {
+        [QGVAR(surrenderApply), [_unit, _surrender, _force, false], _unit] call CBA_fnc_targetEvent;
+    };
+};
 
 // The forced re-apply has to be able to reach a captured prisoner: he is still
 // surrendered, and he is exactly the unit that must not be allowed to stand back

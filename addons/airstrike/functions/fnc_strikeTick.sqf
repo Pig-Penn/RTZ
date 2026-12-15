@@ -237,7 +237,13 @@ for "_i" from (count GVAR(active)) - 1 to 0 step -1 do {
                     _record set [STRIKE_FIRE_DONE, [_record, _now] call FUNC(release)];
                 };
 
-                if ((_now - _t0) >= _duration) then {
+                // The rail ends when the firing does, not at the aim point. Its far end IS
+                // the aim point, at most AIM_RAISE over the ground for a gun, rocket or
+                // bomb run, and the pull-off below levels from the dive at PITCH_RATE,
+                // which a fast jet cannot do in that height: it flew into its own impacts.
+                // ZEN's CAS module ends its run on fire-complete for the same reason. The
+                // laser mark stays up until teardown, so a guided round keeps its guidance.
+                if ((_now - _t0) >= _duration || {_record select STRIKE_FIRE_DONE}) then {
                     _record set [STRIKE_PHASE, PHASE_EGRESS];
                     _record set [STRIKE_PHASE_AT, _now + EGRESS_TIMEOUT];
 

@@ -471,6 +471,16 @@ Built and checked statically only (`hemtt check` passes).
       units are refused with "Engaged". A unit that walked off while the session
       was open is range-checked from where it stands (the ghost goes red at the
       limit from there)
+- [ ] Captive: a prisoner's captors (and, with no captor curator, his old owner)
+      get no refund for deleting him after the capture payout
+- [ ] Loot: eight men on two bodies, take weapons, vests and backpacks on. Count
+      what they end up with against what the bodies held: nothing duplicated
+- [ ] Surrender a client curator's squad and transfer it (rtz_control) in the same
+      moment: the men end up surrendered and frozen on the new owner, not
+      flagged surrendered and still fighting
+- [ ] Airstrike: a gun run and a bomb run on flat ground with a fast jet. It pulls
+      off when the firing ends, well short of the impacts, and survives. A guided
+      missile still hits (the laser mark stays up through the pull-off)
 
 ### Bug-sweep fixes (2026-12-12)
 

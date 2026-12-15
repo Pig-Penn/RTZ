@@ -110,15 +110,9 @@ Testing.md): the spotting group key, Discipline after a remote-control rebuild,
 Reset and stances ending errands (`common/fnc_endErrand`), Place at commit, and
 five small guards.
 
-Fix before switching these components on (each is small):
-- **Captive refund:** capture never clears `rtz_economy_paid`, so the captors can
-  delete the prisoner for a refund on top of their capture share.
-- **Loot duplication:** `loot/fnc_forceTake` adds the item without checking the
-  target still holds it; men sharing a body can both get the same rifle or vest.
-- **Surrender in flight:** `captive/fnc_surrenderApply` lacks `captureApply`'s
-  one-hop `!local` re-route.
-- **Airstrike rail:** the run ends at the aim point, not when firing finishes (ZEN's
-  CAS ends on fire-complete); fast jets likely reach it too low to pull out.
+The four found in off-by-default components (captive refund, loot duplication,
+surrender in flight, the airstrike rail) were fixed the same day; see the end of
+that Testing.md section.
 
 Small, worth doing when nearby:
 - `hud/fnc_targetHolder` tests `isNull` on the gunner, not `alive`;

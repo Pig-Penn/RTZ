@@ -45,6 +45,12 @@ if (_unit getVariable [QGVAR(captured), false]) exitWith {};
 
 SETPVAR(_unit,GVAR(captured),true);
 
+// The capture IS his refund: both sides are paid a share of his value below. Left
+// marked as paid, he still passed rtz_economy's refund test (alive and paid), so the
+// captors — who are made his editors below — could delete him for a second share,
+// and with no captor curator his old owner could do the same after "taken prisoner".
+_unit setVariable [QEGVAR(economy,paid), nil, true];
+
 // Resolved BEFORE the group move, so "who owned him" still means the side that
 // lost him rather than the side that just took him.
 private _owners = [_unit] call EFUNC(common,curatorsOf);

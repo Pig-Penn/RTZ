@@ -52,6 +52,27 @@ if (!alive _unit || {isNull _target} || _class isEqualTo "") exitWith {};
 
 private _isBody = _target isKindOf "CAManBase";
 
+// The target must still HOLD it. The plan is built per man on arrival and several men
+// can share one body or crate (FUNC(lootSquads) claims targets, not items), so by the
+// time this runs a squadmate may already have taken it. Every removal below is then a
+// silent no-op while the add still runs, which duplicated the rifle, vest or pack.
+// Read from the same lists FUNC(lootPlan) builds its steps from, so the class names
+// match exactly and a case-sensitive `in` is safe here.
+private _holds = switch (_kind) do {
+    case "weapon";
+    case "launcher";
+    case "handgun": { _class in ([weaponCargo _target, weapons _target] select _isBody) };
+    case "backpack": { [_class in backpackCargo _target, backpack _target == _class] select _isBody };
+    case "vest": { vest _target == _class };
+    case "headgear": { headgear _target == _class };
+    case "nvg";
+    case "item": {
+        if (_isBody) then { _class in items _target || { hmd _target == _class } } else { _class in itemCargo _target }
+    };
+    default { true };
+};
+if (!_holds) exitWith {};
+
 switch (_kind) do {
     case "weapon";
     case "launcher";
