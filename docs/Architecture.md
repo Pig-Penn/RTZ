@@ -10,7 +10,7 @@ rationale for individual features lives in the header comments of their
 |---|---|---|
 | Framework | `main` | Prefix, version, `script_macros.hpp` (mod-wide macros), `script_curator.hpp` (Zeus/ZEN host constants: IDCs, `SELECTED_*`, `CHECK_CURATOR_INPUT`, `ACTION_INDEX_*`). No runtime code. |
 | Engines | `core` | The single `Draw3D` frame loop with its renderer registry, and the stream engine (selection poll → server gather → diffed push → client receiver). Public contract: `addons/core/script_macros_core.hpp`. |
-| Shared infra | `common` | Selection normalizers (`collectUnits`/`Squads`/`Vehicles`/`Specialists`), the errand/job engine (`approach`, `progressJob`, `errandToken`, `clearErrand`), curator helpers (`curatorsOf`, `grantCurators`), presentation helpers, ZEN context-menu root and clean-up. |
+| Shared infra | `common` | Selection normalizers (`selectedEntities`, `collectUnits`/`Squads`/`Vehicles`/`Specialists`), the errand/job engine (`approach`, `progressJob`, `errandToken`, `clearErrand`), curator helpers (`curatorsOf`, `grantCurators`), presentation helpers, ZEN context-menu root and clean-up. |
 | Features | everything else | Depend on `main`, usually `common`, and on `core` only if they draw or stream. |
 
 ## Components

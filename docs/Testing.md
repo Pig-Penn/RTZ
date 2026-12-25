@@ -455,6 +455,37 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
 - [ ] A surrendered man in a squad switched to Defensive keeps his hands up (no
       TARGET back); stood down, he takes the squad's stance
 
+### Repo review fixes (2026-12-25)
+
+Checked statically only, apart from the officer area hand-over and the assembly token
+test, whose logic was also run in SQF-VM.
+
+- [ ] Remote control a man given custom skill, no damage and the Medic trait, then
+      release him: all three are still set on the rebuilt man. An untouched man can
+      still be hurt after a release, on the host and on a client curator
+- [ ] A mission-made custom trait (`setUnitTrait [name, true, true]`) survives the same
+      release, with no script error
+- [ ] Remote control an officer who holds an editing area, on foot, and release him:
+      the area is still there 15 s later, Remove Area works on him, and killing him
+      removes it. Repeat with a client curator
+- [ ] Restrict Servicing on, one editing zone: ZEN's Heal module on a man outside it is
+      refused with "Outside an editing zone", inside it heals. With no zones it heals
+- [ ] Slide a vehicle whose driver has `disableAI "PATH"`: PATH is still off after the
+      slide. An ordinary driver drives normally afterwards
+- [ ] Assemble a static, then Reset or re-task the gunner while the crew kneels: both
+      keep their bags and no static appears. Re-task him during the animation: he is
+      not pulled into the gun
+- [ ] Pick a squad by its group icon only: the stance keys, Inventory, Slide (crewed
+      vehicle), fly height (its pilot's aircraft), Hold Fire, Shift+T and Path all act
+      on it. Fly height with only a passenger squad's icon picked does nothing
+- [ ] A cruise missile that flies longer than 30 s keeps its marker until impact, and
+      the marker goes at impact
+- [ ] Tick and untick Selection Info mid-mission: the Behaviour entry appears and goes
+      on the next menu open
+- [ ] `RTZ_perf`: the unit and vehicle feeds now run at the 0.3 s they are set to, not
+      0.5 s. Compare `gather_unit` / `streamServer` with 24 infantry selected, and
+      raise Data Refresh Interval if it costs too much
+
 ### Reload and Squad Hide fixes (2026-12-25)
 
 Built and checked statically only.
