@@ -47,6 +47,25 @@ In-engine alternative, from the debug console of the test mission:
 rtz_path_fnc_advanceFlightPath call compile preprocessFileLineNumbers "rtz_path_geometry.sqf"
 ```
 
+### Path smoothing (SQF-VM, no game needed)
+
+Covers `addons/path/functions/fnc_smoothTail.sqf`: curves, corners, hairpins and
+climbs keep every point over open ground; dragging back takes the line up; a hook is
+cut with the facing span inside it, unless a wall crosses the shortcut. 12 cases.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/tests/test-path-smoothing.ps1 -SqfVm C:/path/to/sqfvm.exe
+```
+
+Test cases live in `.hemtt/missions/test.Altis/rtz_path_smoothing.sqf`. The runner
+reads the array layouts from `addons/path/script_component.hpp` and replaces the one
+raycast with a flag the tests set. SQF-VM has no `break` or `continue`. Last validated
+with SQF-VM built from source at `e116c84`. In engine (the wall case is skipped):
+
+```sqf
+rtz_path_fnc_smoothTail call compile preprocessFileLineNumbers "rtz_path_smoothing.sqf"
+```
+
 ### Cover slot pairing (SQF-VM, no game needed)
 
 Covers `addons/cover/functions/fnc_assignSlots.sqf`: left-to-right pairing, an
@@ -225,6 +244,10 @@ a second curator wherever ownership matters.
 
 - [ ] Alt fine altitude drag changes altitude; Shift coarse drag still works; a frame hitch does not wedge the drag
 - [ ] Crew swap mid-drag keeps the trace, grab and hover alive
+- [ ] Curves drawn over open ground stay curves, on foot, by vehicle, by boat and by
+      air (they used to snap to a straight line); a long one still draws smoothly
+- [ ] Dragging back along the line just drawn takes it up again. Formation followers
+      shorten with it, and none keeps a piece of the line that was taken up
 - [ ] Formation followers keep their rank when one is taken over by hand
 - [ ] Road snapping follows a curve along the road, not a row of segment origins
 
@@ -431,6 +454,20 @@ Checked statically only (`hemtt check` passes); engine behaviour is unverified.
       afterwards releases them from cover as usual
 - [ ] A surrendered man in a squad switched to Defensive keeps his hands up (no
       TARGET back); stood down, he takes the squad's stance
+
+### Reload and Squad Hide fixes (2026-12-25)
+
+Built and checked statically only.
+
+- [ ] Reload: a tank that popped smoke once, with no fuller spare on that turret, no
+      longer offers Reload. An HMG vehicle with a half-used belt and a full spare
+      does; after the reload the offer goes. Check a vehicle another curator owns
+      too: `weaponState` is read there from a machine where it is not local
+- [ ] Squad Hide on a squad with a player in it: the AI hide, the player does not, and
+      the squad comes back complete. A squad of players only, or a vehicle a player
+      is in, is not offered the action
+- [ ] Squad Hide a squad, then have a player take over one of the hidden men: he can
+      be brought back with the same action
 
 ### Review fixes (2026-12-14)
 
