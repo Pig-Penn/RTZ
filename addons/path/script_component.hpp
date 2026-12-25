@@ -155,9 +155,9 @@
 // 70. Everything downstream (the draw, the commit payload, the follow engine)
 // is sized by that number.
 //
-// SMOOTH_STEPS is how far back FUNC(smoothTail) may look for a shortcut, and is
-// therefore also the per-point raycast budget for smoothing. Faster-moving kinds
-// get more, because their traced corners are wider.
+// SMOOTH_STEPS is how far back FUNC(smoothTail) looks for a point the trace has
+// come back to, and is therefore also the most raycasts one append can spend on
+// it. Faster-moving kinds get more, because their traced corners are wider.
 // COMMIT_SPACING is the OTHER sampling rate. A path is drawn dense and
 // executed sparse: the fine points exist so the line on screen is the line that
 // was traced, but the executor hands each leg to the AI's own navigation, which

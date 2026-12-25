@@ -93,15 +93,14 @@ transferred weapon or gunner; tag master settings work mid-mission.
   stayed with it. Nothing visible seen to follow (MOVE and ANIM stay off).
 - **Officer area just after a curator is assigned**: an area planted in the ~10 s
   before `monitorAreas` notices the new module is wiped by its orphan "clear".
-- **Reload offered with nothing to reload** (`control/fnc_needsReload`): any turret
-  magazine below capacity counts, even with no spare, so a tank that popped smoke
-  once may keep offering a Reload that does nothing.
 - **Magazine names matched case-sensitively** (`in` against `compatibleMagazines`
   in `loot/fnc_lootPlan`, `fnc_weaponScore`, `control/fnc_needsReload`): a mod whose
   config casing differs would silently fail to match (Gotchas §3).
 - **Delete on seated crew** (`delete/fnc_deleteApply`): `deleteVehicle` on crewmen
   still in their seats, where CBA and ZEN use `deleteVehicleCrew`.
-- **Squad Hide does not skip players**, where every other Control action does.
+
+Fixed 2026-12-25, statically checked only (see Testing.md): Reload offered with no
+spare magazine to load; Squad Hide hiding players.
 
 ### Found in the 2026-12-14 review, not fixed
 
@@ -131,7 +130,6 @@ Small, worth doing when nearby:
 Engine questions: does FiredMan fire on the host for client-owned AI (if so the
 blink forwarding is redundant)? Does `gunner` return a seated corpse? Does
 `calculatePath` return ASL? Does Discipline's sweep tug a remote-controlled man?
-And `path/fnc_smoothTail` may collapse paths over open ground to a straight line.
 
 ### Discipline gaps (`discipline`, v1)
 

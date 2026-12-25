@@ -94,9 +94,17 @@ private _rank = 0;
 
     // How much of the leader's path this follower has earned so far
     private _take = _total - (_rank * _gap);
-    if (_take <= 0) then {continue};
-
     private _have = count _points;
+
+    // The leader's path got shorter: its trace doubled back (FUNC(smoothTail)) or
+    // was cut (FUNC(cutPath)). What this follower holds past its share is a
+    // line the leader no longer has, so it goes too. The gap is at least one
+    // point, so what is left is always a prefix of the leader's current path.
+    if (_have > (_take max 0)) then {
+        [_path select PATH_UNIT, _take max 0] call FUNC(cutPath);
+        continue;
+    };
+
     if (_have >= _take) then {continue};
 
     if (_leadKind == KIND_AIR) then {
