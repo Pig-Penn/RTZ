@@ -89,8 +89,11 @@
 // again, on a fresh arbitrary heading, until the timeout.
 #define INGRESS_LOOKAHEAD  800   // m the carrot leads the aircraft's own projection onto
                                  // the axis. Bigger is a lazier, wider intercept.
-#define INGRESS_MIN_FINAL  600   // m behind the run-in start inside which there is no
-                                 // approach left to fly and the aircraft must rejoin
+#define INGRESS_REJOIN_OUT 3000  // m behind the run-in start a rejoining aircraft flies out
+                                 // to before it turns back in. Once begun a rejoin runs to
+                                 // here: decided afresh each tick from the distance alone,
+                                 // it turned every aircraft away 600 m short of the start,
+                                 // the well-aligned ones included.
 #define INGRESS_REJOIN       2   // multiples of RUN_IN_DISTANCE back along the axis for
                                  // the rejoin point
 #define INGRESS_REJOIN_SIDE 1200 // m of lateral offset on the rejoin, placed on the side
@@ -126,14 +129,14 @@
 // ── Deadlines ────────────────────────────────────────────────────────────────
 // Every phase is bounded and the whole strike is bounded. A wedged strike must not
 // be able to hold the per-frame handler for the rest of a multi-hour operation.
-// All four scale with the longer, slower run-in above, and INGRESS_TIMEOUT also has to
-// cover a rejoin: an aircraft that arrives level with the run-in start flies a racetrack
-// back out to INGRESS_REJOIN before it can try again, and cutting it off mid-racetrack
-// would be the same wasted approach the rejoin exists to avoid.
-#define INGRESS_TIMEOUT    150
+// INGRESS_TIMEOUT is on top of the straight flight to the run-in start, which
+// FUNC(executeStrike) adds from the aircraft's own distance and speed. It covers the
+// turns and one rejoin, a racetrack out to INGRESS_REJOIN_OUT and back: about 180 s for
+// an aircraft at CRUISE_MIN.
+#define INGRESS_TIMEOUT    240
 #define RUN_TIMEOUT         60   // the rail is 3162 m; at CRUISE_MIN that is 45 s
 #define EGRESS_TIMEOUT      20   // EGRESS_DRIVE comes out of this, then EGRESS_CLEAR
-#define STRIKE_TIMEOUT     240
+#define STRIKE_TIMEOUT      90   // on top of the ingress deadline: the run and the egress
 #define CHECK_INTERVAL    0.25   // s — throttle for the abort conditions
 
 // ── Pull-off ─────────────────────────────────────────────────────────────────
@@ -218,3 +221,5 @@
                              // the rest of the phase and fighting the pilot it just went to
 #define STRIKE_EGRESS    22  // pull-off destination, ASL. Resolved ONCE at rail end rather
                              // than per tick, because it costs a getTerrainHeightASL.
+#define STRIKE_REJOIN    23  // passed the run-in start without being let onto the rail, and
+                             // flying back out behind it

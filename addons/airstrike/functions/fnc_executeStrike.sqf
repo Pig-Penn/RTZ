@@ -88,13 +88,14 @@ private _cruise = ((((getNumber (configOf _vehicle >> "maxSpeed") * CRUISE_COEF)
 (_vehicle call BIS_fnc_getPitchBank) params ["_pitch", "_bank"];
 
 private _now = CBA_missionTime;
+private _ingressBy = _now + INGRESS_TIMEOUT + (_vehicle distance2D _start) / _cruise;
 
 GVAR(active) pushBack [
     _vehicle, _driver, _aim, _bearing, _weaponData,
     PHASE_INGRESS, _start, _restore, [], objNull,
-    0, 0, _now + INGRESS_TIMEOUT, _now + STRIKE_TIMEOUT, 0,
+    0, 0, _ingressBy, _ingressBy + STRIKE_TIMEOUT, 0,
     _cruise, 0, 0, false,
-    _pitch, _bank, 0, []
+    _pitch, _bank, 0, [], false
 ];
 
 // Created by the first strike, destroyed by the last. Between strikes the handler
