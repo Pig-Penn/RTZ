@@ -95,9 +95,18 @@ for "_i" from (count GVAR(active)) - 1 to 0 step -1 do {
                 private _along = _fromStart vectorDotProduct _axis;
                 private _lateral = _fromStart vectorDotProduct _right;
 
-                private _carrot = if (_along > -(INGRESS_MIN_FINAL)) then {
-                    // Level with the run-in start or already past it: there is no
-                    // approach left, so rejoin well behind it. Offset to the side the
+                // Latched. An aircraft past the start and not let onto the rail below
+                // flies back out far enough to line up again; one still short of the
+                // start is on its approach, however close it is.
+                private _rejoining = if (_record select STRIKE_REJOIN) then {
+                    _along > -(INGRESS_REJOIN_OUT)
+                } else {
+                    _along >= 0
+                };
+                _record set [STRIKE_REJOIN, _rejoining];
+
+                private _carrot = if (_rejoining) then {
+                    // Rejoin well behind the start. Offset to the side the
                     // aircraft is ALREADY on, so it flies a racetrack rather than
                     // reversing head-on through the axis and having to re-cross it.
                     private _side = [-1, 1] select (_lateral >= 0);
@@ -141,8 +150,8 @@ for "_i" from (count GVAR(active)) - 1 to 0 step -1 do {
                 // is the meaningful test and the radial one would be satisfied off to one
                 // side. The other two still both apply, never either — near the line is
                 // not the same as pointed along it, and a rail entered off-axis flies a
-                // run the curator did not draw. Failing them is self-correcting: _along
-                // keeps growing, the rejoin branch above takes over, and the aircraft
+                // run the curator did not draw. Failing them is self-correcting: the
+                // rejoin above takes over on the next tick, and the aircraft
                 // comes round properly instead of trying again from wherever it drifted.
                 if (_along >= 0
                     && {abs _lateral < RUN_IN_CAPTURE}
