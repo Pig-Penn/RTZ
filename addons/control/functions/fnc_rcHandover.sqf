@@ -38,19 +38,20 @@
  * 0: Replacement unit <OBJECT>
  * 1: Original unit <OBJECT>
  * 2: Whether the original was hidden <BOOL>
+ * 3: The original's netId, valid even if it is already gone <STRING>
  *
  * Return Value:
  * None
  *
  * Example:
- * [_new, _unit, _hidden] call rtz_control_fnc_rcHandover
+ * [_new, _unit, _hidden, _oldId] call rtz_control_fnc_rcHandover
  *
  * Public: No
  */
 
 // Type-checked for the same reason FUNC(rcClaim)'s payload is: a client-fired server
 // event, and a malformed one must miss its guards rather than throw past them.
-params [["_new", objNull, [objNull]], ["_old", objNull, [objNull]], ["_hidden", false, [false]]];
+params [["_new", objNull, [objNull]], ["_old", objNull, [objNull]], ["_hidden", false, [false]], ["_oldId", "", [""]]];
 
 if (!isNull _new) then {
     _new hideObjectGlobal _hidden;
@@ -59,6 +60,13 @@ if (!isNull _new) then {
 // Runs even with the original already gone — grantCurators' documented fallback is
 // every live curator, so the replacement is never left orphaned and un-editable.
 [_new, _old] call EFUNC(common,grantCurators);
+
+// Global and before the delete, so a component that keys state by the unit's netId can
+// move it before its own dead-or-deleted check drops it. Ids, not objects: a client may
+// not have received the replacement yet.
+if (!isNull _new && {_oldId isNotEqualTo ""}) then {
+    [QGVAR(rcReplaced), [_oldId, netId _new]] call CBA_fnc_globalEvent;
+};
 
 if (!isNull _old) then {
     deleteVehicle _old;

@@ -85,3 +85,8 @@
 // switch them back on. Kept on one line: a line-continuation in a macro that is then
 // used inside `apply` is exactly the trailing-backslash trap in Gotchas.md §6.
 #define RC_AI_FEATURES ["AIMINGERROR","ANIM","AUTOCOMBAT","AUTOTARGET","CHECKVISIBLE","COVER","FSM","LIGHTS","MINEDETECTION","MOVE","NVG","PATH","RADIOPROTOCOL","SUPPRESSION","TARGET","TEAMSWITCH","WEAPONAIM"]
+
+// Sub-skills and engine-defined unit traits copied onto the replacement. Any trait not in
+// the second list is a mission's own and needs setUnitTrait's custom flag.
+#define RC_SUB_SKILLS ["aimingAccuracy","aimingShake","aimingSpeed","commanding","courage","general","reloadSpeed","spotDistance","spotTime"]
+#define RC_NATIVE_TRAITS ["medic","engineer","explosivespecialist","uavhacker","camouflagecoef","audiblecoef","loadcoef"]
