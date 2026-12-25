@@ -30,9 +30,10 @@
  * registries and are unreachable for a stronger reason still, since RC_RESET_ELIGIBLE
  * rejects anything inside a vehicle and both only ever hold crewed vehicles.
  *
- * So there is no migration contract and no notification event: this function deletes an
- * object nothing else in the mod is currently holding. Two exceptions are handled here
- * rather than by an event, because neither needs the original to still exist:
+ * So nothing else in the mod is holding the object this function deletes. rtz_officer
+ * holds its NETID, as the key of the editing area anchored to him; FUNC(rcHandover)
+ * raises QGVAR(rcReplaced) for that. Two exceptions are handled here rather than by an
+ * event, because neither needs the original to still exist:
  *  - rtz_cover's slot. Cover's hold is machine-local and does not follow the man into
  *    remote control, so all that is left of it is the public slot variable, which
  *    keeps the In Cover tag and makes rtz_discipline treat him as still in cover.
@@ -85,6 +86,10 @@ private _attached = attachedObjects _unit;
 private _synchronized = synchronizedObjects _unit;
 private _varName = vehicleVarName _unit;
 
+// Kept as an id because rtz_officer keys an officer's area by it, and the original may
+// be gone by the time FUNC(rcHandover) announces the swap.
+private _oldId = netId _unit;
+
 // Captured HERE rather than read inside the settle with the other carry-over state,
 // because it is the one field that leaves this machine: FUNC(rcHandover) applies it on
 // the server, and the original may already be gone by the time that hop is served.
@@ -94,6 +99,18 @@ private _hidden = isObjectHidden _unit;
 // global re-application would be asserting a state this machine never actually knew —
 // and the unit is local here, which is where its AI runs.
 private _featureState = RC_AI_FEATURES apply {_unit checkAIFeature _x};
+
+// Also read HERE, while the guard above still holds: isDamageAllowed answers false for
+// a unit that is not local, so a read after the settle could turn a man invincible.
+private _damageAllowed = isDamageAllowed _unit;
+private _skill = skill _unit;
+private _subSkills = RC_SUB_SKILLS apply {[_x, _unit skill _x]};
+
+// Values through getUnitTrait: getAllUnitTraits is documented reporting a custom trait
+// as a string, which setUnitTrait does not take.
+private _traits = ((getAllUnitTraits _unit) apply {[_x select 0, _unit getUnitTrait (_x select 0)]}) select {
+    (_x param [1, ""]) isEqualTypeAny [true, 0]
+};
 
 // Soft reads of rtz_cover's variables (no dependency; absent when it is not loaded).
 // See the header: the slot is what remains of a hold that did not survive remote
@@ -134,7 +151,8 @@ if (isNull _new) exitWith {
 
 [{
     params ["_unit", "_new", "_group", "_wasLeader", "_posATL", "_dir", "_loadout",
-        "_attached", "_synchronized", "_varName", "_featureState", "_variables", "_hidden", "_inCover"];
+        "_attached", "_synchronized", "_varName", "_featureState", "_variables", "_hidden", "_inCover",
+        "_oldId", "_damageAllowed", "_skill", "_subSkills", "_traits"];
 
     if (isNull _new) exitWith {};
 
@@ -178,6 +196,19 @@ if (isNull _new) exitWith {
         _new setDamage (damage _unit);
     };
 
+    // The settle has already let rtz_skill apply its per-class default to the replacement,
+    // so these land on top of it. Overall first: it sets every sub-skill at once.
+    _new setSkill _skill;
+    {_new setSkill _x} forEach _subSkills;
+
+    {
+        _x params ["_trait", "_value"];
+        // The third element marks a trait the engine does not define itself
+        _new setUnitTrait [_trait, _value, !((toLowerANSI _trait) in RC_NATIVE_TRAITS)];
+    } forEach _traits;
+
+    if (!_damageAllowed) then {_new allowDamage false};
+
     {
         if (_x) then {_new enableAI (RC_AI_FEATURES select _forEachIndex)}
         else {_new disableAI (RC_AI_FEATURES select _forEachIndex)};
@@ -200,7 +231,7 @@ if (isNull _new) exitWith {
     // that hopped to the server and a deleteVehicle on the next line, which lost that
     // race on the client-local path and quietly widened per-officer ownership to every
     // curator in the mission.
-    [QGVAR(rcHandover), [_new, _unit, _hidden]] call CBA_fnc_serverEvent;
+    [QGVAR(rcHandover), [_new, _unit, _hidden, _oldId]] call CBA_fnc_serverEvent;
 
     [{
         params ["_new", "_group", "_wasLeader", "_posATL", "_attached", "_varName"];
@@ -246,4 +277,5 @@ if (isNull _new) exitWith {
     }, [_new, _group, _wasLeader, _posATL, _attached, _varName], RC_REBUILD_SETTLE] call CBA_fnc_waitAndExecute;
 
 }, [_unit, _new, _group, _wasLeader, _posATL, _dir, _loadout, _attached, _synchronized,
-    _varName, _featureState, _variables, _hidden, _inCover], RC_REBUILD_SETTLE] call CBA_fnc_waitAndExecute;
+    _varName, _featureState, _variables, _hidden, _inCover,
+    _oldId, _damageAllowed, _skill, _subSkills, _traits], RC_REBUILD_SETTLE] call CBA_fnc_waitAndExecute;

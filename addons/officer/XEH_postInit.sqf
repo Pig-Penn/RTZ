@@ -96,6 +96,11 @@ if (isServer) then {
 // the event at each group and CBA routes it to the owner.
 [QGVAR(applyAuraEffects), LINKFUNC(applyAuraEffects)] call CBA_fnc_addEventHandler;
 
+// An officer released from remote control is a new unit: move his area to him. On every
+// machine, as both the server's registry and the planting client's map name him.
+// Subscribed by name only, like QEGVAR(control,resetDone) below.
+[QEGVAR(control,rcReplaced), LINKFUNC(moveArea)] call CBA_fnc_addEventHandler;
+
 // Per-client curator lifecycle + prune loop (guards hasInterface itself)
 call FUNC(monitorAreas);
 

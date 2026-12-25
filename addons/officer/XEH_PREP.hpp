@@ -9,6 +9,7 @@ PREP(modifyAction);
 PREP(modifyAuraAction);
 PREP(monitorAreas);
 PREP(monitorAuras);
+PREP(moveArea);
 PREP(resetCooldown);
 PREP(setArea);
 PREP(toggleArea);
