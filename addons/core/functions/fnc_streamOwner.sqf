@@ -93,9 +93,10 @@ GVAR(ownerSent) = createHashMap;
         _reg params ["_gather", "_source", "_intervalVar", "_defaultInterval", "_holder"];
         if !(_holder isEqualType {}) then { continue };
 
-        if (_now < (_nextRuns getOrDefault [_stream, -1])) then { continue };
-        private _interval = missionNamespace getVariable [_intervalVar, _defaultInterval];
-        _nextRuns set [_stream, _now + (_interval max STREAM_TICK)];
+        private _dueAt = _nextRuns getOrDefault [_stream, -1];
+        if (_now < _dueAt) then { continue };
+        private _interval = (missionNamespace getVariable [_intervalVar, _defaultInterval]) max STREAM_TICK;
+        _nextRuns set [_stream, STREAM_NEXT_RUN(_dueAt,_now,_interval)];
 
         if (_perf) then { _t0 = diag_tickTime };
 

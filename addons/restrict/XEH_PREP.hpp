@@ -11,9 +11,12 @@ PREP(initGate);
 PREP(gateDisplay);
 PREP(onConfirm);
 
-// Arsenal restriction. Its own setting, its own predicate — every arsenal
-// surface acts on one entity rather than on a selection scope.
+// Single-entity predicate: the arsenal surfaces and ZEN's Heal module act on one
+// entity rather than on a selection scope.
 PREP(canEditEntity);
+
+// ZEN's Heal module, which heals without opening an attribute window.
+PREP(moduleHeal);
 
 // One gate per curator entry point into the arsenal: the context menu's
 // Loadout condition and statement, and ZEN's Zeus module. The Object display's

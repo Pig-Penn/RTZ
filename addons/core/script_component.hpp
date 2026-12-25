@@ -31,6 +31,12 @@
 // without either paying the other's rate.
 #define STREAM_TICK 0.25
 
+// When a stream that was due at `due` and is running at `now` runs next. Counted from the
+// time it was DUE, not from now: counted from now, a 0.3 s feed on a 0.25 s tick lands
+// just short of every second tick and really runs at 0.5 s. A stream more than one
+// interval late starts afresh rather than running every tick to catch up.
+#define STREAM_NEXT_RUN(due,now,interval) (if (now - due < interval) then {due + interval} else {now + interval})
+
 // Client selection poll (s). ONE poll owns the curator's selection for every
 // display and every stream subscription — the overlays used to re-resolve
 // `curatorSelected` inside their Draw3D handler, i.e. sixty times a second, to

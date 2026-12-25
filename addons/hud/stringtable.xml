@@ -107,13 +107,13 @@
             <English>Dog Tags</English>
         </Key>
         <Key ID="STR_RTZ_HUD_EnableUnitTags_Description">
-            <English>Show a small floating status tag above each selected infantry unit in Zeus. Requires Selection Info enabled. Toggle in-mission via the RTZ context menu.</English>
+            <English>Show a small floating status tag above each selected infantry unit in Zeus. Toggle in-mission via the RTZ context menu.</English>
         </Key>
         <Key ID="STR_RTZ_HUD_EnableVehicleTags">
             <English>Vehicle Tags</English>
         </Key>
         <Key ID="STR_RTZ_HUD_EnableVehicleTags_Description">
-            <English>Show a small floating status tag above each selected vehicle in Zeus. Requires Selection Info enabled. Toggle in-mission via the RTZ context menu.</English>
+            <English>Show a small floating status tag above each selected vehicle in Zeus. Toggle in-mission via the RTZ context menu.</English>
         </Key>
         <Key ID="STR_RTZ_HUD_FlagBusy">
             <English>Busy</English>
