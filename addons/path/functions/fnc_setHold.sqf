@@ -38,4 +38,8 @@ if (_hold) exitWith {
     doStop _unit;
 };
 
+// The session closed by ordering this unit onto a path, which arrives before this release
+// does. Following his leader now would undo the stop the path began with.
+if (GVAR(active) findIf {(_x select FOLLOW_UNIT) isEqualTo _unit} != -1) exitWith {};
+
 _unit doFollow (leader _unit);

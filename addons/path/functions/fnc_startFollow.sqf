@@ -103,12 +103,22 @@ private _active = GVAR(active);
 private _existing = _active findIf {(_x select FOLLOW_UNIT) isEqualTo _unit};
 private _retask = _existing != -1;
 
+// He may also be on an errand, a sprint to cover above all: that holds the same MOVE and
+// ANIM a scripted walk is about to take, so it gets the same settle.
+private _oldToken = [_unit] call EFUNC(common,errandToken);
+private _settle = _retask || {_oldToken > 0 && {(_unit getVariable [QEGVAR(common,errandEnded), -1]) != _oldToken}};
+
 if (_retask) then {
     // Release every executor resource, including an AI flight's speed cap.
     // Replacement is not arrival and must not run the old path's landing logic.
     [_active select _existing, false, true] call FUNC(endFollow);
     _active deleteAt _existing;
 };
+
+// End that errand, then claim the token for this path.
+[_unit] call EFUNC(common,endErrand);
+private _token = ([_unit] call EFUNC(common,errandToken)) + 1;
+_unit setVariable [QEGVAR(common,approachOrder), _token, true];
 
 doStop _unit;
 
@@ -243,7 +253,7 @@ _active pushBack [
     0,
     _kind,
     _patrol,
-    _now + (GETGVAR(timeout,20) * 60),
+    FOLLOW_DEADLINE(_now),
     _now,
     0,
     _drive,
@@ -257,7 +267,7 @@ _active pushBack [
     // afterwards rather than cleared — FOLLOW_LAUNCHED is what says the order has
     // gone out, and a scripted flight still wants this as the clock its liftoff
     // grace is measured from.
-    _now + ([0, RETASK_SETTLE] select _retask),
+    _now + ([0, RETASK_SETTLE] select _settle),
     -1,       // FOLLOW_SPAN — before the first facing span
     _scripted,
     objNull,  // FOLLOW_TARGET — not engaging
@@ -267,7 +277,9 @@ _active pushBack [
     _flight,
     getPosASL _hull,
     false,    // FOLLOW_LAUNCHED — nothing has been ordered yet
-    []        // FOLLOW_AI_RESTORE — captured when entering puppet movement
+    [],       // FOLLOW_AI_RESTORE — captured when entering puppet movement
+    _token,
+    [group _unit, WAYPOINT_MARK(group _unit)]
 ];
 
 // Created by the first path, destroyed by the last (FUNC(followTick)) — the

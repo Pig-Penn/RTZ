@@ -98,7 +98,10 @@ if (_advance select 2) exitWith {
 };
 
 if (_index >= _count) then {
-    if (_patrol) then {_index = 0} else {
+    if (_patrol) then {
+        _index = 0;
+        _record set [FOLLOW_END_TIME, FOLLOW_DEADLINE(_now)];
+    } else {
         _record set [FOLLOW_INDEX, _count - 1];
         _record set [FOLLOW_LAST_POS, _current];
     };

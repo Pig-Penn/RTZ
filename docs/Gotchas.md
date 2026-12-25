@@ -353,6 +353,8 @@ See [path/fnc_followTick.sqf:78](../addons/path/functions/fnc_followTick.sqf#L78
 
 [common/fnc_approach.sqf](../addons/common/functions/fnc_approach.sqf) stamps a fresh `approachOrder` token per call; the previous order resolves **silently** (neither `onArrive` nor `onFail`, no toast, no log). Right for redirecting an engineer, a trap for lists of jobs. `rtz_dig`'s `startDig` dispatched a digger's whole run of cells in one frame, so every cell but the last was superseded: a ten-cell trench with two engineers dug two cells, `TRENCH_PENDING` never hit zero, and it looked like a pathing problem. Dispatch one errand per unit and send the next when it reports back; `rtz_mine`/`loot`/`assemble`/`repair` do, and `rtz_dig` now chains via [dig/fnc_dispatchCell.sqf](../addons/dig/functions/fnc_dispatchCell.sqf).
 
+A drawn path claims the token too. Anything that moves a man by hand with `MOVE`/`ANIM` off must also let go on the local event `rtz_common_errandTakeover`, not on its next tick: two such systems each save the flags, and one that saves them while the other has them off "restores" them off for good.
+
 ### `remoteExec`'d code does not capture local variables
 
 Code runs in a fresh scope on the target; pass everything in the argument array. Targets: `0` everyone, `2` server, negative ID = everyone **except** it. `remoteExec` is scheduled, `remoteExecCall` unscheduled (the wrong one puts a `sleep` in an unscheduled scope, §1). JIP only happens if you pass a JIP parameter.

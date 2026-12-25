@@ -28,3 +28,15 @@
 // each machine test locality and discard, so a thirty-unit plan costs every
 // client in the session thirty payloads to throw away.
 [QGVAR(follow), LINKFUNC(startFollow)] call CBA_fnc_addEventHandler;
+
+// Another order has taken the unit: an errand, a Reset, a Discipline stance, a surrender.
+// Released before that order is given, so MOVE and ANIM are back as they were by the time
+// it reads or writes them.
+[QEGVAR(common,errandTakeover), {
+    params ["_unit"];
+
+    private _index = GVAR(active) findIf {(_x select FOLLOW_UNIT) isEqualTo _unit};
+    if (_index == -1) exitWith {};
+
+    [GVAR(active) deleteAt _index] call FUNC(endFollow);
+}] call CBA_fnc_addEventHandler;

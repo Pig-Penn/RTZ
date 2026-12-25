@@ -22,6 +22,16 @@
 
 params ["_record", ["_completed", false], ["_retask", false]];
 _record params ["_unit", "_hull", "_points", "", "_kind", "_patrol"];
+
+// The path was an errand and it is over: rtz_discipline takes a man's stance up again on
+// this stamp. Only while the token is still this path's, so a newer errand is not marked
+// ended by the order it replaced.
+if (!_retask && {!isNull _unit}
+    && {([_unit] call EFUNC(common,errandToken)) == (_record select FOLLOW_TOKEN)}
+) then {
+    _unit setVariable [QEGVAR(common,errandEnded), _record select FOLLOW_TOKEN, true];
+};
+
 private _hadTarget = !isNull (_record select FOLLOW_TARGET);
 
 // Event handlers belong to this machine even after the unit has moved away.

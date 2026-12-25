@@ -12,6 +12,9 @@
  * does, so rtz_discipline's sweep sees an errand that is over rather than one that
  * still owns him.
  *
+ * Also raises the local event QGVAR(errandTakeover) [unit], as FUNC(approach) does: the
+ * components that move a man by hand let go of him on it at once.
+ *
  * Unlike FUNC(clearErrand) it does NOT doFollow: the caller is about to give its own
  * order (a Reset's taskReset, a stance's doStop), and a formation move here would
  * only fight it. Without that, an errand interrupted this way used to run on: the
@@ -42,6 +45,10 @@ if (_units isEqualType objNull) then {_units = [_units]};
     private _token = ([_x] call FUNC(errandToken)) + 1;
     _x setVariable [QGVAR(approachOrder), _token, true];
     _x setVariable [QGVAR(errandEnded), _token, true];
+
+    // At once, on the machine that moves him: a puppet (rtz_cover's sprint, an rtz_path
+    // walk) has to give MOVE and ANIM back before the caller's own order touches them.
+    if (local _x) then {[QGVAR(errandTakeover), [_x]] call CBA_fnc_localEvent};
 
     _x setVariable ["lambs_danger_forceMove", nil];
     // setUnitPosWeak is argument-local; the token writes above are public and need no owner.

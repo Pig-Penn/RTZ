@@ -359,7 +359,8 @@
 #define FOLLOW_FLIGHT   23
 // Hull position at the previous movement step, for the passed-the-waypoint test
 // a fast aircraft needs — at 90 m/s a leg can be entered and left inside one
-// tick and a pure distance test never sees it.
+// tick and a pure distance test never sees it. A land vehicle has no such step and
+// keeps where it last set off from here (see DRIVE_RETRY_DIST).
 #define FOLLOW_LAST_POS 24
 // The first order has gone out (FUNC(launchFollow)). A flag of its own rather
 // than a zeroed FOLLOW_START_AT, because that field is still wanted afterwards:
@@ -367,6 +368,23 @@
 #define FOLLOW_LAUNCHED 25
 // [MOVE, ANIM] captured on each puppet entry; [] while no puppet is active.
 #define FOLLOW_AI_RESTORE 26
+// The unit's errand token as this path claimed it (EFUNC(common,errandToken)). A path is
+// an errand like any other: taking the token ends whatever errand the unit was on, and a
+// newer one ends the path.
+#define FOLLOW_TOKEN 27
+// [group, its waypoints] as the path began. A Zeus move for the squad is a newer order too,
+// and changes the list; completing a waypoint does not.
+#define FOLLOW_WAYPOINTS 28
+
+// A waypoint attached to a vehicle is marked by the vehicle: its position moves by itself.
+#define WAYPOINT_MARK(grp) ((waypoints (grp)) apply {\
+    private _target = waypointAttachedVehicle _x;\
+    [_target, waypointPosition _x] select (isNull _target)\
+})
+
+// When a path is abandoned. A patrol has it renewed on every lap, since going round until
+// told otherwise is what a patrol is for.
+#define FOLLOW_DEADLINE(now) (now + (GETGVAR(timeout,20) * 60))
 
 // How often the shared handler wakes (seconds), and how often each record's
 // slower condition checks — mobility, timeout, stuck, AI arrival — run once
@@ -435,10 +453,16 @@
 // set off — worse than the stall. Wargame's fail-safe is bounded the same way,
 // at the same 5 m, for the same reason.
 //
-// Seconds stationary before the path is re-asserted, and how far from the first
-// leg it may have got and still be a candidate (meters).
+// Seconds stationary before the path is re-asserted, and how far from where it set
+// off (FOLLOW_LAST_POS) it may have got and still be a candidate (meters). Not from the
+// first leg, which is drawn further ahead than this to begin with.
 #define DRIVE_RETRY_TIME 10
 #define DRIVE_RETRY_DIST 5
+
+// How many legs ahead of its current one a driven vehicle may be credited with. The engine
+// does the driving, so a corner cut wider than ARRIVAL_LAND must not stop the count. Kept
+// short so that a path coming back past itself is not taken for one nearly finished.
+#define DRIVE_LOOKAHEAD 3
 
 // Legs a unit may be credited with in one tick. A tight corner drawn at 3 m
 // spacing puts several points inside the arrival radius at once, and walking
