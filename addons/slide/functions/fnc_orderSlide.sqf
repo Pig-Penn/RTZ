@@ -41,7 +41,7 @@
 // Zeus open, and not typing in ZEN's search box
 CHECK_CURATOR_INPUT;
 
-private _vehicles = ([SELECTED_OBJECTS] call EFUNC(common,collectVehicles)) select {
+private _vehicles = ([call EFUNC(common,selectedEntities)] call EFUNC(common,collectVehicles)) select {
     [_x] call FUNC(canSlide)
 };
 if (_vehicles isEqualTo []) exitWith {false};

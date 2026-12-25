@@ -132,6 +132,8 @@ if (_start) then {
     // must also be released: doStop leaves it engaged since the AI has no active
     // move order, which otherwise locks the wheel-rotation animation while
     // setVelocity physically slides the vehicle along.
+    private _driverAI = ["MOVE", "PATH"] apply {_driver checkAIFeature _x};
+
     doStop _driver;
     _driver disableAI "MOVE";
     _driver disableAI "PATH";
@@ -139,7 +141,8 @@ if (_start) then {
 
     GVAR(active) pushBack [
         _vehicle, _driver, _axis, _destination, _speed,
-        _endTime, CBA_missionTime, CBA_missionTime + CHECK_INTERVAL, call _fnc_seedPush
+        _endTime, CBA_missionTime, CBA_missionTime + CHECK_INTERVAL, call _fnc_seedPush,
+        _driverAI
     ];
 
     if (GVAR(pfh) == -1) then {

@@ -61,16 +61,9 @@ if (_tokens isEqualTo []) then {
     ];
 };
 
-private _fnc_tokensCurrent = {
-    _this findIf {
-        _x params ["_unit", "_token"];
-        !isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) != _token}
-    } == -1
-};
-
 // The walk may have completed because only the lead is watched while the assistant
 // was re-tasked independently.  In that case this old order owns nothing any more.
-if !(_tokens call _fnc_tokensCurrent) exitWith {
+if !([_tokens] call FUNC(tokensCurrent)) exitWith {
     private _release = _tokens select {
         _x params ["_unit", "_token"];
         !isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) == _token}
@@ -131,10 +124,7 @@ private _fnc_directBuild = {
     // Never remove its handler or clear its claim from the old callback.
     if ((_ctx param [5, []]) isNotEqualTo _tokens) exitWith {};
 
-    if (_tokens findIf {
-        _x params ["_unit", "_token"];
-        !isNull _unit && _token >= 0 && {([_unit] call EFUNC(common,errandToken)) != _token}
-    } != -1) exitWith {
+    if !([_tokens] call FUNC(tokensCurrent)) exitWith {
         private _eh = _ctx param [4, -1];
         if (_eh >= 0) then {_gunner removeEventHandler ["WeaponAssembled", _eh]};
         private _release = _tokens select {
@@ -231,8 +221,9 @@ private _fnc_issueAssemble = {
     params ["_gunner", "_staticClass", "_assistant", "_direction", "_bags", "_tokens", "_fnc_directBuild"];
 
     // Gunner lost inside the settle window - resolve the errand now rather than idle
-    // out the whole build window first. _fnc_directBuild aborts on a dead gunner
-    if (isNull _gunner || {!alive _gunner}) exitWith {
+    // out the whole build window first. _fnc_directBuild aborts on a dead gunner, and
+    // drops the errand, bags untouched, if either man was given another order meanwhile
+    if (isNull _gunner || {!alive _gunner} || {!([_tokens] call FUNC(tokensCurrent))}) exitWith {
         [_gunner, _staticClass, _assistant, _direction, _bags, _tokens] call _fnc_directBuild;
     };
 

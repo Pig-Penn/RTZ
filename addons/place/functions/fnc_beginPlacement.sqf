@@ -43,22 +43,7 @@ if (!hasInterface || {isNull _display}) exitWith {false};
 if (GETEGVAR(common,previewActive,false) || {call EFUNC(common,pickerActive)}) exitWith {false};
 
 // ── Who is taking part ───────────────────────────────────────────────────────
-// A Zeus selection arrives as two DISJOINT lists: a group picked by its group
-// icon lands in SELECTED_GROUPS with none of its units in SELECTED_OBJECTS. The
-// teleport this mode replaces read only the first list and so silently did
-// nothing for a group picked that way. Merge, exactly as EFUNC(orders,
-// toggleCombatMode) does.
-private _objects = SELECTED_OBJECTS;
-private _selGrps = SELECTED_GROUPS;
-if (_selGrps isNotEqualTo []) then {
-    _objects = +_objects;   // never mutate what a command returned
-    {
-        private _grp = _x;  // ALIAS: the inner loop rebinds _x
-        if (_grp isEqualType grpNull) then {
-            {_objects pushBackUnique _x} forEach units _grp;
-        };
-    } forEach _selGrps;
-};
+private _objects = call EFUNC(common,selectedEntities);
 
 // Men on foot and whole vehicles. objectParent is objNull for both; a crewed-in
 // man fails the test and is skipped, so a curator moves a vehicle by selecting

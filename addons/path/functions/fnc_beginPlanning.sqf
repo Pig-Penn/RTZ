@@ -38,7 +38,7 @@ if (isNull _display) exitWith {false};
 // mode's flag in turn through the same predicate. The press passes through.
 if (call EFUNC(common,pickerActive)) exitWith {false};
 
-private _selection = SELECTED_OBJECTS;
+private _selection = call EFUNC(common,selectedEntities);
 private _hulls = [];
 
 // Men on foot contribute themselves. Crew of a selected vehicle also arrive

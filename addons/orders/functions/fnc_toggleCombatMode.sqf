@@ -52,29 +52,7 @@
 // Zeus open, and not typing in ZEN's search box
 CHECK_CURATOR_INPUT;
 
-// A Zeus selection arrives as two DISJOINT lists: entities picked individually
-// land in SELECTED_OBJECTS, while a group picked by its group icon lands in
-// SELECTED_GROUPS with NONE of its units in the first list (same expansion, and
-// the same reasoning, as rtz_core's selectionPoll). A picked VEHICLE is in the
-// first list as the hull — its crew is not there at all.
-//
-// This used to read SELECTED_OBJECTS alone and keep only men, so a selected
-// vehicle contributed nothing and the curator was forced to select its crew by
-// hand, and a group-icon pick did nothing at all.
-private _objects = SELECTED_OBJECTS;
-private _selGrps = SELECTED_GROUPS;
-if (_selGrps isNotEqualTo []) then {
-    // Copied before appending: never mutate the array a command handed back. Skipped
-    // entirely in the ordinary case where no group icon is part of the selection.
-    _objects = +_objects;
-    {
-        // ALIAS: the inner loop rebinds _x to a unit (docs/Gotchas.md §2).
-        private _grp = _x;
-        if (_grp isEqualType grpNull) then {
-            { _objects pushBackUnique _x } forEach units _grp;
-        };
-    } forEach _selGrps;
-};
+private _objects = call EFUNC(common,selectedEntities);
 
 // EFUNC(common,collectUnits) is the shared normalizer: a selected man contributes
 // himself, a selected vehicle its crew, and non-object / non-man entries are

@@ -117,6 +117,8 @@
 // under it, and so everything downstream of the order is direction-agnostic.
 // SPEED carries which of the two the order was, in m/s, for the same reason: it
 // is the only thing the engine needs to know about the direction it is going.
+// DRIVER_AI is [MOVE, PATH] as they stood on that driver before the maneuver, so
+// teardown hands back what it took and not more: a mission may hold a driver still.
 // PUSH_SPEED is the distinction SPEED is not: SPEED is the speed ORDERED and
 // never changes for the life of an order, PUSH_SPEED is the speed being commanded
 // THIS frame, ramped toward SPEED on the way out and down toward zero on the way
@@ -130,3 +132,4 @@
 #define MANEUVER_MOVED_AT 6
 #define MANEUVER_CHECK_AT 7
 #define MANEUVER_PUSH_SPEED 8
+#define MANEUVER_DRIVER_AI 9
