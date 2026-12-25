@@ -71,6 +71,10 @@ _lead setVariable [QGVAR(approachOrder), _order, true];
     _x params ["_unit", "_unitPos"];
 
     if (!isNull _unit && {alive _unit}) then {
+        // Before the walk is ordered: whatever still moves him by hand lets go now, not
+        // on its next tick. See FUNC(endErrand).
+        if (local _unit) then {[QGVAR(errandTakeover), [_unit]] call CBA_fnc_localEvent};
+
         if (_forceMove) then {
             _unit setVariable ["lambs_danger_forceMove", true];
             _unit setUnitPosWeak "UP";

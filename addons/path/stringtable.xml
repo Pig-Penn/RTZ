@@ -92,7 +92,7 @@
             <English>Path Timeout</English>
         </Key>
         <Key ID="STR_RTZ_Path_Timeout_Description">
-            <English>Time in minutes a unit may spend following a planned path before the path is abandoned. A backstop, not the usual way a path ends — it exists so a unit whose destination became unreachable is not still walking towards it hours later.</English>
+            <English>Time in minutes a unit may spend following a planned path before the path is abandoned. A backstop, not the usual way a path ends — it exists so a unit whose destination became unreachable is not still walking towards it hours later. A patrol gets this long for each lap, and goes on until it is given another order.</English>
         </Key>
         <Key ID="STR_RTZ_Path_TogglePlanning">
             <English>Toggle Path Planning</English>

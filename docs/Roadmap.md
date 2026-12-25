@@ -120,8 +120,7 @@ Small, worth doing when nearby:
 - `core/fnc_selectionPoll` keeps dead hulls in the slice; the `registerStream`
   header shows the gatherer argument nested where it is flat;
   `ZEUS_ICON_SIZE` is 1 but its comment says 0.65.
-- Path: the drive retry measures from `points[0]` (always ≥ 8 m from the start),
-  the planning hold is released after the commit, the map pick compares altitude.
+- Path: the map pick compares altitude.
 - Assemble: autonomous HMG/GMG route on `unitIsUAV` to disassemble and on
   `StaticWeapon` to assemble; the pack fallback has no `backpack == ""` guard.
 - Stale grenade-detection comment (Discipline also disables TARGET); battery's

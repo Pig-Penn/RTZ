@@ -99,7 +99,9 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
     // writes after player takeover, a seat change or a locality transfer.
     private _finished = !alive _unit || {!alive _hull}
         || {!local _unit} || {!local _hull} || {isPlayer _unit}
-        || {_kind != KIND_INFANTRY && {driver _hull isNotEqualTo _unit}};
+        || {_kind != KIND_INFANTRY && {driver _hull isNotEqualTo _unit}}
+        // Got into something: the walk is over, and none of its writes suit a seat
+        || {_kind == KIND_INFANTRY && {!isNull objectParent _unit}};
     private _completed = false;
 
     if (!_finished && {!_moves} && {!_due}) then {continue};
@@ -120,9 +122,26 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
         };
 
         _finished =
-            !canMove _hull
+            // Superseded from another machine. A newer order given on this one has
+            // already ended the path (QEGVAR(common,errandTakeover), XEH_postInit).
+            ([_unit] call EFUNC(common,errandToken)) != (_record select FOLLOW_TOKEN)
+            || !canMove _hull
             || _now > _endTime
             || {_now - _movedAt > STUCK_TIME};
+
+        // A Zeus move for his squad since the path began. Regrouped, he takes the new
+        // squad's waypoints as the ones to compare against.
+        if (!_finished) then {
+            private _group = group _unit;
+            private _mark = WAYPOINT_MARK(_group);
+            (_record select FOLLOW_WAYPOINTS) params ["_oldGroup", "_oldMark"];
+
+            if (_group isEqualTo _oldGroup) then {
+                _finished = _mark isNotEqualTo _oldMark;
+            } else {
+                _record set [FOLLOW_WAYPOINTS, [_group, _mark]];
+            };
+        };
     };
 
     if (!_finished && {!(_record select FOLLOW_LAUNCHED)}) then {
@@ -135,12 +154,30 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
     // not reach the loop around it (Gotchas §2), and this body needs to stay
     // safe to add one to.
     if (!_finished && _kind == KIND_LAND) then {
-        if ((_hull distance2D (ASLToAGL (_points select -1))) <= _arrival) then {
+        private _count = count _points;
+
+        // How far along the route it has got. Being near the last point does not answer
+        // that: a circuit ends where it starts and a hairpin passes its own end, so a
+        // patrol was re-ordered from the first leg twice a second and a hairpin was cut
+        // short. The last leg is only credited once every other one is behind.
+        for "_j" from _index to ((_index + DRIVE_LOOKAHEAD) min (_count - 2)) do {
+            if ((_hull distance2D (ASLToAGL (_points select _j))) <= _arrival) then {_index = _j + 1};
+        };
+
+        private _atEnd = (_hull distance2D (ASLToAGL (_points select -1))) <= _arrival;
+        private _stalled = _now - _movedAt > DRIVE_RETRY_TIME;
+
+        // The second half is for a leg that was never credited: the engine stops the
+        // vehicle at the end of its route whatever this count says.
+        if (_atEnd && {_index >= _count - 1 || {_stalled && {_index > _count / 2}}}) then {
             if (_patrol) then {
                 _hull setDriveOnPath (_record select FOLLOW_DRIVE);
+                _index = 0;
                 // A lap boundary is not a stall, however slow the vehicle was
                 // as it came round
                 _record set [FOLLOW_MOVED_AT, _now];
+                _record set [FOLLOW_LAST_POS, getPosASL _hull];
+                _record set [FOLLOW_END_TIME, FOLLOW_DEADLINE(_now)];
             } else {
                 _finished = true;
                 _completed = true;
@@ -148,7 +185,7 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
         } else {
             // Still on the way, and stationary long enough that the engine has
             // dropped the path rather than the vehicle merely being slow. Only
-            // re-asserted while it is still sitting on its first leg — see
+            // re-asserted while it is still sitting where it set off — see
             // DRIVE_RETRY_DIST for why re-issuing later would be worse than the
             // stall it is fixing.
             //
@@ -159,14 +196,16 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
             // retry would defeat the check that exists to end exactly this case.
             // Left alone, the stuck clock runs on underneath and allows about
             // five attempts before abandoning the path.
-            if (_now - _movedAt > DRIVE_RETRY_TIME
+            if (_stalled
                 && {_now > (_record select FOLLOW_RETRY_AT)}
-                && {(_hull distance2D (ASLToAGL (_points select 0))) <= DRIVE_RETRY_DIST}
+                && {(_hull distance2D (_record select FOLLOW_LAST_POS)) <= DRIVE_RETRY_DIST}
             ) then {
                 _hull setDriveOnPath (_record select FOLLOW_DRIVE);
                 _record set [FOLLOW_RETRY_AT, _now + DRIVE_RETRY_TIME];
             };
         };
+
+        _record set [FOLLOW_INDEX, _index];
     };
 
     // Aircraft and boats being flown by hand. Everything about the step lives in
@@ -214,6 +253,7 @@ for "_i" from (count _active) - 1 to 0 step -1 do {
             if (_index >= _count) then {
                 if (_patrol) then {
                     _index = 0;
+                    _record set [FOLLOW_END_TIME, FOLLOW_DEADLINE(_now)];
                     // A lap starts the facing spans again from the beginning;
                     // the cursor only ever moves forward within one lap.
                     _record set [FOLLOW_SPAN, -1];

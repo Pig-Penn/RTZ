@@ -132,6 +132,11 @@ if (_start) then {
     // must also be released: doStop leaves it engaged since the AI has no active
     // move order, which otherwise locks the wheel-rotation animation while
     // setVelocity physically slides the vehicle along.
+    //
+    // An rtz_path drive he is on ends first, or the two would fight over the hull. Only
+    // the driving: an errand (a resupply run) survives a nudge and carries on after it.
+    [QEGVAR(common,errandTakeover), [_driver]] call CBA_fnc_localEvent;
+
     private _driverAI = ["MOVE", "PATH"] apply {_driver checkAIFeature _x};
 
     doStop _driver;

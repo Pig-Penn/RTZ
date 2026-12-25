@@ -86,6 +86,10 @@ if (_surrender) then {
         SETPVAR(_unit,GVAR(surrenderTime),CBA_missionTime);
     };
 
+    // Whatever was moving him ends first. A path or a cover sprint gives MOVE and ANIM
+    // back when it finishes, which would let a surrendered man walk off.
+    if (!_force) then {[_unit] call EFUNC(common,endErrand)};
+
     _unit setCaptive true;
     _unit disableAI "MOVE";
     _unit disableAI "TARGET";

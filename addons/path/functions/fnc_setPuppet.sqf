@@ -83,7 +83,8 @@ if (_anim isEqualTo "") exitWith {
             if (_move) then {_unit enableAI "MOVE"} else {_unit disableAI "MOVE"};
             if (_animate) then {_unit enableAI "ANIM"} else {_unit disableAI "ANIM"};
 
-            if (alive _unit && {!isPlayer _unit}) then {
+            // Not from a seat: the reset would knock him out of its pose
+            if (alive _unit && {!isPlayer _unit} && {isNull objectParent _unit}) then {
                 _unit switchMove "";
                 _unit doWatch objNull;
             };
@@ -133,6 +134,8 @@ if (_current isEqualTo "") then {
         params ["_unit", "", "", "_instigator"];
         if (isNull _instigator || _instigator isEqualTo _unit) exitWith {};
         if (_unit distance _instigator > ENGAGE_HIT_RANGE) exitWith {};
+        // A stray round from his own side is not a reason to shoot back
+        if ((side group _unit) getFriend (side group _instigator) >= 0.6) exitWith {};
         _unit setVariable [QGVAR(threat), _instigator];
     }]];
 };

@@ -486,6 +486,31 @@ test, whose logic was also run in SQF-VM.
       0.5 s. Compare `gather_unit` / `streamServer` with 24 infantry selected, and
       raise Data Refresh Interval if it costs too much
 
+### Airstrike and path fixes (2026-12-25)
+
+`hemtt check` passes. The run-in was also modelled in Python and the land arrival test run
+in SQF-VM; nothing here has been run in game.
+
+- [ ] Airstrike: order runs from several headings and distances, a slow plane and a fast
+      jet. Each reaches the attack run, lined-up ones on the first pass, the rest after
+      one loop behind the start. The dive into the run does not hit rising ground
+- [ ] Order a walked path for a man sprinting to a Take Cover slot: he walks it, and
+      afterwards obeys ordinary moves (he used to stay frozen)
+- [ ] While a man walks a path, give him each of: an errand (mine, loot, repair), Take
+      Cover, Reset, a Discipline stance, a surrender, a Zeus move for his squad. The path
+      ends at once and the new order is carried out. Repeat with a client curator
+- [ ] A squad with a waypoint attached to a moving vehicle, or that completes a waypoint,
+      keeps following its path
+- [ ] A patrol (on foot, by vehicle, by helicopter) is still running after Path Timeout
+- [ ] A vehicle on a looped path drives whole laps; one on a hairpin that passes its own
+      end drives to the end; each stops or laps once, not over and over
+- [ ] Slide a vehicle that is on a path: it slides and stays. Slide a supply truck on its
+      way to a resupply: it carries on afterwards
+- [ ] Order a man into a vehicle while he walks a path: he sits normally in his seat
+- [ ] Hold While Planning on: units start their path when planning closes, and units with
+      nothing drawn go back to their squad
+- [ ] A friendly round hitting a man on a path does not make him shoot back
+
 ### Reload and Squad Hide fixes (2026-12-25)
 
 Built and checked statically only.
