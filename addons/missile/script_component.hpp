@@ -73,11 +73,14 @@
 // this is a safety net rather than a working mechanism.
 #define AMMO_CACHE_MAX 128
 
-// Hard ceiling on a track's life once its projectile has actually been seen, in
-// seconds. Normal end-of-life is the projectile going null on impact; this only
-// catches a record whose projectile somehow never nulls, so that a mission
+// How often, in seconds, a track whose projectile has been seen must show it is still
+// flying to be kept. Normal end-of-life is the projectile going null on impact; this
+// only catches a record whose projectile somehow never nulls, so that a mission
 // running for hours cannot accumulate them.
 #define MISSILE_TIMEOUT 30
+
+// Speed in m/s above which a projectile counts as still flying at that check.
+#define FLYING_SPEED 5
 
 // How long a track survives when its projectile never resolves on this machine at
 // all, in seconds. Missiles are network objects, but if one is not synced here

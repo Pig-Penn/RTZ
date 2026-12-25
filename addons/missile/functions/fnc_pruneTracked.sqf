@@ -46,12 +46,19 @@ private _tracked = GVAR(tracked);
 for "_i" from (count _tracked) - 1 to 0 step -1 do {
     private _record = _tracked select _i;
 
+    private _missile = _record select REC_MISSILE;
+
     if (_now > (_record select REC_EXPIRY)) then {
-        _tracked deleteAt _i;
+        // Still flying: a cruise missile outlives the ceiling. Bounded by the
+        // projectile's own life, since it goes null or comes to rest.
+        if (!isNull _missile && {vectorMagnitude (velocity _missile) > FLYING_SPEED}) then {
+            _record set [REC_SEEN, true];
+            _record set [REC_EXPIRY, _now + MISSILE_TIMEOUT];
+        } else {
+            _tracked deleteAt _i;
+        };
         continue;
     };
-
-    private _missile = _record select REC_MISSILE;
 
     if (isNull _missile) then {
         // Seen before and null now means the flight is over. Never seen means either

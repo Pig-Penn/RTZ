@@ -170,12 +170,13 @@ GVAR(remoteKeys)  = createHashMap;
     {
         // _x: stream id, _y: [gather, source, intervalVar, defaultInterval, holder]
         _y params ["_gather", "_source", "_intervalVar", "_defaultInterval", "_holder"];
-        if (_now < (_nextRuns getOrDefault [_x, -1])) then { continue };
+        private _dueAt = _nextRuns getOrDefault [_x, -1];
+        if (_now < _dueAt) then { continue };
         // Plain getVariable, NOT the GETMVAR macro: _intervalVar already HOLDS
         // the setting's variable name as a string, and GETMVAR would QUOTE that
         // local's own name and look up the literal "_intervalVar".
-        private _interval = missionNamespace getVariable [_intervalVar, _defaultInterval];
-        _nextRuns set [_x, _now + (_interval max STREAM_TICK)];
+        private _interval = (missionNamespace getVariable [_intervalVar, _defaultInterval]) max STREAM_TICK;
+        _nextRuns set [_x, STREAM_NEXT_RUN(_dueAt,_now,_interval)];
         _due pushBack [_x, _gather, _source, _holder];
     } forEach GVAR(streams);
     if (_due isEqualTo []) exitWith {};
