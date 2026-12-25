@@ -12,6 +12,10 @@
  * through its crew's groups below, under a guard that refuses any vehicle whose
  * live crew is not wholly in the batch (all groups together), so the toggle never puts one in _vehs.
  *
+ * PLAYERS are never hidden, nor is AI riding with one (FUNC(canHide)). Restoring
+ * skips nobody: a player may have taken over a man who was hidden as AI, and he
+ * has to come back too.
+ *
  * Arguments:
  * 0: Groups to toggle <ARRAY>
  * 1: Crewless vehicles to toggle <ARRAY>
@@ -53,7 +57,7 @@ private _crewVehs = [];
 
             private _v = objectParent _x;
             if (!isNull _v) then { _crewVehs pushBackUnique _v };
-        } forEach units _grp;
+        } forEach (units _grp select {!_hide || {[_x] call FUNC(canHide)}});
     };
 } forEach _grps;
 

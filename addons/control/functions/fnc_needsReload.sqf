@@ -18,16 +18,15 @@
  * MOUNTED UNITS take the vehicle branch. `currentWeapon` of a man in a turret
  * reports the turret's weapon while his `magazinesAmmoFull` still reports what
  * is in his uniform, so the infantry test below would compare a cannon against
- * rifle magazines and answer nonsense. Turret magazines are compared to their
- * configured round count instead — literally the same test as
- * EFUNC(supply,ammoRatio), and now the same code: both go through
- * EFUNC(common,magazineCapacity). A driver in an unarmed vehicle therefore
- * answers false, which is correct: nothing there can be reloaded.
+ * rifle magazines and answer nonsense. The question is the same, asked of the
+ * turret HE sits in: does any weapon there have a fuller spare of the magazine
+ * it is loaded with? A partly used magazine is not enough on its own — with no
+ * spare, the order does nothing. Only the same magazine class counts, so a
+ * fuller belt of another ammo type never reads as a reload. Passengers and the
+ * driver of an unarmed vehicle answer false: nothing there can be reloaded.
  *
- * Both config reads are memoized per class for the mission, because the same
- * handful of classes recur across every unit in every selection — magazine
- * capacity in rtz_common's shared cache, a weapon's compatible magazines in
- * this component's own GVAR(weaponMagazines), which nothing else asks for.
+ * Both config reads are memoized per weapon class for the mission, because the
+ * same handful of classes recur across every unit in every selection.
  *
  * Arguments:
  * 0: Unit <OBJECT>
@@ -46,10 +45,31 @@ params ["_unit"];
 private _veh = objectParent _unit;
 
 if (!isNull _veh) exitWith {
-    (magazinesAllTurrets _veh findIf {
-        _x params ["_magazine", "", "_rounds"];
+    private _turret = _veh unitTurret _unit;
+    if (_turret isEqualTo []) exitWith {false};
 
-        _rounds < ([_magazine] call EFUNC(common,magazineCapacity))
+    private _magazines = magazinesAllTurrets _veh select {(_x select 1) isEqualTo _turret};
+
+    // `reload` acts on the first muzzle that needs it, so every muzzle is asked
+    // rather than the selected one: a cannon's shell types are separate muzzles.
+    ((_veh weaponsTurret _turret) findIf {
+        private _weapon = _x;
+        private _muzzles = GVAR(weaponMuzzles) getOrDefaultCall [_weapon, {
+            (getArray (configFile >> "CfgWeapons" >> _weapon >> "muzzles")) apply {
+                [_x, _weapon] select (_x == "this")
+            }
+        }, true];
+
+        (_muzzles findIf {
+            private _state = weaponState [_veh, _turret, _x];
+            private _magazine = _state param [3, ""];
+            private _loaded = _state param [4, 0];
+
+            // The loaded magazine is in the list too, but is never fuller than itself
+            _magazine != "" && {
+                (_magazines findIf {(_x select 0) == _magazine && {(_x select 2) > _loaded}}) > -1
+            }
+        }) > -1
     }) > -1
 };
 

@@ -1,3 +1,4 @@
+PREP(canHide);
 PREP(canReset);
 PREP(canTakeOwnership);
 PREP(collectDismountVehicles);

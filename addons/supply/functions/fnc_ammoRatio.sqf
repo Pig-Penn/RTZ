@@ -6,8 +6,8 @@
  * There is no engine command that reads an ammo ratio back, so it is computed as
  * the mean of every turret magazine's rounds against its configured size, through
  * EFUNC(common,magazineCapacity) — which caches per magazine class, because the
- * same handful of classes recur across every vehicle and EFUNC(control,needsReload)
- * asks the identical question.
+ * same handful of classes recur across every vehicle and other components ask the
+ * identical question.
  *
  * Hulls only. Vanilla ammo trucks carry a vehicle rearm pool (getAmmoCargo) and no
  * infantry magazines, so there is nothing for one to hand a rifleman — resupplying
