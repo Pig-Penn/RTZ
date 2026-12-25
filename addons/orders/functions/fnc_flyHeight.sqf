@@ -37,7 +37,20 @@ CHECK_CURATOR_INPUT;
 // objectParent test and is skipped. Helicopter + Plane rather than the broader
 // "Air", which also catches ParachuteBase — flyInHeight is meaningful on both
 // rotary and fixed wing (VTOLs are Plane), but not on a canopy.
-private _aircraft = SELECTED_OBJECTS select {
+//
+// A group picked by its icon arrives as its men, so its pilot stands for his aircraft.
+// The pilot only: a squad riding as passengers does not get to move the helicopter.
+private _candidates = +SELECTED_OBJECTS;
+{
+    if (_x isEqualType grpNull) then {
+        {
+            private _hull = objectParent _x;
+            if (!isNull _hull && {driver _hull isEqualTo _x}) then {_candidates pushBackUnique _hull};
+        } forEach units _x;
+    };
+} forEach SELECTED_GROUPS;
+
+private _aircraft = _candidates select {
     (_x isKindOf "Helicopter" || {_x isKindOf "Plane"})
     && {alive _x}
     && {isNull objectParent _x}

@@ -16,3 +16,4 @@ PREP(finishPack);
 PREP(orderAssemble);
 PREP(orderDisassemble);
 PREP(packWeapon);
+PREP(tokensCurrent);

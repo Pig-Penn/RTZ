@@ -44,7 +44,7 @@ params [["_order", "AUTO", [""]]];
 // Zeus open, and not typing in ZEN's search box
 CHECK_CURATOR_INPUT;
 
-private _units = SELECTED_OBJECTS select {
+private _units = (call EFUNC(common,selectedEntities)) select {
     _x isKindOf "CAManBase"
     && { alive _x }
     && { !isPlayer _x }

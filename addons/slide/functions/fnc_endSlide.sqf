@@ -77,8 +77,11 @@ if (!isNull _vehicle) then {
 
 if (!isNull _driver) then {
     if (local _driver) then {
-        _driver enableAI "MOVE";
-        _driver enableAI "PATH";
+        // Only what the maneuver switched off: a feature that was already off when it
+        // started stays off
+        (_record select MANEUVER_DRIVER_AI) params ["_move", "_path"];
+        if (_move) then {_driver enableAI "MOVE"};
+        if (_path) then {_driver enableAI "PATH"};
 
         // Cancel the doStop that took him off the navigation stack. Only meaningful
         // for a live AI still able to take orders; a player who has since occupied

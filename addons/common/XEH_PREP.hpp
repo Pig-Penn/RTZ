@@ -4,6 +4,7 @@ PREP(collectSpecialists);
 PREP(collectSquads);
 PREP(collectUnits);
 PREP(collectVehicles);
+PREP(selectedEntities);
 
 // Errand engine — the shared walk-there-then-do-something machinery behind
 // rtz_assemble, rtz_mine, rtz_loot and rtz_repair, the timed-work loop the

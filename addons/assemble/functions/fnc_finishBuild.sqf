@@ -36,11 +36,16 @@ params ["_weapon", "_gunner", "_assistant", ["_tokens", []]];
 private _ctx = if (isNull _gunner) then {[]} else {_gunner getVariable [QGVAR(buildCtx), []]};
 private _direction = _ctx param [3, -1];
 
+// The engine reports a weapon raised even if the gunner was given another order while
+// the animation played. The weapon stands, but he is no longer this errand's to seat.
+// An assistant called away does not matter here: the weapon is already up.
+private _ownsGunner = [_tokens select {(_x select 0) isEqualTo _gunner}] call FUNC(tokensCurrent);
+
 if (!isNull _weapon) then {
     // Seat the gunner. The engine's own assemble leaves the weapon empty (it only
     // fires the notification) while the fallback path already seated him - re-assert
     // so both paths converge on a manned weapon
-    if (isNull (gunner _weapon) && {!isNull _gunner} && {alive _gunner}) then {
+    if (_ownsGunner && {isNull (gunner _weapon)} && {!isNull _gunner} && {alive _gunner}) then {
         _gunner assignAsGunner _weapon;
         _gunner moveInGunner _weapon;
     };
@@ -50,7 +55,7 @@ if (!isNull _weapon) then {
     if (_direction >= 0) then {
         _weapon setDir _direction;
     } else {
-        if (!isNull _gunner) then {
+        if (!isNull _gunner && {_ownsGunner}) then {
             private _enemy = _gunner findNearestEnemy _gunner;
 
             if (!isNull _enemy) then {

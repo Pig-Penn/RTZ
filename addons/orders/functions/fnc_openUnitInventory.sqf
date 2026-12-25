@@ -51,8 +51,9 @@ params [["_unit", objNull, [objNull]]];
 CHECK_CURATOR_INPUT;
 
 // No explicit unit → take the first selected man or vehicle from the curator.
+// A group picked by its icon answers with its first living man.
 if (isNull _unit) then {
-    private _objs = SELECTED_OBJECTS;
+    private _objs = call EFUNC(common,selectedEntities);
     private _i = _objs findIf { _x isKindOf "CAManBase" || { _x isKindOf "AllVehicles" } };
     if (_i > -1) then { _unit = _objs select _i };
 };
